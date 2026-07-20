@@ -221,20 +221,95 @@
 }
 .bar-label { font-size: 0.68rem; color: var(--text-faint); }
 
-/* ── Responsive Admin ── */
-@media (max-width: 1024px) {
-  .stats-grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 768px) {
-  .admin-layout { grid-template-columns: 1fr; }
-  .admin-sidebar { transform: translateX(-100%); transition: var(--transition); }
-  .admin-sidebar.open { transform: translateX(0); }
-  .admin-main { margin-left: 0; }
-  .admin-page { padding: 20px 16px; }
-  .stats-grid { grid-template-columns: 1fr 1fr; }
+/* ══════════════════════════════════════
+   RESPONSIVE — ADMIN
+══════════════════════════════════════ */
+
+/* Tablet ≤1200px: slightly compress sidebar */
+@media (max-width: 1200px) {
+  .admin-layout { grid-template-columns: 220px 1fr; }
+  .admin-sidebar { width: 220px; }
+  .admin-main { margin-left: 220px; }
 }
 
-/* ── Login Screen ── */
+/* Tablet ≤1024px: 2-col stats */
+@media (max-width: 1024px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .admin-topbar { padding: 14px 20px; }
+  .admin-page { padding: 24px 20px; }
+}
+
+/* Mobile ≤768px: collapsible sidebar overlay */
+@media (max-width: 768px) {
+  .admin-layout { grid-template-columns: 1fr; }
+
+  /* Sidebar becomes a slide-in overlay */
+  .admin-sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    z-index: 500;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.5);
+  }
+  .admin-sidebar.open { transform: translateX(0); }
+
+  /* Backdrop when sidebar is open */
+  .sidebar-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 450;
+    backdrop-filter: blur(4px);
+  }
+  .sidebar-backdrop.show { display: block; }
+
+  .admin-main { margin-left: 0; }
+  .admin-page { padding: 20px 14px; }
+
+  /* Topbar: show hamburger, hide time */
+  .admin-topbar { padding: 12px 14px; gap: 12px; }
+  .admin-topbar-title h2 { font-size: 1rem; }
+  .topbar-time { display: none; }
+  .topbar-badge { display: none; }
+
+  /* Show sidebar toggle button */
+  .sidebar-toggle {
+    display: flex !important;
+    align-items: center; justify-content: center;
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; cursor: pointer; font-size: 1.2rem;
+    color: rgba(255,255,255,0.8); flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .sidebar-toggle:hover { background: rgba(255,255,255,0.12); }
+
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-card { padding: 16px; }
+  .stat-value { font-size: 1.6rem; }
+
+  /* Dashboard grid → single col */
+  div[style*="grid-template-columns:2fr 1fr"] {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .orders-grid { grid-template-columns: 1fr; }
+  .qr-generator-grid { grid-template-columns: repeat(2, 1fr); }
+  .admin-items-grid { grid-template-columns: 1fr; }
+  .menu-manager-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+
+/* Small Mobile ≤480px */
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .qr-generator-grid { grid-template-columns: 1fr; }
+  .admin-login-box { padding: 28px 20px; margin: 0 12px; }
+  .order-card-footer { flex-direction: column; }
+  .order-status-btn { width: 100%; }
+  .table-status-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+}
+
 .admin-login-screen {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0;
   background: var(--bg-primary);

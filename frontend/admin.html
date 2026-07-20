@@ -38,6 +38,9 @@
     </div>
   </div>
 
+  <!-- Sidebar backdrop (mobile) -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
   <div class="admin-layout" id="admin-layout" style="display:none">
 
     <!-- ═══ SIDEBAR ═══ -->
@@ -93,6 +96,8 @@
 
       <!-- Topbar -->
       <div class="admin-topbar">
+        <!-- Mobile sidebar toggle -->
+        <button class="sidebar-toggle" id="sidebarToggle" style="display:none;" onclick="toggleSidebar()" aria-label="Open sidebar">☰</button>
         <div class="admin-topbar-title">
           <h2 id="topbar-title">Dashboard</h2>
           <p id="topbar-sub">Overview of today's operations</p>
@@ -101,7 +106,7 @@
           <div class="topbar-badge">
             <span class="live-dot"></span> Live Updates
           </div>
-          <span id="topbar-time" style="font-size:0.8rem;color:var(--text-muted)"></span>
+          <span id="topbar-time" class="topbar-time" style="font-size:0.8rem;color:var(--text-muted)"></span>
           <a href="menu.html?table=1" class="btn btn-primary btn-sm">🍽 View Menu</a>
         </div>
       </div>
@@ -278,6 +283,33 @@
   <script src="js/orders.js"></script>
   <script src="js/admin.js"></script>
   <script>
+    // Mobile sidebar toggle
+    function toggleSidebar() {
+      const sidebar = document.getElementById('admin-sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      sidebar.classList.toggle('open');
+      backdrop.classList.toggle('show');
+    }
+    function closeSidebar() {
+      document.getElementById('admin-sidebar').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.remove('show');
+    }
+
+    // Show/hide sidebar toggle based on screen width
+    function handleResize() {
+      const toggle = document.getElementById('sidebarToggle');
+      if (toggle) toggle.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // Close sidebar when a link is clicked on mobile
+    document.querySelectorAll('.sidebar-link').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) closeSidebar();
+      });
+    });
+
     // Live clock
     function updateClock() {
       const el = document.getElementById('topbar-time');

@@ -208,13 +208,40 @@
 .menu-search input { padding-left: 40px; width: 100%; }
 .menu-search .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-faint); font-size: 1rem; }
 
-/* ── Responsive ── */
+/* ══════════════════════════════════════
+   RESPONSIVE — MENU PAGE
+══════════════════════════════════════ */
+
+/* Tablet ≤900px: hide sidebar, show mobile cart bar */
 @media (max-width: 900px) {
   .menu-layout { grid-template-columns: 1fr; }
   .menu-sidebar { display: none; }
   .mobile-cart-bar { display: block; }
   .menu-content { padding-bottom: 90px; }
+  .menu-hero { height: 200px; padding-bottom: 28px; }
 }
+
+/* Mobile ≤600px: single column menu grid */
 @media (max-width: 600px) {
   .menu-items-grid { grid-template-columns: 1fr; }
+  .menu-content { padding: 20px 14px 90px; }
+  .menu-search-wrap { padding: 12px 14px; }
+  .category-nav-inner { padding: 0 14px; }
+  .cat-btn { padding: 14px 14px; font-size: 0.8rem; }
+  .menu-hero { height: 160px; padding-bottom: 20px; }
+  .menu-hero-content h1 { font-size: 1.6rem !important; }
+  .menu-item-img { height: 150px; }
+  .menu-item-body { padding: 12px; }
+  .menu-item-name { font-size: 0.9rem; }
+  .mobile-cart-inner { gap: 12px; }
+  .mobile-cart-bar { padding: 12px 14px; }
 }
+
+/* Extra small ≤380px */
+@media (max-width: 380px) {
+  .cat-btn { padding: 12px 10px; font-size: 0.72rem; }
+  .cat-btn .cat-icon { display: none; }
+  .menu-item-price { font-size: 0.95rem; }
+  .add-to-cart-btn { padding: 6px 10px; font-size: 0.74rem; }
+}
+
