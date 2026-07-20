@@ -71,7 +71,7 @@ const MENU_DATA = {
     items: [
       {
         id: 'd1', name: 'Dark Chocolate Fondant',
-        desc: 'Warm dark chocolate lava cake, Tahitian vanilla ice cream, gold-dusted berries.',
+        desc: 'Warm dark chocolate lava cake, Tahitian vanilla ice cream, green-dusted berries.',
         price: 1349, image: 'assets/dessert.png', badges: ['popular'], allergens: ['dairy', 'eggs', 'gluten']
       },
       {

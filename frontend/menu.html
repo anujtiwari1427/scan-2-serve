@@ -93,7 +93,7 @@
           <div class="cart-row"><span>Service (5%)</span><span id="cart-service">₹0.00</span></div>
           <div class="cart-row total"><span>Total</span><span class="price-val" id="cart-total">₹0.00</span></div>
         </div>
-        <button class="btn btn-gold w-full" style="margin-top:20px;justify-content:center" id="checkout-btn-sidebar" onclick="openCheckout()">
+        <button class="btn btn-green w-full" style="margin-top:20px;justify-content:center" id="checkout-btn-sidebar" onclick="openCheckout()">
           Place Order →
         </button>
         <button class="btn btn-ghost w-full btn-sm" style="margin-top:8px;justify-content:center" onclick="clearCart()">
@@ -110,7 +110,7 @@
         <span class="mobile-cart-count" id="mobile-cart-count">0 items</span>
         <span class="mobile-cart-total" id="mobile-cart-total">₹0.00</span>
       </div>
-      <button class="btn btn-gold" onclick="openCheckout()">Place Order →</button>
+      <button class="btn btn-green" onclick="openCheckout()">Place Order →</button>
     </div>
   </div>
 
@@ -133,7 +133,7 @@
         <span style="color:var(--text-muted)">Service (5%)</span><span id="co-service">₹0.00</span>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:1.05rem;font-weight:700;padding-top:12px;border-top:1px solid var(--border)">
-        <span>Total</span><span style="color:var(--gold);font-family:'Playfair Display',serif;font-size:1.2rem" id="co-total">₹0.00</span>
+        <span>Total</span><span style="color:var(--green);font-family:'Playfair Display',serif;font-size:1.2rem" id="co-total">₹0.00</span>
       </div>
       <hr class="order-divider">
       <div style="display:flex;flex-direction:column;gap:14px">
@@ -154,7 +154,7 @@
           <label class="form-label">Special Instructions</label>
           <textarea class="form-input" id="co-notes" rows="2" placeholder="Allergies, preferences, requests..." style="resize:none"></textarea>
         </div>
-        <button class="btn btn-gold" style="justify-content:center;margin-top:4px" onclick="placeOrder()">
+        <button class="btn btn-green" style="justify-content:center;margin-top:4px" onclick="placeOrder()">
           🍽 Send Order to Kitchen
         </button>
       </div>
@@ -168,12 +168,12 @@
       <h2 style="font-size:1.8rem;margin-bottom:8px">Order Sent!</h2>
       <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:24px">
         Your order has been received by the kitchen.<br>
-        Estimated wait: <span style="color:var(--gold);font-weight:600">20–30 minutes</span>
+        Estimated wait: <span style="color:var(--green);font-weight:600">20–30 minutes</span>
       </p>
       <div id="order-id-display" style="
-        background:var(--bg-elevated);border:1px solid var(--border-gold);
+        background:var(--bg-elevated);border:1px solid var(--border-green);
         border-radius:var(--radius);padding:16px;margin-bottom:24px;
-        font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold)
+        font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--green)
       "></div>
       <a href="#" id="track-order-link" class="btn btn-outline" style="display:inline-flex;margin-bottom:12px">
         📍 Track Order Status
@@ -398,7 +398,7 @@
       document.getElementById('checkout-items').innerHTML = items.map(i => `
         <div class="order-item-row">
           <span>${i.qty}× ${i.name}</span>
-          <span style="color:var(--gold);font-family:'Playfair Display',serif">₹${(i.price * i.qty).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
+          <span style="color:var(--green);font-family:'Playfair Display',serif">₹${(i.price * i.qty).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
         </div>
       `).join('');
       document.getElementById('co-subtotal').textContent = formatPrice(Cart.getSubtotal());

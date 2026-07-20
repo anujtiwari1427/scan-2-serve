@@ -13,15 +13,15 @@
 .menu-hero::before {
   content: '';
   position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 30% 60%, rgba(212,175,55,0.12), transparent 60%);
+  background: radial-gradient(ellipse at 30% 60%, rgba(16,185,129,0.12), transparent 60%);
 }
 .menu-hero-content { position: relative; z-index: 1; }
 .table-badge {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 8px 16px; border-radius: 100px;
-  background: rgba(212,175,55,0.1);
-  border: 1px solid var(--border-gold);
-  color: var(--gold); font-size: 0.82rem; font-weight: 600;
+  background: rgba(16,185,129,0.1);
+  border: 1px solid var(--border-green);
+  color: var(--green); font-size: 0.82rem; font-weight: 600;
   margin-bottom: 12px;
 }
 
@@ -47,7 +47,7 @@
   white-space: nowrap;
 }
 .cat-btn:hover { color: var(--text-primary); }
-.cat-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+.cat-btn.active { color: var(--green); border-bottom-color: var(--green); }
 .cat-btn .cat-icon { font-size: 1rem; }
 
 /* ── Menu Layout ── */
@@ -89,9 +89,9 @@
   cursor: pointer;
 }
 .menu-item:hover {
-  border-color: var(--border-gold);
+  border-color: var(--border-green);
   transform: translateY(-4px);
-  box-shadow: var(--shadow), var(--shadow-gold);
+  box-shadow: var(--shadow), var(--shadow-green);
 }
 .menu-item.in-cart { border-color: rgba(76,175,130,0.4); }
 .menu-item-img {
@@ -106,14 +106,14 @@
   font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-.popular-badge { background: var(--gold); color: #0f0f0f; }
+.popular-badge { background: var(--green); color: #0f0f0f; }
 .spicy-badge { background: #E85050; color: white; }
 .veg-badge { background: var(--success); color: white; }
 .menu-item-body { padding: 16px; }
 .menu-item-name { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
 .menu-item-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .menu-item-footer { display: flex; align-items: center; justify-content: space-between; }
-.menu-item-price { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--gold); font-weight: 600; }
+.menu-item-price { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--green); font-weight: 600; }
 .qty-control {
   display: flex; align-items: center; gap: 8px;
 }
@@ -124,23 +124,23 @@
   display: flex; align-items: center; justify-content: center;
   transition: var(--transition);
 }
-.qty-btn:hover { background: var(--gold); color: var(--bg-primary); border-color: var(--gold); }
+.qty-btn:hover { background: var(--green); color: var(--bg-primary); border-color: var(--green); }
 .qty-value { font-size: 0.9rem; font-weight: 600; min-width: 20px; text-align: center; }
 .add-to-cart-btn {
   padding: 8px 16px;
-  background: rgba(212,175,55,0.1);
-  border: 1px solid var(--border-gold);
+  background: rgba(16,185,129,0.1);
+  border: 1px solid var(--border-green);
   border-radius: var(--radius);
-  color: var(--gold); font-size: 0.8rem; font-weight: 600;
+  color: var(--green); font-size: 0.8rem; font-weight: 600;
   transition: var(--transition); display: flex; align-items: center; gap: 6px;
 }
-.add-to-cart-btn:hover { background: var(--gold); color: var(--bg-primary); }
+.add-to-cart-btn:hover { background: var(--green); color: var(--bg-primary); }
 
 /* ── Cart Sidebar ── */
 .cart-header { margin-bottom: 20px; }
 .cart-header h4 { font-family: 'Playfair Display', serif; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
 .cart-count {
-  background: var(--gold); color: var(--bg-primary);
+  background: var(--green); color: var(--bg-primary);
   width: 22px; height: 22px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-size: 0.75rem; font-weight: 700;
@@ -161,7 +161,7 @@
 .cart-item-img { width: 60px; height: 60px; border-radius: var(--radius-sm); object-fit: cover; flex-shrink: 0; }
 .cart-item-info { flex: 1; min-width: 0; }
 .cart-item-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cart-item-price { font-size: 0.8rem; color: var(--gold); margin-top: 2px; }
+.cart-item-price { font-size: 0.8rem; color: var(--green); margin-top: 2px; }
 .cart-item-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
 .cart-item-remove { color: var(--danger); font-size: 0.75rem; background: none; padding: 0; transition: var(--transition); }
 .cart-item-remove:hover { opacity: 0.7; }
@@ -173,7 +173,7 @@
   display: flex; align-items: center; justify-content: center;
   transition: var(--transition);
 }
-.cart-item-qty-btn:hover { background: var(--gold); color: var(--bg-primary); }
+.cart-item-qty-btn:hover { background: var(--green); color: var(--bg-primary); }
 .cart-item-qty-val { font-size: 0.85rem; font-weight: 600; min-width: 16px; text-align: center; }
 .cart-summary {
   border-top: 1px solid var(--border);
@@ -181,20 +181,20 @@
 }
 .cart-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
 .cart-row.total { font-size: 1rem; color: var(--text-primary); font-weight: 600; margin-top: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
-.cart-row.total .price-val { color: var(--gold); font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+.cart-row.total .price-val { color: var(--green); font-family: 'Playfair Display', serif; font-size: 1.1rem; }
 
 /* ── Floating Mobile Cart ── */
 .mobile-cart-bar {
   display: none;
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
   background: var(--bg-card);
-  border-top: 1px solid var(--border-gold);
+  border-top: 1px solid var(--border-green);
   padding: 16px 24px;
 }
 .mobile-cart-inner { display: flex; align-items: center; justify-content: space-between; }
 .mobile-cart-info { display: flex; flex-direction: column; }
 .mobile-cart-count { font-size: 0.78rem; color: var(--text-muted); }
-.mobile-cart-total { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--gold); }
+.mobile-cart-total { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--green); }
 
 /* ── Order Modal ── */
 .order-items-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }

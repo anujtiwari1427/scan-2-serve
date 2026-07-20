@@ -142,7 +142,7 @@ function renderRecentOrders() {
         <div style="font-size:0.78rem;color:var(--text-muted)">Table ${o.table} · ${Orders.getTimeAgo(o.createdAt)}</div>
       </div>
       <div style="text-align:right">
-        <div style="font-size:0.88rem;color:var(--gold);font-family:'Playfair Display',serif">₹${o.total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+        <div style="font-size:0.88rem;color:var(--green);font-family:'Playfair Display',serif">₹${o.total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
         <span class="badge badge-${STATUS_LABELS[o.status].color}" style="font-size:0.68rem">${STATUS_LABELS[o.status].label}</span>
       </div>
     </div>
@@ -193,7 +193,7 @@ function renderOrderCard(o) {
         ${o.notes ? `<div class="order-notes">📝 ${o.notes}</div>` : ''}
         <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:600">
           <span>Total</span>
-          <span style="color:var(--gold);font-family:'Playfair Display',serif">₹${o.total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          <span style="color:var(--green);font-family:'Playfair Display',serif">₹${o.total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
       </div>
       <div class="order-card-footer">
