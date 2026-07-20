@@ -57,8 +57,8 @@
   --bg-glass: rgba(18,20,17,0.72);
   --text: #ffffff;
   --text-primary: #ffffff;
-  --text-muted: #a3a99e;
-  --text-faint: #5e6659;
+  --text-muted: #b5beb0; /* Lighter for better contrast */
+  --text-faint: #788274;
   --border: rgba(255,255,255,0.08);
   --border-strong: rgba(255,255,255,0.15);
   --shadow-sm:   0 2px 12px rgba(0,0,0,0.5);
@@ -72,10 +72,10 @@
   --bg-3: #e8e9e4;
   --bg-card: #ffffff;
   --bg-glass: rgba(246,247,242,0.8);
-  --text: #222620;
-  --text-primary: #222620;
-  --text-muted: #5e6659;
-  --text-faint: #a3a99e;
+  --text: #1a1c18; /* Darker for better contrast */
+  --text-primary: #111111;
+  --text-muted: #4a5047;
+  --text-faint: #788274;
   --border: rgba(0,0,0,0.08);
   --border-strong: rgba(0,0,0,0.15);
   --shadow-sm:   0 2px 12px rgba(0,0,0,0.05);
@@ -88,9 +88,10 @@
 html { scroll-behavior: smooth; }
 body {
   font-family: 'Poppins', sans-serif;
+  font-weight: 400; /* Increased from default 300 to 400 for readability */
   background: var(--bg);
   color: var(--text);
-  line-height: 1.65;
+  line-height: 1.7; /* Increased line-height for better flow */
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -238,11 +239,18 @@ h4 { font-size: 1.1rem; }
 }
 .navbar .container { display: flex; align-items: center; justify-content: space-between; }
 .navbar-logo {
-  font-family: 'Montserrat', sans-serif; font-size: 1.6rem; font-weight: 900;
-  color: var(--text-primary); display: flex; align-items: center; gap: 10px;
-  letter-spacing: -0.02em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 10px;
 }
-.navbar-logo span { color: var(--green); }
+.brand-logo {
+  height: 50px; /* Adjust logo height in navbar */
+  width: auto;
+  transition: transform 0.3s ease;
+}
+.brand-logo-large {
+  width: 280px; /* Larger size for the demo card */
+  max-width: 100%;
+  margin: 0 auto 32px;
+}
 .nav-links { display: flex; align-items: center; gap: 36px; }
 .nav-links a {
   font-family: 'Montserrat', sans-serif;
