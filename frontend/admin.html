@@ -7,6 +7,9 @@
   <meta name="description"
     content="Scan2Serve Admin Dashboard — Manage orders, generate QR codes, and track table status.">
   <title>Admin Dashboard — Scan2Serve</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/admin.css">
   <!-- QR Code Library -->
@@ -18,7 +21,9 @@
   <!-- ═══ LOGIN SCREEN ═══ -->
   <div id="admin-login-screen" class="admin-login-screen">
     <div class="admin-login-box">
-      <div class="admin-login-logo">🕯</div>
+      <div class="admin-login-logo">
+        <img src="assets/logo.png" alt="Scan2Serve" style="height:80px;width:auto;margin:0 auto 8px;display:block;">
+      </div>
       <div class="admin-login-title">Admin Access</div>
       <div id="login-error" class="admin-login-error">Invalid ID or Password</div>
       <div class="form-group" style="text-align:left">
@@ -29,7 +34,7 @@
         <label class="form-label">Password</label>
         <input type="password" id="login-pass" class="form-input" placeholder="Enter password">
       </div>
-      <button class="btn btn-green w-full" style="justify-content:center" onclick="handleLogin()">Secure Login</button>
+      <button class="btn btn-primary w-full" style="justify-content:center" onclick="handleLogin()">Secure Login</button>
     </div>
   </div>
 
@@ -38,10 +43,8 @@
     <!-- ═══ SIDEBAR ═══ -->
     <aside class="admin-sidebar" id="admin-sidebar">
       <div class="sidebar-logo">
-        <div>
-          <div class="logo-text">🕯 Scan2Serve</div>
-          <div class="logo-sub">Kitchen Dashboard</div>
-        </div>
+        <img src="assets/logo.png" alt="Scan2Serve" style="height:52px;width:auto;margin-bottom:6px;">
+        <div class="logo-sub" style="font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;">Kitchen Dashboard</div>
       </div>
       <nav class="sidebar-nav">
         <div class="sidebar-section-label">Overview</div>
@@ -99,7 +102,7 @@
             <span class="live-dot"></span> Live Updates
           </div>
           <span id="topbar-time" style="font-size:0.8rem;color:var(--text-muted)"></span>
-          <a href="menu.html?table=1" class="btn btn-outline btn-sm">🍽 View Menu</a>
+          <a href="menu.html?table=1" class="btn btn-primary btn-sm">🍽 View Menu</a>
         </div>
       </div>
 
@@ -228,7 +231,7 @@
             <h3 style="font-size:1.2rem">Menu Items</h3>
             <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px" id="menu-item-count"></p>
           </div>
-          <button class="btn btn-green btn-sm" onclick="showToast('Add item form — coming soon!','info')">
+          <button class="btn btn-primary btn-sm" onclick="showToast('Add item form — coming soon!','info')">
             + Add New Item
           </button>
         </div>
