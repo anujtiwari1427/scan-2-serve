@@ -4,813 +4,251 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Scan2Serve — Premium QR-powered fine dining. Scan your table code, browse our award-winning menu and order instantly with no waiting.">
-  <title>Scan2Serve — Fine Dining & QR Ordering</title>
+  <title>Scan2Serve — Fast, Easy, Contactless</title>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/main.css">
 
   <style>
     /* ═══════════════════════════════════════════════
-       DESIGN TOKENS
+       PAGE SPECIFIC STYLES
     ═══════════════════════════════════════════════ */
-    :root {
-      --green:         #10b981;
-      --green-light:   #34d399;
-      --green-dark:    #047857;
-      --green-subtle:  rgba(16,185,129,0.08);
-      --green-border:  rgba(16,185,129,0.28);
-      --green-glow:    rgba(16,185,129,0.18);
-
-      --bg:            #000000;
-      --bg-2:          #0a0a0a;
-      --bg-3:          #111111;
-      --bg-card:       #171717;
-      --bg-glass:      rgba(0,0,0,0.72);
-
-      --text:          #ffffff;
-      --text-muted:    #a3a3a3;
-      --text-faint:    #525252;
-
-      --border:        rgba(255,255,255,0.08);
-      --border-strong: rgba(255,255,255,0.15);
-
-      --success:       #3DBE8B;
-      --danger:        #E85050;
-
-      --r-sm:  6px;
-      --r:     14px;
-      --r-lg:  22px;
-      --r-xl:  36px;
-      --r-2xl: 52px;
-
-      --shadow:      0 12px 48px rgba(0,0,0,0.7);
-      --shadow-green: 0 0 40px rgba(16,185,129,0.12);
-      --shadow-lg:   0 24px 80px rgba(0,0,0,0.8);
-
-      --ease: cubic-bezier(0.4, 0, 0.2, 1);
-      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --t: 0.3s;
+    
+    /* Dotted Pattern Background */
+    .pattern-dots {
+      position: absolute; top: 0; right: 0; width: 300px; height: 300px;
+      background-image: radial-gradient(var(--green-subtle) 2px, transparent 2px);
+      background-size: 20px 20px; z-index: 0; opacity: 0.8;
     }
 
+    /* Curved Divider SVGs */
+    .curve-bottom {
+      position: absolute; bottom: -1px; left: 0; width: 100%; height: auto; z-index: 10;
+    }
+    .curve-top {
+      position: absolute; top: -1px; left: 0; width: 100%; height: auto; z-index: 10;
+      transform: rotate(180deg);
+    }
+    
     /* ═══════════════════════════════════════════════
-       RESET + BASE
-    ═══════════════════════════════════════════════ */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-    img { max-width: 100%; display: block; }
-    a { text-decoration: none; color: inherit; }
-    button { cursor: pointer; font-family: inherit; border: none; outline: none; }
-    input, textarea, select { font-family: inherit; outline: none; }
-
-    /* ═══════════════════════════════════════════════
-       TYPOGRAPHY
-    ═══════════════════════════════════════════════ */
-    h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 6vw, 5.5rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; }
-    h2 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 3.5vw, 3.2rem); font-weight: 700; line-height: 1.15; }
-    h3 { font-family: 'Playfair Display', serif; font-size: clamp(1.3rem, 2vw, 1.9rem); font-weight: 600; line-height: 1.3; }
-    h4 { font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 600; }
-
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 10px;
-      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.25em;
-      text-transform: uppercase; color: var(--green);
-    }
-    .eyebrow::before, .eyebrow::after {
-      content: ''; display: block; width: 24px; height: 1px; background: var(--green); opacity: 0.5;
-    }
-
-    /* ═══════════════════════════════════════════════
-       LAYOUT
-    ═══════════════════════════════════════════════ */
-    .container { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
-    .section { padding: 120px 0; }
-    .section-sm { padding: 80px 0; }
-
-    /* ═══════════════════════════════════════════════
-       BUTTONS
-    ═══════════════════════════════════════════════ */
-    .btn {
-      display: inline-flex; align-items: center; gap: 9px;
-      padding: 15px 32px; border-radius: var(--r);
-      font-size: 0.88rem; font-weight: 600; letter-spacing: 0.06em;
-      text-transform: uppercase; transition: all var(--t) var(--ease);
-      position: relative; overflow: hidden; cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn::before {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(135deg, rgba(255,255,255,0.14) 0%, transparent 60%);
-      opacity: 0; transition: opacity var(--t);
-    }
-    .btn:hover::before { opacity: 1; }
-
-    .btn-green {
-      background: linear-gradient(130deg, var(--green-dark) 0%, var(--green) 50%, var(--green-light) 100%);
-      color: #08080A; box-shadow: 0 4px 24px rgba(16,185,129,0.4);
-    }
-    .btn-green:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(16,185,129,0.55); }
-    .btn-green:active { transform: translateY(-1px); }
-
-    .btn-ghost {
-      background: transparent; border: 1.5px solid var(--green-border);
-      color: var(--green); backdrop-filter: blur(8px);
-    }
-    .btn-ghost:hover { background: var(--green-subtle); border-color: var(--green); transform: translateY(-3px); }
-
-    .btn-dark {
-      background: rgba(255,255,255,0.05); border: 1px solid var(--border-strong);
-      color: var(--text);
-    }
-    .btn-dark:hover { background: rgba(255,255,255,0.1); }
-
-    .btn-lg { padding: 20px 44px; font-size: 0.95rem; border-radius: var(--r-lg); }
-    .btn-sm { padding: 10px 20px; font-size: 0.78rem; }
-
-    /* ═══════════════════════════════════════════════
-       SCROLLBAR
-    ═══════════════════════════════════════════════ */
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: var(--bg-2); }
-    ::-webkit-scrollbar-thumb { background: var(--green-border); border-radius: 10px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--green); }
-
-    /* ═══════════════════════════════════════════════
-       LOADING SCREEN
-    ═══════════════════════════════════════════════ */
-    #loading-screen {
-      position: fixed; inset: 0; z-index: 9999;
-      background: var(--bg); display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 24px;
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-    #loading-screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.05); }
-    .loader-logo {
-      font-family: 'Playfair Display', serif; font-size: 2.2rem;
-      color: var(--green); letter-spacing: 0.08em;
-      animation: logoPulse 2s ease-in-out infinite;
-    }
-    .loader-bar {
-      width: 200px; height: 2px; background: var(--bg-3); border-radius: 2px; overflow: hidden;
-    }
-    .loader-fill {
-      height: 100%; background: linear-gradient(90deg, var(--green-dark), var(--green), var(--green-light));
-      border-radius: 2px; animation: loaderFill 1.6s ease forwards;
-    }
-    @keyframes loaderFill { from { width: 0; } to { width: 100%; } }
-    @keyframes logoPulse { 0%,100%{opacity:0.6;} 50%{opacity:1;} }
-
-    /* ═══════════════════════════════════════════════
-       NAVBAR
-    ═══════════════════════════════════════════════ */
-    #navbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
-      padding: 24px 0; transition: all 0.5s var(--ease);
-    }
-    #navbar.scrolled {
-      padding: 14px 0;
-      background: rgba(8,8,7,0.88);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border-bottom: 1px solid var(--border);
-      box-shadow: 0 4px 32px rgba(0,0,0,0.5);
-    }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; }
-    .nav-logo {
-      font-family: 'Playfair Display', serif; font-size: 1.55rem; font-weight: 700;
-      color: var(--green); display: flex; align-items: center; gap: 10px;
-      transition: opacity var(--t);
-    }
-    .nav-logo:hover { opacity: 0.85; }
-    .nav-logo-icon { font-size: 1.5rem; }
-    .nav-links { display: flex; align-items: center; gap: 36px; }
-    .nav-links a {
-      font-size: 0.82rem; font-weight: 500; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--text-muted);
-      position: relative; padding-bottom: 3px; transition: color var(--t);
-    }
-    .nav-links a::after {
-      content: ''; position: absolute; bottom: 0; left: 0;
-      width: 0; height: 1px; background: var(--green); transition: width var(--t) var(--ease);
-    }
-    .nav-links a:hover { color: var(--text); }
-    .nav-links a:hover::after { width: 100%; }
-    .nav-actions { display: flex; align-items: center; gap: 14px; }
-    .nav-hamburger {
-      display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 6px;
-    }
-    .nav-hamburger span { width: 22px; height: 1.5px; background: var(--text); border-radius: 2px; transition: all var(--t); }
-    .nav-hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(4.5px, 4.5px); }
-    .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: translateX(-8px); }
-    .nav-hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(4.5px, -4.5px); }
-
-    /* Mobile menu */
-    .mobile-menu {
-      position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 490;
-      background: rgba(8,8,7,0.97); backdrop-filter: blur(30px);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 44px; opacity: 0; pointer-events: none; transition: opacity 0.4s var(--ease);
-    }
-    .mobile-menu.open { opacity: 1; pointer-events: all; }
-    .mobile-menu a {
-      font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700;
-      color: var(--text-muted); transition: color var(--t); letter-spacing: 0.04em;
-    }
-    .mobile-menu a:hover { color: var(--green); }
-
-    /* ═══════════════════════════════════════════════
-       HERO SECTION
+       HERO SECTION (Dark)
     ═══════════════════════════════════════════════ */
     #hero {
       position: relative; min-height: 100vh;
       display: flex; flex-direction: column; justify-content: center;
       overflow: hidden;
-    }
-    #hero-canvas {
-      position: absolute; inset: 0; z-index: 0; opacity: 0.6;
+      padding-top: 80px;
     }
     .hero-bg {
       position: absolute; inset: 0; z-index: 0;
-      background: url('assets/hero.png') center/cover no-repeat;
-    }
-    .hero-bg-overlay {
-      position: absolute; inset: 0;
-      background:
-        radial-gradient(ellipse 80% 80% at 20% 50%, rgba(16,185,129,0.06) 0%, transparent 60%),
-        linear-gradient(170deg, rgba(8,8,7,0.92) 0%, rgba(8,8,7,0.65) 50%, rgba(8,8,7,0.9) 100%);
+      background: radial-gradient(circle at 80% 50%, rgba(120, 182, 43, 0.1) 0%, transparent 50%),
+                  var(--bg);
     }
     .hero-content {
-      position: relative; z-index: 2; padding: 180px 0 100px;
+      position: relative; z-index: 2; padding: 120px 0;
     }
     .hero-badge {
       display: inline-flex; align-items: center; gap: 10px;
-      background: rgba(16,185,129,0.07);
+      background: rgba(120, 182, 43, 0.1);
       border: 1px solid var(--green-border);
-      border-radius: 100px; padding: 9px 20px;
-      margin-bottom: 28px;
-      backdrop-filter: blur(10px);
-    }
-    .hero-badge-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--green); animation: heroDot 2.5s ease-in-out infinite;
-    }
-    .hero-badge-dot::after {
-      content: ''; position: absolute;
-      width: 14px; height: 14px; border-radius: 50%;
-      border: 1px solid rgba(16,185,129,0.4);
-      top: 50%; left: 50%; transform: translate(-50%,-50%);
-      animation: heroDotRing 2.5s ease-in-out infinite;
+      border-radius: 100px; padding: 8px 20px;
+      margin-bottom: 24px;
     }
     .hero-badge-text {
-      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.15em;
       text-transform: uppercase; color: var(--green);
     }
-    @keyframes heroDot { 0%,100%{opacity:0.6;transform:scale(1);} 50%{opacity:1;transform:scale(1.2);} }
-    @keyframes heroDotRing { 0%{opacity:0.5;transform:translate(-50%,-50%) scale(1);} 100%{opacity:0;transform:translate(-50%,-50%) scale(2.5);} }
-
-    .hero-title { max-width: 780px; margin-bottom: 28px; }
-    .hero-title-main { display: block; }
-    .hero-title-em {
-      display: block; font-style: italic;
-      background: linear-gradient(120deg, var(--green-dark), var(--green), var(--green-light));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
+    .hero-title { margin-bottom: 24px; max-width: 800px; }
+    .hero-title span { color: var(--green); display: block; }
     .hero-sub {
-      max-width: 520px; color: rgba(242,237,227,0.6);
-      font-size: 1.05rem; line-height: 1.8; margin-bottom: 44px;
-      font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 1.15rem;
+      max-width: 540px; color: rgba(255,255,255,0.7);
+      font-size: 1.1rem; line-height: 1.7; margin-bottom: 40px;
     }
     .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
-    .hero-scroll-hint {
-      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
-      z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px;
-      color: var(--text-faint); font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
-      animation: scrollBounce 2s ease-in-out infinite;
+    
+    /* Feature List in Hero */
+    .hero-features {
+      margin-top: 60px; display: flex; flex-direction: column; gap: 24px; max-width: 400px;
     }
-    .scroll-track { width: 1px; height: 56px; background: linear-gradient(180deg, transparent, var(--green-border), transparent); }
-    @keyframes scrollBounce { 0%,100%{transform:translateX(-50%) translateY(0);} 50%{transform:translateX(-50%) translateY(6px);} }
-
-    /* floating dishes in hero */
-    .hero-float-cards {
-      position: absolute; right: 6%; top: 50%; transform: translateY(-50%);
-      z-index: 2; display: flex; flex-direction: column; gap: 18px;
+    .hero-feat-item { display: flex; gap: 16px; align-items: flex-start; }
+    .hf-icon {
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+      background: var(--green); color: white; display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; box-shadow: 0 4px 16px rgba(120, 182, 43, 0.3);
     }
-    .float-card {
-      background: var(--bg-glass);
-      border: 1px solid var(--border-strong);
-      backdrop-filter: blur(20px);
-      border-radius: var(--r-lg); padding: 16px 20px;
-      display: flex; align-items: center; gap: 14px;
-      box-shadow: var(--shadow); min-width: 230px;
-      animation: floatCard 4s ease-in-out infinite;
-    }
-    .float-card:nth-child(2) { animation-delay: -1.3s; margin-left: 30px; }
-    .float-card:nth-child(3) { animation-delay: -2.6s; }
-    .float-card-emoji { font-size: 2rem; }
-    .float-card-name { font-size: 0.88rem; font-weight: 600; }
-    .float-card-price { font-size: 0.78rem; color: var(--green); font-weight: 500; }
-    @keyframes floatCard { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+    .hf-text h4 { color: var(--green); font-size: 0.95rem; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .hf-text p { font-size: 0.85rem; color: rgba(255,255,255,0.7); line-height: 1.5; }
 
     /* ═══════════════════════════════════════════════
-       STATS TICKER
+       HOW IT WORKS (Light)
     ═══════════════════════════════════════════════ */
-    .stats-band {
-      background: linear-gradient(135deg, var(--bg-2), var(--bg-3));
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 36px 0;
-      position: relative; overflow: hidden;
+    .hiw-section { position: relative; padding: 140px 0; }
+    .section-header { text-align: center; margin-bottom: 72px; position: relative; z-index: 2; }
+    .section-header h2 { font-size: 2.8rem; color: var(--text-primary); }
+    .section-header h2 span { color: var(--green); }
+    
+    .hiw-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; position: relative; z-index: 2; }
+    
+    /* Timeline styling matching the brochure */
+    .timeline { position: relative; padding-left: 32px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 62px; top: 40px; bottom: 40px;
+      width: 2px; background: repeating-linear-gradient(to bottom, var(--green) 0, var(--green) 10px, transparent 10px, transparent 20px);
     }
-    .stats-band::before {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(90deg, transparent, rgba(16,185,129,0.03), transparent);
-    }
-    .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; }
-    .stat-item {
-      text-align: center; padding: 0 28px;
-      border-right: 1px solid var(--border);
-    }
-    .stat-item:last-child { border-right: none; }
-    .stat-number {
-      font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 900;
-      background: linear-gradient(130deg, var(--green-dark), var(--green));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-      line-height: 1;
-    }
-    .stat-suffix { color: var(--green); }
-    .stat-label { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 8px; }
-
-    /* ═══════════════════════════════════════════════
-       REVEAL ANIMATIONS
-    ═══════════════════════════════════════════════ */
-    [data-reveal] {
-      opacity: 0; transform: translateY(40px);
-      transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
-    }
-    [data-reveal].revealed { opacity: 1; transform: translateY(0); }
-    [data-reveal-delay="100"] { transition-delay: 0.1s; }
-    [data-reveal-delay="200"] { transition-delay: 0.2s; }
-    [data-reveal-delay="300"] { transition-delay: 0.3s; }
-    [data-reveal-delay="400"] { transition-delay: 0.4s; }
-    [data-reveal-delay="500"] { transition-delay: 0.5s; }
-
-    /* ═══════════════════════════════════════════════
-       ABOUT SECTION
-    ═══════════════════════════════════════════════ */
-    .about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
-    .about-image-stack { position: relative; }
-    .about-img-main {
-      width: 100%; aspect-ratio: 3/4; object-fit: cover;
-      border-radius: var(--r-xl); box-shadow: var(--shadow-lg);
-    }
-    .about-img-accent {
-      position: absolute; bottom: -40px; right: -40px;
-      width: 52%; aspect-ratio: 1; object-fit: cover;
-      border-radius: var(--r-lg); border: 5px solid var(--bg);
-      box-shadow: var(--shadow);
-    }
-    .about-badge-float {
-      position: absolute; top: 32px; left: -28px;
-      background: var(--bg-glass); border: 1px solid var(--green-border);
-      backdrop-filter: blur(20px); border-radius: var(--r-lg);
-      padding: 16px 22px; text-align: center;
-      box-shadow: var(--shadow-green);
-    }
-    .about-badge-num {
-      font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; color: var(--green); line-height: 1;
-    }
-    .about-badge-label { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 4px; }
-
-    .about-text .eyebrow { margin-bottom: 20px; }
-    .about-text h2 { margin-bottom: 20px; }
-    .about-text h2 em { font-style: italic; color: var(--green); }
-    .about-lead { color: rgba(242,237,227,0.65); line-height: 1.9; font-size: 1rem; margin-bottom: 36px; }
-    .about-features { display: flex; flex-direction: column; gap: 22px; }
-    .about-feat {
-      display: flex; gap: 18px; align-items: flex-start;
-      padding: 18px 20px; border-radius: var(--r);
-      border: 1px solid var(--border); background: var(--bg-card);
-      transition: all var(--t) var(--ease);
-      cursor: default;
-    }
-    .about-feat:hover { border-color: var(--green-border); background: rgba(16,185,129,0.04); transform: translateX(4px); }
-    .feat-icon {
-      width: 48px; height: 48px; border-radius: var(--r-sm);
-      background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05));
-      border: 1px solid var(--green-border);
+    
+    .timeline-step { display: flex; gap: 32px; align-items: center; margin-bottom: 48px; position: relative; z-index: 2; }
+    .timeline-step:last-child { margin-bottom: 0; }
+    .ts-icon-wrap {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--bg); border: 2px solid var(--green);
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.3rem; flex-shrink: 0;
+      flex-shrink: 0; position: relative;
     }
-    .feat-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
-    .feat-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+    .ts-icon { font-size: 1.8rem; }
+    
+    .ts-content h4 { color: var(--green); font-size: 1.1rem; margin-bottom: 6px; text-transform: uppercase; }
+    .ts-content p { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+    
+    /* Thank You Badge */
+    .thank-you-badge {
+      display: inline-flex; align-items: center; gap: 16px;
+      background: var(--bg); border: 1px solid var(--green-border);
+      border-radius: var(--r-lg); padding: 16px 24px;
+      margin-top: 32px; box-shadow: var(--shadow-sm);
+    }
+    .ty-icon { font-size: 2rem; }
+    .ty-text h4 { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.4rem; color: var(--green); margin-bottom: 2px; text-transform: none; }
+    .ty-text p { font-size: 0.8rem; font-weight: 600; color: var(--text-faint); }
 
     /* ═══════════════════════════════════════════════
-       HOW IT WORKS
+       DEMO / CTA (Light)
     ═══════════════════════════════════════════════ */
-    .hiw-section {
-      background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 100%);
-      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    .demo-card {
+      background: #ffffff; border-radius: var(--r-xl);
+      padding: 56px 48px; text-align: center;
+      box-shadow: var(--shadow-lg); position: relative;
+      overflow: hidden; border: 1px solid rgba(0,0,0,0.05);
     }
-    .section-header { text-align: center; margin-bottom: 72px; }
-    .section-header .eyebrow { margin-bottom: 20px; }
-    .section-header h2 { margin-bottom: 16px; }
-    .section-header p { color: var(--text-muted); max-width: 480px; margin: 0 auto; font-size: 1rem; line-height: 1.75; }
-
-    .hiw-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
-    .hiw-steps { display: flex; flex-direction: column; gap: 0; }
-    .hiw-step {
-      display: flex; gap: 24px; align-items: flex-start;
-      padding: 28px 0; border-bottom: 1px solid var(--border);
-      cursor: default; transition: all var(--t);
+    .demo-card::before {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 160px;
+      background: var(--green);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      transform: scaleX(1.5) translateY(50%); z-index: 0;
     }
-    .hiw-step:last-child { border-bottom: none; }
-    .hiw-step:hover .step-circle { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(16,185,129,0.08); }
-    .step-circle {
-      width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--green-dark), var(--green));
-      color: #08080A; font-weight: 800; font-size: 1.1rem;
-      display: flex; align-items: center; justify-content: center;
-      transition: all var(--t) var(--ease-spring);
-      box-shadow: 0 4px 20px rgba(16,185,129,0.3);
+    .demo-content { position: relative; z-index: 2; }
+    .brand-logo-large { width: 140px; margin: 0 auto 32px; }
+    .demo-title { font-size: 2.2rem; line-height: 1.1; margin-bottom: 8px; color: #111; }
+    .demo-title-green { font-size: 3.5rem; color: var(--green); font-weight: 900; margin-bottom: 24px; }
+    
+    .demo-features { display: flex; justify-content: center; gap: 16px; font-weight: 700; font-size: 0.85rem; color: #333; margin-bottom: 32px; }
+    .demo-features span { position: relative; }
+    .demo-features span:not(:last-child)::after {
+      content: '•'; color: var(--green); position: absolute; right: -12px;
     }
-    .step-body h4 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
-    .step-body p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.7; }
-
-    .qr-showcase {
-      background: var(--bg-card); border: 1px solid var(--green-border);
-      border-radius: var(--r-xl); padding: 48px 40px; text-align: center;
-      box-shadow: var(--shadow-green), var(--shadow);
-      position: relative; overflow: hidden;
+    
+    .qr-showcase-box {
+      display: inline-block; padding: 16px; background: white;
+      border: 2px solid var(--green); border-radius: var(--r);
+      margin-bottom: 24px; position: relative;
     }
-    .qr-showcase::before {
-      content: ''; position: absolute; inset: 0;
-      background: radial-gradient(ellipse at top, rgba(16,185,129,0.06), transparent 60%);
-    }
-    .qr-table-label {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(16,185,129,0.08); border: 1px solid var(--green-border);
-      border-radius: 100px; padding: 7px 16px;
-      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.15em;
-      text-transform: uppercase; color: var(--green); margin-bottom: 20px;
-    }
-    .qr-name { font-family: 'Playfair Display',serif; font-size: 1.5rem; margin-bottom: 4px; }
-    .qr-sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 28px; }
-    .qr-frame {
-      width: 200px; height: 200px; margin: 0 auto 24px;
-      background: white; border-radius: var(--r); padding: 12px;
-      box-shadow: 0 8px 32px rgba(16,185,129,0.2);
-      position: relative; overflow: hidden;
-    }
-    .qr-scan-line {
-      position: absolute; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(16,185,129,0.8), transparent);
-      animation: scanLine 2.5s ease-in-out infinite;
-    }
-    @keyframes scanLine {
-      0%{top:12px;opacity:0;} 10%{opacity:1;} 90%{opacity:1;} 100%{top:188px;opacity:0;}
-    }
-    .qr-hint { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 28px; }
-    .qr-status {
-      display: flex; align-items: center; gap: 8px; justify-content: center;
-      font-size: 0.8rem; color: var(--text-muted); margin-bottom: 24px;
-    }
-    .qr-status-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--success);
-      animation: heroDot 2s ease-in-out infinite;
+    .qr-svg { width: 160px; height: 160px; }
+    .scan-arrow {
+      position: absolute; right: -80px; top: 50%;
+      font-family: 'Playfair Display', serif; font-style: italic;
+      color: var(--green); font-size: 1.4rem; font-weight: 700;
+      text-align: left; transform: translateY(-50%);
     }
 
     /* ═══════════════════════════════════════════════
        MENU PREVIEW
     ═══════════════════════════════════════════════ */
-    .menu-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 52px; flex-wrap: wrap; gap: 20px; }
+    .menu-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 40px; flex-wrap: wrap; gap: 20px; }
     .menu-filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 40px; }
     .filter-pill {
-      padding: 8px 20px; border-radius: 100px; font-size: 0.78rem; font-weight: 600;
-      letter-spacing: 0.08em; cursor: pointer; transition: all var(--t);
-      border: 1px solid var(--border-strong); color: var(--text-muted);
-      background: transparent;
+      padding: 8px 24px; border-radius: 100px; font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.05em; cursor: pointer; transition: all var(--t);
+      border: 2px solid var(--border-strong); color: var(--text-muted);
+      background: transparent; text-transform: uppercase;
     }
-    .filter-pill:hover { border-color: var(--green-border); color: var(--green); }
-    .filter-pill.active { background: linear-gradient(135deg, var(--green-dark), var(--green)); border-color: transparent; color: #080807; }
+    .filter-pill:hover { border-color: var(--green); color: var(--green); }
+    .filter-pill.active { background: var(--green); border-color: var(--green); color: #ffffff; }
 
-    .dishes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+    .dishes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
     .dish-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--r-lg); overflow: hidden; cursor: pointer;
-      transition: all 0.4s var(--ease); position: relative; group: true;
+      background: var(--bg-card); border-radius: var(--r-lg); overflow: hidden; cursor: pointer;
+      transition: all 0.4s var(--ease); position: relative;
+      box-shadow: var(--shadow-sm); border: 1px solid rgba(0,0,0,0.04);
     }
-    .dish-card:hover { border-color: var(--green-border); transform: translateY(-8px); box-shadow: var(--shadow), var(--shadow-green); }
-    .dish-card-img { width: 100%; height: 220px; object-fit: cover; transition: transform 0.6s var(--ease); }
-    .dish-card:hover .dish-card-img { transform: scale(1.06); }
-    .dish-card-overlay {
-      position: absolute; top: 0; left: 0; right: 0; height: 220px;
-      background: linear-gradient(to top, rgba(8,8,7,0.6) 0%, transparent 50%);
-      opacity: 0; transition: opacity var(--t);
-    }
-    .dish-card:hover .dish-card-overlay { opacity: 1; }
-    .dish-quick-add {
-      position: absolute; top: 14px; right: 14px;
-      background: var(--bg-glass); border: 1px solid var(--green-border);
-      border-radius: var(--r-sm); padding: 8px 12px;
-      backdrop-filter: blur(10px); font-size: 0.72rem; font-weight: 700;
-      letter-spacing: 0.08em; text-transform: uppercase; color: var(--green);
-      opacity: 0; transform: translateY(-8px); transition: all var(--t) var(--ease-spring);
-    }
-    .dish-card:hover .dish-quick-add { opacity: 1; transform: translateY(0); }
+    .dish-card:hover { transform: translateY(-8px); box-shadow: var(--shadow); }
+    .dish-card-img { width: 100%; height: 240px; object-fit: cover; transition: transform 0.6s var(--ease); }
+    .dish-card:hover .dish-card-img { transform: scale(1.05); }
     .dish-cat-pill {
-      position: absolute; top: 14px; left: 14px;
-      background: var(--bg-glass); backdrop-filter: blur(10px);
-      border: 1px solid var(--border-strong); border-radius: 100px;
-      padding: 5px 12px; font-size: 0.67rem; font-weight: 600;
-      letter-spacing: 0.12em; text-transform: uppercase; color: var(--text);
+      position: absolute; top: 16px; left: 16px;
+      background: var(--green); border-radius: 100px;
+      padding: 6px 14px; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; color: #fff;
     }
-    .dish-body { padding: 22px; }
-    .dish-name { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
-    .dish-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px; }
-    .dish-footer { display: flex; align-items: center; justify-content: space-between; }
-    .dish-price {
-      font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700;
-      color: var(--green);
+    .dish-body { padding: 24px; }
+    .dish-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--text-primary); }
+    .dish-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; font-weight: 500; }
+    .dish-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 16px; }
+    .dish-price { font-size: 1.25rem; font-weight: 800; color: var(--green); }
+    .dish-add {
+      font-size: 0.8rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase;
+      display: flex; align-items: center; gap: 6px; transition: color var(--t);
     }
-    .dish-rating { display: flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--text-muted); }
-    .dish-stars { color: var(--green); font-size: 0.72rem; letter-spacing: -1px; }
+    .dish-card:hover .dish-add { color: var(--green); }
 
     /* ═══════════════════════════════════════════════
-       EXPERIENCE MARQUEE
+       REVEAL ANIMATIONS
     ═══════════════════════════════════════════════ */
-    .marquee-section {
-      padding: 56px 0; background: var(--bg-2);
-      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      overflow: hidden;
-    }
-    .marquee-track { display: flex; gap: 0; animation: marqueeScroll 28s linear infinite; }
-    .marquee-track:hover { animation-play-state: paused; }
-    .marquee-item {
-      display: flex; align-items: center; gap: 18px;
-      padding: 0 56px; white-space: nowrap; flex-shrink: 0;
-    }
-    .marquee-item span { font-family: 'Playfair Display',serif; font-size: 1.4rem; font-weight: 600; color: var(--text-muted); }
-    .marquee-item .m-sep { color: var(--green); font-size: 1rem; }
-    @keyframes marqueeScroll { 0%{transform:translateX(0);} 100%{transform:translateX(-50%);} }
-
-    /* ═══════════════════════════════════════════════
-       GALLERY
-    ═══════════════════════════════════════════════ */
-    .gallery-mosaic {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
-      grid-template-rows: 280px 280px;
-      gap: 14px;
-    }
-    .gallery-cell { overflow: hidden; border-radius: var(--r-lg); position: relative; cursor: pointer; }
-    .gallery-cell:first-child { grid-row: 1 / span 2; }
-    .gallery-cell img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
-    .gallery-cell:hover img { transform: scale(1.08); }
-    .gallery-cell-overlay {
-      position: absolute; inset: 0; border-radius: var(--r-lg);
-      background: linear-gradient(to top, rgba(8,8,7,0.8) 0%, rgba(8,8,7,0) 50%);
-      opacity: 0; transition: opacity 0.4s;
-      display: flex; align-items: flex-end; padding: 24px;
-    }
-    .gallery-cell:hover .gallery-cell-overlay { opacity: 1; }
-    .gallery-cell-label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
-
-    /* ═══════════════════════════════════════════════
-       TESTIMONIALS
-    ═══════════════════════════════════════════════ */
-    .testimonials-section {
-      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
-      border-top: 1px solid var(--border);
-    }
-    .testimonials-track { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
-    .testimonial-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--r-xl); padding: 36px 32px;
-      transition: all var(--t); position: relative;
-    }
-    .testimonial-card:hover { border-color: var(--green-border); transform: translateY(-6px); box-shadow: var(--shadow-green); }
-    .testimonial-card::before {
-      content: '\201C'; position: absolute; top: 20px; left: 28px;
-      font-family: 'Playfair Display',serif; font-size: 5rem; color: rgba(16,185,129,0.08);
-      line-height: 1; pointer-events: none;
-    }
-    .testimonial-stars { display: flex; gap: 4px; margin-bottom: 20px; }
-    .testimonial-stars span { color: var(--green); font-size: 0.9rem; }
-    .testimonial-text { font-size: 0.94rem; line-height: 1.8; color: rgba(242,237,227,0.75); margin-bottom: 28px; font-family: 'Cormorant Garamond',serif; font-size: 1.05rem; }
-    .testimonial-author { display: flex; align-items: center; gap: 14px; }
-    .author-avatar {
-      width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--green-dark), var(--green));
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Playfair Display',serif; font-size: 1.2rem; font-weight: 700; color: #08080A;
-    }
-    .author-name { font-size: 0.9rem; font-weight: 600; }
-    .author-title { font-size: 0.76rem; color: var(--text-muted); }
-
-    /* ═══════════════════════════════════════════════
-       CONTACT & RESERVATION
-    ═══════════════════════════════════════════════ */
-    .contact-section { background: var(--bg-2); border-top: 1px solid var(--border); }
-    .contact-layout { display: grid; grid-template-columns: 1fr 1.1fr; gap: 80px; align-items: start; }
-    .contact-info { }
-    .contact-info h2 { margin-bottom: 16px; }
-    .contact-info h2 em { color: var(--green); font-style: italic; }
-    .contact-lead { color: var(--text-muted); font-size: 0.95rem; line-height: 1.8; margin-bottom: 44px; }
-    .contact-items { display: flex; flex-direction: column; gap: 24px; }
-    .contact-item { display: flex; gap: 18px; }
-    .contact-ico {
-      width: 50px; height: 50px; border-radius: var(--r);
-      background: var(--green-subtle); border: 1px solid var(--green-border);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.25rem; flex-shrink: 0;
-    }
-    .contact-item h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
-    .contact-item p { font-size: 0.92rem; line-height: 1.6; }
-
-    /* Reservation form */
-    .res-card {
-      background: var(--bg-card); border: 1px solid var(--green-border);
-      border-radius: var(--r-xl); padding: 48px 40px;
-      box-shadow: var(--shadow-green), var(--shadow);
-      position: relative; overflow: hidden;
-    }
-    .res-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, var(--green-dark), var(--green), var(--green-light));
-    }
-    .res-card h3 { margin-bottom: 6px; }
-    .res-card p { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 32px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .form-group { display: flex; flex-direction: column; gap: 8px; }
-    .form-label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
-    .form-field {
-      background: rgba(255,255,255,0.04); border: 1.5px solid var(--border-strong);
-      border-radius: var(--r); padding: 14px 18px; color: var(--text);
-      font-size: 0.9rem; transition: all var(--t); width: 100%;
-    }
-    .form-field:focus { border-color: var(--green); background: rgba(16,185,129,0.04); box-shadow: 0 0 0 4px rgba(16,185,129,0.08); }
-    .form-field::placeholder { color: var(--text-faint); }
-    .form-field option { background: var(--bg-3); }
-    .form-submit {
-      width: 100%; justify-content: center; margin-top: 8px;
-      padding: 17px; font-size: 0.92rem; border-radius: var(--r);
-    }
-
-    /* ═══════════════════════════════════════════════
-       FOOTER
-    ═══════════════════════════════════════════════ */
-    .footer {
-      background: var(--bg); border-top: 1px solid var(--border);
-      padding: 80px 0 36px;
-    }
-    .footer-layout { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
-    .footer-brand-name {
-      font-family: 'Playfair Display',serif; font-size: 1.7rem; font-weight: 700;
-      color: var(--green); margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
-    }
-    .footer-brand p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.8; max-width: 260px; margin-bottom: 28px; }
-    .footer-socials { display: flex; gap: 12px; }
-    .social-btn {
-      width: 40px; height: 40px; border-radius: var(--r-sm);
-      background: var(--bg-3); border: 1px solid var(--border-strong);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 0.9rem; color: var(--text-muted); transition: all var(--t);
-    }
-    .social-btn:hover { background: var(--green); color: #08080A; border-color: var(--green); transform: translateY(-3px); }
-    .footer-col h5 { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 20px; }
-    .footer-col a { display: block; color: rgba(242,237,227,0.5); font-size: 0.88rem; margin-bottom: 12px; transition: all var(--t); }
-    .footer-col a:hover { color: var(--green); padding-left: 6px; }
-    .footer-bottom {
-      border-top: 1px solid var(--border); padding-top: 28px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
-    }
-    .footer-bottom p { color: var(--text-faint); font-size: 0.8rem; }
-    .footer-bottom-links { display: flex; gap: 24px; }
-    .footer-bottom-links a { color: var(--text-faint); font-size: 0.8rem; transition: color var(--t); }
-    .footer-bottom-links a:hover { color: var(--green); }
-
-    /* ═══════════════════════════════════════════════
-       TOAST
-    ═══════════════════════════════════════════════ */
-    .toast-wrap { position: fixed; bottom: 28px; right: 28px; z-index: 9000; display: flex; flex-direction: column; gap: 12px; }
-    .toast-msg {
-      display: flex; align-items: center; gap: 14px;
-      background: var(--bg-card); border: 1px solid var(--border-strong);
-      border-radius: var(--r-lg); padding: 16px 22px;
-      box-shadow: var(--shadow); min-width: 290px; max-width: 380px;
-      animation: toastIn 0.4s var(--ease-spring) forwards;
-      font-size: 0.88rem;
-    }
-    .toast-msg.success { border-color: rgba(61,190,139,0.4); }
-    .toast-msg.error   { border-color: rgba(232,80,80,0.4); }
-    @keyframes toastIn { from{opacity:0;transform:translateX(60px);} to{opacity:1;transform:translateX(0);} }
-    @keyframes toastOut { from{opacity:1;transform:translateX(0);} to{opacity:0;transform:translateX(60px);} }
-
-    /* ═══════════════════════════════════════════════
-       CURSOR FOLLOWER
-    ═══════════════════════════════════════════════ */
-    #cursor-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--green); position: fixed; pointer-events: none;
-      z-index: 9999; transform: translate(-50%,-50%);
-      transition: transform 0.1s, opacity 0.3s;
-    }
-    #cursor-ring {
-      width: 36px; height: 36px; border-radius: 50%;
-      border: 1.5px solid rgba(16,185,129,0.5);
-      position: fixed; pointer-events: none; z-index: 9998;
-      transform: translate(-50%,-50%);
-      transition: transform 0.15s ease, width 0.3s, height 0.3s, border-color 0.3s;
-    }
-
-    /* ═══════════════════════════════════════════════
-       RESPONSIVE
-    ═══════════════════════════════════════════════ */
+    [data-reveal] { opacity: 0; transform: translateY(40px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+    [data-reveal].revealed { opacity: 1; transform: translateY(0); }
+    [data-reveal-delay="100"] { transition-delay: 0.1s; }
+    [data-reveal-delay="200"] { transition-delay: 0.2s; }
+    [data-reveal-delay="300"] { transition-delay: 0.3s; }
+    
     @media (max-width: 1024px) {
-      .hero-float-cards { display: none; }
-      .about-layout { grid-template-columns: 1fr; gap: 60px; }
-      .about-img-accent { display: none; }
-      .about-badge-float { display: none; }
-      .hiw-layout { grid-template-columns: 1fr; gap: 52px; }
-      .contact-layout { grid-template-columns: 1fr; gap: 52px; }
-    }
-    @media (max-width: 900px) {
-      .dishes-grid { grid-template-columns: 1fr 1fr; }
-      .testimonials-track { grid-template-columns: 1fr; }
-      .gallery-mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
-      .gallery-cell:first-child { grid-row: auto; }
-      .footer-layout { grid-template-columns: 1fr 1fr; gap: 40px; }
-      .stats-grid { grid-template-columns: 1fr 1fr; gap: 0; }
-      .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
-      .stat-item:nth-child(2n) { border-right: none; }
+      .hiw-layout { grid-template-columns: 1fr; gap: 80px; }
+      .pattern-dots { display: none; }
     }
     @media (max-width: 768px) {
-      .nav-links { display: none; }
-      .nav-hamburger { display: flex; }
-      .section { padding: 80px 0; }
       .dishes-grid { grid-template-columns: 1fr; }
-      .gallery-mosaic { grid-template-columns: 1fr; }
-      .form-row { grid-template-columns: 1fr; }
-      .hero-cta { flex-direction: column; }
-      .menu-header { flex-direction: column; align-items: flex-start; }
-      #cursor-dot, #cursor-ring { display: none; }
-    }
-    @media (max-width: 480px) {
-      .footer-layout { grid-template-columns: 1fr; }
-      .footer-bottom { flex-direction: column; text-align: center; }
-      .res-card { padding: 32px 22px; }
-      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .timeline::before { left: 32px; }
+      .ts-icon-wrap { width: 48px; height: 48px; }
+      .ts-icon { font-size: 1.4rem; }
+      .scan-arrow { display: none; }
     }
   </style>
 </head>
-<body>
-
-<!-- Loading Screen -->
-<div id="loading-screen">
-  <div class="loader-logo">🕯 Scan2Serve</div>
-  <div class="loader-bar"><div class="loader-fill"></div></div>
-</div>
-
-<!-- Custom Cursor -->
-<div id="cursor-dot"></div>
-<div id="cursor-ring"></div>
+<body class="bg-light theme-light">
 
 <!-- Mobile Menu -->
-<div class="mobile-menu" id="mobile-menu">
-  <a href="#about" class="mm-link">About</a>
+<div class="mobile-menu nav-links" id="mobile-menu">
+  <a href="#hero" class="mm-link">Home</a>
   <a href="#how-it-works" class="mm-link">How It Works</a>
   <a href="#menu" class="mm-link">Menu</a>
-  <a href="#gallery" class="mm-link">Gallery</a>
-  <a href="#contact" class="mm-link">Contact</a>
   <a href="menu.html?table=1" class="btn btn-green">Order Now</a>
 </div>
 
-<!-- ════ NAVBAR ════ -->
-<nav id="navbar">
-  <div class="container nav-inner">
-    <a href="index.html" class="nav-logo">
-      <span class="nav-logo-icon">🕯</span> Scan2Serve
+<!-- ════ NAVBAR (Dark Theme overlay) ════ -->
+<nav id="navbar" class="theme-dark">
+  <div class="container flex-between">
+    <a href="index.html" class="navbar-logo">
+      <span>SCAN 2 </span> SERVE
     </a>
     <div class="nav-links" id="nav-links">
-      <a href="#about">About</a>
+      <a href="#hero">Home</a>
       <a href="#how-it-works">How It Works</a>
       <a href="#menu">Menu</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#contact">Contact</a>
     </div>
-    <div class="nav-actions">
+    <div class="flex" style="gap: 14px;">
       <a href="menu.html?table=1" class="btn btn-green btn-sm" style="display:none" id="nav-order-btn">Order Now</a>
-      <a href="admin.html" class="btn btn-dark btn-sm">Admin</a>
+      <a href="admin.html" class="btn btn-outline btn-sm">Admin</a>
       <div class="nav-hamburger" id="hamburger">
         <span></span><span></span><span></span>
       </div>
@@ -818,350 +256,235 @@
   </div>
 </nav>
 
-<!-- ════ HERO ════ -->
-<section id="hero">
-  <canvas id="hero-canvas"></canvas>
+<!-- ════ HERO (Dark Section) ════ -->
+<section id="hero" class="theme-dark bg-dark">
   <div class="hero-bg"></div>
-  <div class="hero-bg-overlay"></div>
-
-  <div class="container hero-content">
-    <div class="hero-badge" data-reveal>
-      <div class="hero-badge-dot" style="position:relative"></div>
-      <span class="hero-badge-text">Now Open — Reserve Your Table</span>
-    </div>
-    <h1 class="hero-title" data-reveal data-reveal-delay="100">
-      <span class="hero-title-main">Fine Dining,</span>
-      <span class="hero-title-em">Reimagined.</span>
-    </h1>
-    <p class="hero-sub" data-reveal data-reveal-delay="200">
-      Scan. Order. Savour. Experience seamless QR table ordering paired with world-class cuisine crafted by our award-winning chefs.
-    </p>
-    <div class="hero-cta" data-reveal data-reveal-delay="300">
-      <a href="menu.html?table=1" class="btn btn-green btn-lg" id="hero-browse-btn">
-        🍽 Browse Menu
-      </a>
-      <a href="#how-it-works" class="btn btn-ghost btn-lg">
-        📱 How It Works
-      </a>
-    </div>
-  </div>
-
-  <!-- Floating dish cards (desktop) -->
-  <div class="hero-float-cards">
-    <div class="float-card">
-      <div class="float-card-emoji">🥩</div>
-      <div>
-        <div class="float-card-name">Prime Ribeye</div>
-        <div class="float-card-price">₹5,699</div>
+  
+  <div class="container hero-content grid-2" style="align-items: center;">
+    <div data-reveal>
+      <div class="hero-badge">
+        <span class="hero-badge-text">The Smarter Way</span>
       </div>
-    </div>
-    <div class="float-card">
-      <div class="float-card-emoji">🍝</div>
-      <div>
-        <div class="float-card-name">Black Truffle Pasta</div>
-        <div class="float-card-price">₹3,199</div>
+      <h1 class="hero-title">
+        TO <span>DINE</span>
+      </h1>
+      <p class="hero-sub">
+        Scan 2 Serve brings convenience, speed and safety to your dining experience. No more waiting in line — just scan, order and enjoy!
+      </p>
+      <div class="hero-cta">
+        <a href="menu.html?table=1" class="btn btn-green btn-lg">
+          Try Demo Menu
+        </a>
       </div>
-    </div>
-    <div class="float-card">
-      <div class="float-card-emoji">🍫</div>
-      <div>
-        <div class="float-card-name">Chocolate Fondant</div>
-        <div class="float-card-price">₹1,349</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="hero-scroll-hint">
-    <div class="scroll-track"></div>
-    <span>Scroll</span>
-  </div>
-</section>
-
-<!-- ════ STATS BAND ════ -->
-<div class="stats-band">
-  <div class="container">
-    <div class="stats-grid">
-      <div class="stat-item" data-reveal>
-        <div class="stat-number"><span class="count" data-target="12">0</span><span class="stat-suffix">+</span></div>
-        <div class="stat-label">Years of Excellence</div>
-      </div>
-      <div class="stat-item" data-reveal data-reveal-delay="100">
-        <div class="stat-number"><span class="count" data-target="3">0</span></div>
-        <div class="stat-label">Michelin Stars</div>
-      </div>
-      <div class="stat-item" data-reveal data-reveal-delay="200">
-        <div class="stat-number"><span class="count" data-target="40">0</span><span class="stat-suffix">+</span></div>
-        <div class="stat-label">Signature Dishes</div>
-      </div>
-      <div class="stat-item" data-reveal data-reveal-delay="300">
-        <div class="stat-number"><span class="count" data-target="20">0</span></div>
-        <div class="stat-label">Private Tables</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ════ ABOUT ════ -->
-<section class="section" id="about">
-  <div class="container">
-    <div class="about-layout">
-      <div class="about-image-stack" data-reveal>
-        <img class="about-img-main" src="assets/food-spread.png" alt="Our cuisine spread">
-        <img class="about-img-accent" src="assets/steak.png" alt="Signature ribeye">
-        <div class="about-badge-float">
-          <div class="about-badge-num">★ 3</div>
-          <div class="about-badge-label">Michelin Stars</div>
+      
+      <div class="hero-features">
+        <div class="hero-feat-item">
+          <div class="hf-icon">⏱</div>
+          <div class="hf-text">
+            <h4>Save Time</h4>
+            <p>Skip the line and order in seconds.</p>
+          </div>
         </div>
-      </div>
-      <div class="about-text" data-reveal data-reveal-delay="200">
-        <div class="eyebrow" style="margin-bottom:20px">Our Story</div>
-        <h2>A Sanctuary for <em>Food Lovers</em></h2>
-        <p class="about-lead">
-          Founded in 2012, Scan2Serve was born from a passion for transforming dining into a
-          multi-sensory journey. Every dish tells a story — sourced from local artisan producers
-          and reimagined by our Michelin-starred head chef.
-        </p>
-        <div class="about-features">
-          <div class="about-feat">
-            <div class="feat-icon">👨‍🍳</div>
-            <div>
-              <div class="feat-title">Award-Winning Chefs</div>
-              <div class="feat-desc">Our team of 15 culinary artists trained across Europe's finest kitchens, bringing global inspiration to every plate.</div>
-            </div>
+        <div class="hero-feat-item">
+          <div class="hf-icon">📱</div>
+          <div class="hf-text">
+            <h4>Digital Menu</h4>
+            <p>Browse our menu with images and details.</p>
           </div>
-          <div class="about-feat">
-            <div class="feat-icon">🌿</div>
-            <div>
-              <div class="feat-title">Farm to Table</div>
-              <div class="feat-desc">Seasonal ingredients sourced within 50 miles, supporting local farmers and celebrating nature's bounty.</div>
-            </div>
+        </div>
+        <div class="hero-feat-item">
+          <div class="hf-icon">💳</div>
+          <div class="hf-text">
+            <h4>Secure Payments</h4>
+            <p>Make safe and easy digital payments.</p>
           </div>
-          <div class="about-feat">
-            <div class="feat-icon">📱</div>
-            <div>
-              <div class="feat-title">Contactless QR Ordering</div>
-              <div class="feat-desc">Modern ordering technology for a seamless, personalised experience — scan once, enjoy endlessly.</div>
-            </div>
+        </div>
+        <div class="hero-feat-item">
+          <div class="hf-icon">🛡️</div>
+          <div class="hf-text">
+            <h4>Contactless</h4>
+            <p>Enjoy a hygienic and contactless experience.</p>
           </div>
         </div>
       </div>
     </div>
+    
+    <div data-reveal data-reveal-delay="200" style="position:relative; height: 100%; display: flex; align-items: flex-end; justify-content: center;">
+      <!-- Main hero image (plate of food) -->
+      <img src="assets/pasta.png" alt="Delicious Food" style="max-width: 90%; border-radius: 50%; box-shadow: 0 20px 60px rgba(0,0,0,0.8); margin-bottom: -100px; position:relative; z-index:2;">
+    </div>
   </div>
+  
+  <!-- Wave divider to transition to Light theme -->
+  <svg class="curve-bottom" viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 120H1440V0C1440 0 1140 120 720 120C300 120 0 0 0 0V120Z" fill="#F6F7F2"/>
+  </svg>
 </section>
 
-<!-- ════ HOW IT WORKS ════ -->
-<section class="section hiw-section" id="how-it-works">
+<!-- ════ HOW IT WORKS & DEMO (Light Section) ════ -->
+<section class="section hiw-section theme-light bg-light" id="how-it-works">
+  <div class="pattern-dots"></div>
   <div class="container">
+    
     <div class="section-header" data-reveal>
-      <div class="eyebrow">QR Ordering</div>
-      <h2 style="margin-top:20px">Order From Your Table</h2>
-      <p style="margin-top:16px">No apps to download. No waiting for a waiter. Just scan, browse, and order in seconds.</p>
+      <h2>HOW IT <span>WORKS</span></h2>
+      <div class="green-divider"></div>
     </div>
+    
     <div class="hiw-layout">
-      <div data-reveal>
-        <div class="hiw-steps">
-          <div class="hiw-step">
-            <div class="step-circle">1</div>
-            <div class="step-body">
-              <h4>Scan the QR Code</h4>
-              <p>Each table has a unique QR code. Simply open your camera app and scan to instantly load the menu for your table — no app needed.</p>
-            </div>
-          </div>
-          <div class="hiw-step">
-            <div class="step-circle">2</div>
-            <div class="step-body">
-              <h4>Browse &amp; Customise</h4>
-              <p>Explore our full menu with photos and descriptions. Filter by dietary preference and customise items with a tap.</p>
-            </div>
-          </div>
-          <div class="hiw-step">
-            <div class="step-circle">3</div>
-            <div class="step-body">
-              <h4>Place Your Order</h4>
-              <p>Review your cart, add special instructions, and send directly to the kitchen — instantly and securely.</p>
-            </div>
-          </div>
-          <div class="hiw-step">
-            <div class="step-circle">4</div>
-            <div class="step-body">
-              <h4>Sit Back &amp; Enjoy</h4>
-              <p>Track your order status in real-time. Our team brings your food when it's perfectly ready — no chasing required.</p>
-            </div>
+      <!-- Left: Timeline -->
+      <div class="timeline" data-reveal>
+        
+        <div class="timeline-step">
+          <div class="ts-icon-wrap"><div class="ts-icon">📱</div></div>
+          <div class="ts-content">
+            <h4>1. SCAN</h4>
+            <p>Scan the QR code on your table.</p>
           </div>
         </div>
-        <div style="margin-top:40px">
-          <a href="menu.html?table=1" class="btn btn-green">Try Demo Order →</a>
+        
+        <div class="timeline-step">
+          <div class="ts-icon-wrap"><div class="ts-icon">🔍</div></div>
+          <div class="ts-content">
+            <h4>2. BROWSE</h4>
+            <p>Explore the menu and choose your favorites.</p>
+          </div>
         </div>
+        
+        <div class="timeline-step">
+          <div class="ts-icon-wrap"><div class="ts-icon">🛒</div></div>
+          <div class="ts-content">
+            <h4>3. ORDER</h4>
+            <p>Add items to your cart and place your order.</p>
+          </div>
+        </div>
+        
+        <div class="timeline-step">
+          <div class="ts-icon-wrap"><div class="ts-icon">💳</div></div>
+          <div class="ts-content">
+            <h4>4. PAY & ENJOY</h4>
+            <p>Make payment and enjoy your delicious meal!</p>
+          </div>
+        </div>
+        
+        <div class="thank-you-badge">
+          <div class="ty-icon">🧑‍🍳</div>
+          <div class="ty-text">
+            <h4>Thank you!</h4>
+            <p>We're glad you chose to dine with us.</p>
+          </div>
+        </div>
+        
       </div>
+      
+      <!-- Right: Demo CTA -->
       <div data-reveal data-reveal-delay="200">
-        <div class="qr-showcase">
-          <div class="qr-table-label">🪑 Table 5</div>
-          <div class="qr-name">Scan2Serve</div>
-          <div class="qr-sub">Scan to view menu &amp; order</div>
-          <div class="qr-frame">
-            <div class="qr-scan-line"></div>
-            <svg viewBox="0 0 176 176" xmlns="http://www.w3.org/2000/svg" style="width:176px;height:176px">
-              <rect width="176" height="176" fill="white"/>
-              <rect x="8" y="8" width="56" height="56" fill="#000"/><rect x="16" y="16" width="40" height="40" fill="#fff"/><rect x="24" y="24" width="24" height="24" fill="#000"/>
-              <rect x="112" y="8" width="56" height="56" fill="#000"/><rect x="120" y="16" width="40" height="40" fill="#fff"/><rect x="128" y="24" width="24" height="24" fill="#000"/>
-              <rect x="8" y="112" width="56" height="56" fill="#000"/><rect x="16" y="120" width="40" height="40" fill="#fff"/><rect x="24" y="128" width="24" height="24" fill="#000"/>
-              <rect x="72" y="8" width="8" height="8" fill="#000"/><rect x="88" y="8" width="8" height="8" fill="#000"/><rect x="96" y="8" width="8" height="8" fill="#000"/>
-              <rect x="72" y="24" width="8" height="8" fill="#000"/><rect x="80" y="32" width="8" height="8" fill="#000"/><rect x="96" y="16" width="8" height="8" fill="#000"/>
-              <rect x="72" y="72" width="8" height="8" fill="#000"/><rect x="80" y="72" width="8" height="8" fill="#000"/><rect x="88" y="80" width="8" height="8" fill="#000"/>
-              <rect x="96" y="72" width="8" height="8" fill="#000"/><rect x="104" y="80" width="8" height="8" fill="#000"/><rect x="112" y="72" width="8" height="8" fill="#000"/>
-              <rect x="72" y="88" width="8" height="8" fill="#000"/><rect x="88" y="96" width="8" height="8" fill="#000"/><rect x="96" y="88" width="8" height="8" fill="#000"/>
-              <rect x="72" y="104" width="8" height="8" fill="#000"/><rect x="80" y="112" width="8" height="8" fill="#000"/><rect x="96" y="104" width="8" height="8" fill="#000"/>
-              <rect x="112" y="88" width="8" height="8" fill="#000"/><rect x="120" y="96" width="8" height="8" fill="#000"/><rect x="128" y="88" width="8" height="8" fill="#000"/>
-              <rect x="136" y="96" width="8" height="8" fill="#000"/><rect x="144" y="88" width="8" height="8" fill="#000"/><rect x="152" y="96" width="8" height="8" fill="#000"/>
-              <rect x="120" y="112" width="8" height="8" fill="#000"/><rect x="136" y="112" width="8" height="8" fill="#000"/><rect x="144" y="120" width="8" height="8" fill="#000"/>
-              <rect x="152" y="112" width="8" height="8" fill="#000"/><rect x="128" y="128" width="8" height="8" fill="#000"/><rect x="136" y="136" width="8" height="8" fill="#000"/>
-              <rect x="152" y="128" width="8" height="8" fill="#000"/><rect x="120" y="144" width="8" height="8" fill="#000"/><rect x="128" y="152" width="8" height="8" fill="#000"/>
-              <rect x="144" y="152" width="8" height="8" fill="#000"/><rect x="160" y="144" width="8" height="8" fill="#000"/>
-            </svg>
+        <div class="demo-card">
+          <div class="demo-content">
+            <!-- Logo representation -->
+            <div style="font-family: 'Montserrat', sans-serif; font-size: 2rem; font-weight: 900; color: #111; margin-bottom: 32px; line-height: 1;">
+              SCAN <span style="color:var(--green); font-size: 2.8rem;">2</span> SERVE<br>
+              <span style="font-size: 0.5rem; letter-spacing: 0.2em; font-weight: 700;">SCAN • ORDER • ENJOY</span>
+            </div>
+            
+            <h3 class="demo-title">SCAN. ORDER.</h3>
+            <div class="demo-title-green">ENJOY!</div>
+            
+            <div class="demo-features">
+              <span>FAST</span>
+              <span>EASY</span>
+              <span>CONTACTLESS</span>
+            </div>
+            
+            <div class="qr-showcase-box">
+              <svg class="qr-svg" viewBox="0 0 176 176" xmlns="http://www.w3.org/2000/svg">
+                <rect width="176" height="176" fill="white"/>
+                <rect x="8" y="8" width="56" height="56" fill="#111"/><rect x="16" y="16" width="40" height="40" fill="#fff"/><rect x="24" y="24" width="24" height="24" fill="#111"/>
+                <rect x="112" y="8" width="56" height="56" fill="#111"/><rect x="120" y="16" width="40" height="40" fill="#fff"/><rect x="128" y="24" width="24" height="24" fill="#111"/>
+                <rect x="8" y="112" width="56" height="56" fill="#111"/><rect x="16" y="120" width="40" height="40" fill="#fff"/><rect x="24" y="128" width="24" height="24" fill="#111"/>
+                <rect x="72" y="8" width="8" height="8" fill="#111"/><rect x="88" y="8" width="8" height="8" fill="#111"/><rect x="96" y="8" width="8" height="8" fill="#111"/>
+                <rect x="72" y="24" width="8" height="8" fill="#111"/><rect x="80" y="32" width="8" height="8" fill="#111"/><rect x="96" y="16" width="8" height="8" fill="#111"/>
+                <rect x="72" y="72" width="8" height="8" fill="#111"/><rect x="80" y="72" width="8" height="8" fill="#111"/><rect x="88" y="80" width="8" height="8" fill="#111"/>
+                <rect x="96" y="72" width="8" height="8" fill="#111"/><rect x="104" y="80" width="8" height="8" fill="#111"/><rect x="112" y="72" width="8" height="8" fill="#111"/>
+                <rect x="72" y="88" width="8" height="8" fill="#111"/><rect x="88" y="96" width="8" height="8" fill="#111"/><rect x="96" y="88" width="8" height="8" fill="#111"/>
+                <rect x="72" y="104" width="8" height="8" fill="#111"/><rect x="80" y="112" width="8" height="8" fill="#111"/><rect x="96" y="104" width="8" height="8" fill="#111"/>
+                <rect x="112" y="88" width="8" height="8" fill="#111"/><rect x="120" y="96" width="8" height="8" fill="#111"/><rect x="128" y="88" width="8" height="8" fill="#111"/>
+                <rect x="136" y="96" width="8" height="8" fill="#111"/><rect x="144" y="88" width="8" height="8" fill="#111"/><rect x="152" y="96" width="8" height="8" fill="#111"/>
+                <rect x="120" y="112" width="8" height="8" fill="#111"/><rect x="136" y="112" width="8" height="8" fill="#111"/><rect x="144" y="120" width="8" height="8" fill="#111"/>
+                <rect x="152" y="112" width="8" height="8" fill="#111"/><rect x="128" y="128" width="8" height="8" fill="#111"/><rect x="136" y="136" width="8" height="8" fill="#111"/>
+                <rect x="152" y="128" width="8" height="8" fill="#111"/><rect x="120" y="144" width="8" height="8" fill="#111"/><rect x="128" y="152" width="8" height="8" fill="#111"/>
+                <rect x="144" y="152" width="8" height="8" fill="#111"/><rect x="160" y="144" width="8" height="8" fill="#111"/>
+              </svg>
+              <div class="scan-arrow">Scan<br>Here!<br><span style="font-size:2rem; font-style:normal;">↙</span></div>
+            </div>
+            
+            <div style="margin-top: 16px;">
+              <a href="menu.html?table=5" class="btn btn-green">Open Demo Menu</a>
+            </div>
           </div>
-          <div class="qr-hint">Point your camera here to begin</div>
-          <div class="qr-status">
-            <div class="qr-status-dot"></div>
-            <span>Menu live &amp; ready to order</span>
-          </div>
-          <a href="menu.html?table=5" class="btn btn-green" style="width:100%;justify-content:center">
-            Open Demo Menu
-          </a>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ════ EXPERIENCE MARQUEE ════ -->
-<div class="marquee-section">
-  <div class="marquee-track" id="marquee">
-    <div class="marquee-item"><span>Award-Winning Cuisine</span><span class="m-sep">✦</span></div>
-    <div class="marquee-item"><span>Farm to Table</span><span class="m-sep">✦</span></div>
-    <div class="marquee-item"><span>Contactless QR Ordering</span><span class="m-sep">✦</span></div>
-    <div class="marquee-item"><span>Michelin Star Experience</span><span class="m-sep">✦</span></div>
-    <div class="marquee-item"><span>Private Dining Available</span><span class="m-sep">✦</span></div>
-    <div class="marquee-item"><span>Real-Time Order Tracking</span><span class="m-sep">✦</span></div>
-    <div class="marquee-item"><span>Award-Winning Cuisine</span><span class="m-sep">✦</span></div>
-    <div class="marquee-item"><span>Farm to Table</span><span class="m-sep">✦</span></div>
-    <div class="marquee-item"><span>Contactless QR Ordering</span><span class="m-sep">✦</span></div>
-    <div class="marquee-item"><span>Michelin Star Experience</span><span class="m-sep">✦</span></div>
-    <div class="marquee-item"><span>Private Dining Available</span><span class="m-sep">✦</span></div>
-    <div class="marquee-item"><span>Real-Time Order Tracking</span><span class="m-sep">✦</span></div>
-  </div>
-</div>
-
-<!-- ════ MENU PREVIEW ════ -->
-<section class="section" id="menu">
+<!-- ════ MENU PREVIEW (Light Section) ════ -->
+<section class="section theme-light bg-light" id="menu" style="padding-top: 0;">
   <div class="container">
     <div class="menu-header" data-reveal>
-      <div>
-        <div class="eyebrow" style="margin-bottom:16px">Our Cuisine</div>
-        <h2>Signature Selections</h2>
-      </div>
-      <a href="menu.html?table=1" class="btn btn-ghost">View Full Menu →</a>
+      <h2>OUR <span>MENU</span></h2>
+      <a href="menu.html?table=1" class="btn btn-outline">View Full Menu →</a>
     </div>
-    <div class="menu-filters" data-reveal data-reveal-delay="100">
-      <button class="filter-pill active" data-cat="all">All Dishes</button>
-      <button class="filter-pill" data-cat="starters">Starters</button>
-      <button class="filter-pill" data-cat="mains">Mains</button>
-      <button class="filter-pill" data-cat="desserts">Desserts</button>
-      <button class="filter-pill" data-cat="drinks">Drinks</button>
+    
+    <div class="menu-filters" data-reveal>
+      <button class="filter-pill active" data-cat="all">All Items</button>
+      <button class="filter-pill" data-cat="mains">Main Courses</button>
+      <button class="filter-pill" data-cat="starters">Starters & Sides</button>
+      <button class="filter-pill" data-cat="drinks">Beverages</button>
     </div>
+    
     <div class="dishes-grid" id="dishes-grid">
       <div class="dish-card" data-cat="mains" data-reveal onclick="location.href='menu.html?table=1'">
-        <div style="position:relative;overflow:hidden">
+        <div style="position:relative;">
           <img class="dish-card-img" src="assets/steak.png" alt="Prime Ribeye Steak">
-          <div class="dish-card-overlay"></div>
           <div class="dish-cat-pill">Mains</div>
-          <div class="dish-quick-add">+ Add to Order</div>
         </div>
         <div class="dish-body">
           <div class="dish-name">Prime Ribeye Steak</div>
           <div class="dish-desc">28-day dry-aged prime cut, truffle butter, roasted bone marrow jus, hand-cut frites.</div>
           <div class="dish-footer">
             <div class="dish-price">₹5,699</div>
-            <div class="dish-rating"><span class="dish-stars">★★★★★</span> 4.9</div>
+            <div class="dish-add">Add <span style="font-size:1.2rem">+</span></div>
           </div>
         </div>
       </div>
+      
       <div class="dish-card" data-cat="mains" data-reveal data-reveal-delay="100" onclick="location.href='menu.html?table=1'">
-        <div style="position:relative;overflow:hidden">
-          <img class="dish-card-img" src="assets/pasta.png" alt="Black Truffle Tagliatelle">
-          <div class="dish-card-overlay"></div>
+        <div style="position:relative;">
+          <img class="dish-card-img" src="assets/pasta.png" alt="Truffle Pasta">
           <div class="dish-cat-pill">Mains</div>
-          <div class="dish-quick-add">+ Add to Order</div>
         </div>
         <div class="dish-body">
           <div class="dish-name">Black Truffle Tagliatelle</div>
           <div class="dish-desc">Fresh egg pasta, shaved Périgord truffle, aged Parmigiano-Reggiano, brown butter.</div>
           <div class="dish-footer">
             <div class="dish-price">₹3,199</div>
-            <div class="dish-rating"><span class="dish-stars">★★★★★</span> 4.8</div>
+            <div class="dish-add">Add <span style="font-size:1.2rem">+</span></div>
           </div>
         </div>
       </div>
-      <div class="dish-card" data-cat="desserts" data-reveal data-reveal-delay="200" onclick="location.href='menu.html?table=1'">
-        <div style="position:relative;overflow:hidden">
-          <img class="dish-card-img" src="assets/dessert.png" alt="Dark Chocolate Fondant">
-          <div class="dish-card-overlay"></div>
-          <div class="dish-cat-pill">Desserts</div>
-          <div class="dish-quick-add">+ Add to Order</div>
-        </div>
-        <div class="dish-body">
-          <div class="dish-name">Dark Chocolate Fondant</div>
-          <div class="dish-desc">70% Valrhona chocolate, molten centre, vanilla bean ice cream, gold leaf.</div>
-          <div class="dish-footer">
-            <div class="dish-price">₹1,349</div>
-            <div class="dish-rating"><span class="dish-stars">★★★★★</span> 4.9</div>
-          </div>
-        </div>
-      </div>
-      <div class="dish-card" data-cat="drinks" data-reveal onclick="location.href='menu.html?table=1'">
-        <div style="position:relative;overflow:hidden">
+      
+      <div class="dish-card" data-cat="drinks" data-reveal data-reveal-delay="200" onclick="location.href='menu.html?table=1'">
+        <div style="position:relative;">
           <img class="dish-card-img" src="assets/cocktail.png" alt="Signature Cocktail">
-          <div class="dish-card-overlay"></div>
-          <div class="dish-cat-pill">Drinks</div>
-          <div class="dish-quick-add">+ Add to Order</div>
+          <div class="dish-cat-pill">Beverages</div>
         </div>
         <div class="dish-body">
           <div class="dish-name">Golden Hour Cocktail</div>
-          <div class="dish-desc">House-infused saffron gin, elderflower, compressed cucumber, 24k gold shimmer.</div>
+          <div class="dish-desc">House-infused saffron gin, elderflower, compressed cucumber, natural syrups.</div>
           <div class="dish-footer">
             <div class="dish-price">₹1,199</div>
-            <div class="dish-rating"><span class="dish-stars">★★★★★</span> 4.7</div>
-          </div>
-        </div>
-      </div>
-      <div class="dish-card" data-cat="mains" data-reveal data-reveal-delay="100" onclick="location.href='menu.html?table=1'">
-        <div style="position:relative;overflow:hidden">
-          <img class="dish-card-img" src="assets/food-spread.png" alt="Chef's Tasting Menu">
-          <div class="dish-card-overlay"></div>
-          <div class="dish-cat-pill">Mains</div>
-          <div class="dish-quick-add">+ Add to Order</div>
-        </div>
-        <div class="dish-body">
-          <div class="dish-name">Chef's Seasonal Spread</div>
-          <div class="dish-desc">7-course tasting menu curated by our head chef using the finest seasonal produce.</div>
-          <div class="dish-footer">
-            <div class="dish-price">₹8,999</div>
-            <div class="dish-rating"><span class="dish-stars">★★★★★</span> 5.0</div>
-          </div>
-        </div>
-      </div>
-      <div class="dish-card" data-cat="starters" data-reveal data-reveal-delay="200" onclick="location.href='menu.html?table=1'">
-        <div style="position:relative;overflow:hidden">
-          <img class="dish-card-img" src="assets/dessert.png" alt="Amuse Bouche">
-          <div class="dish-card-overlay"></div>
-          <div class="dish-cat-pill">Starters</div>
-          <div class="dish-quick-add">+ Add to Order</div>
-        </div>
-        <div class="dish-body">
-          <div class="dish-name">Amuse Bouche Selection</div>
-          <div class="dish-desc">Five bite-sized canapés showcasing the chef's creativity — a culinary journey in miniature.</div>
-          <div class="dish-footer">
-            <div class="dish-price">₹999</div>
-            <div class="dish-rating"><span class="dish-stars">★★★★★</span> 4.8</div>
+            <div class="dish-add">Add <span style="font-size:1.2rem">+</span></div>
           </div>
         </div>
       </div>
@@ -1169,226 +492,56 @@
   </div>
 </section>
 
-<!-- ════ GALLERY ════ -->
-<section class="section" id="gallery" style="padding-top:0">
-  <div class="container">
-    <div class="section-header" data-reveal style="margin-bottom:52px">
-      <div class="eyebrow">Atmosphere</div>
-      <h2 style="margin-top:20px">Inside Scan2Serve</h2>
-    </div>
-    <div class="gallery-mosaic" data-reveal data-reveal-delay="100">
-      <div class="gallery-cell">
-        <img src="assets/hero.png" alt="Restaurant interior">
-        <div class="gallery-cell-overlay"><span class="gallery-cell-label">The Main Dining Room</span></div>
-      </div>
-      <div class="gallery-cell">
-        <img src="assets/food-spread.png" alt="Food spread">
-        <div class="gallery-cell-overlay"><span class="gallery-cell-label">Chef's Seasonal Spread</span></div>
-      </div>
-      <div class="gallery-cell">
-        <img src="assets/cocktail.png" alt="Cocktails">
-        <div class="gallery-cell-overlay"><span class="gallery-cell-label">The Bar</span></div>
-      </div>
-      <div class="gallery-cell">
-        <img src="assets/steak.png" alt="Signature steak">
-        <div class="gallery-cell-overlay"><span class="gallery-cell-label">Prime Ribeye</span></div>
-      </div>
-      <div class="gallery-cell">
-        <img src="assets/dessert.png" alt="Desserts">
-        <div class="gallery-cell-overlay"><span class="gallery-cell-label">Pastry Art</span></div>
-      </div>
-    </div>
-  </div>
+<!-- ════ FOOTER (Dark Theme) ════ -->
+<section style="position:relative;">
+  <!-- Wave divider to transition to Dark theme -->
+  <svg class="curve-top" viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 120H1440V0C1440 0 1140 120 720 120C300 120 0 0 0 0V120Z" fill="#121411"/>
+  </svg>
 </section>
 
-<!-- ════ TESTIMONIALS ════ -->
-<section class="section testimonials-section" id="testimonials">
+<footer class="footer theme-dark bg-dark">
   <div class="container">
-    <div class="section-header" data-reveal>
-      <div class="eyebrow">Guest Reviews</div>
-      <h2 style="margin-top:20px">What Our Guests Say</h2>
-    </div>
-    <div class="testimonials-track">
-      <div class="testimonial-card" data-reveal>
-        <div class="testimonial-stars">
-          <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-        </div>
-        <p class="testimonial-text">"The QR ordering experience is revolutionary. We ordered three rounds without ever flagging a waiter — pure luxury. The ribeye was life-changing."</p>
-        <div class="testimonial-author">
-          <div class="author-avatar">A</div>
-          <div>
-            <div class="author-name">Arjun Mehta</div>
-            <div class="author-title">Food Critic, Mumbai</div>
-          </div>
-        </div>
-      </div>
-      <div class="testimonial-card" data-reveal data-reveal-delay="200">
-        <div class="testimonial-stars">
-          <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-        </div>
-        <p class="testimonial-text">"Scan2Serve has redefined what a restaurant experience should be. The atmosphere is electric, the food sublime, and the technology invisible — just magic."</p>
-        <div class="testimonial-author">
-          <div class="author-avatar">P</div>
-          <div>
-            <div class="author-name">Priya Sharma</div>
-            <div class="author-title">Travel Blogger</div>
-          </div>
-        </div>
-      </div>
-      <div class="testimonial-card" data-reveal data-reveal-delay="400">
-        <div class="testimonial-stars">
-          <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-        </div>
-        <p class="testimonial-text">"Took my family for our anniversary — 6 people, all with different dietary needs. The QR menu handled everything flawlessly. Absolutely unforgettable evening."</p>
-        <div class="testimonial-author">
-          <div class="author-avatar">R</div>
-          <div>
-            <div class="author-name">Rahul Kapoor</div>
-            <div class="author-title">Corporate Executive</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ════ CONTACT & RESERVATION ════ -->
-<section class="section contact-section" id="contact">
-  <div class="container">
-    <div class="contact-layout">
-      <div class="contact-info" data-reveal>
-        <div class="eyebrow" style="margin-bottom:20px">Visit Us</div>
-        <h2>Reserve Your <em>Table</em></h2>
-        <p class="contact-lead">
-          Join us for an unforgettable culinary experience. Walk in and scan any table QR to order instantly, or make a reservation for your perfect evening.
-        </p>
-        <div class="contact-items">
-          <div class="contact-item">
-            <div class="contact-ico">📍</div>
-            <div>
-              <h4>Address</h4>
-              <p>12 Golden Lane, Mayfair<br>London, W1K 4BG</p>
-            </div>
-          </div>
-          <div class="contact-item">
-            <div class="contact-ico">🕐</div>
-            <div>
-              <h4>Opening Hours</h4>
-              <p>Mon–Fri: 12:00 PM – 11:00 PM<br>Sat–Sun: 11:00 AM – 12:00 AM</p>
-            </div>
-          </div>
-          <div class="contact-item">
-            <div class="contact-ico">📞</div>
-            <div>
-              <h4>Phone</h4>
-              <p>+91 77109 16655</p>
-            </div>
-          </div>
-          <div class="contact-item">
-            <div class="contact-ico">✉️</div>
-            <div>
-              <h4>Email</h4>
-              <p>reservations@scan2serve.com</p>
-            </div>
-          </div>
-          <div class="contact-item">
-            <div class="contact-ico">💳</div>
-            <div>
-              <h4>Google Pay</h4>
-              <p>7710916655@okaxis</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div data-reveal data-reveal-delay="200">
-        <div class="res-card">
-          <h3>Make a Reservation</h3>
-          <p>We'll confirm your booking via email within 24 hours.</p>
-          <form id="res-form" style="display:flex;flex-direction:column;gap:18px">
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">First Name</label>
-                <input type="text" class="form-field" placeholder="James" id="r-fname" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Last Name</label>
-                <input type="text" class="form-field" placeholder="Smith" id="r-lname">
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Email Address</label>
-              <input type="email" class="form-field" placeholder="james@example.com" id="r-email" required>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Date</label>
-                <input type="date" class="form-field" id="r-date" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Guests</label>
-                <select class="form-field" id="r-guests">
-                  <option value="">Select</option>
-                  <option>1</option><option>2</option><option>3</option>
-                  <option>4</option><option>5</option><option>6+</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Special Requests</label>
-              <textarea class="form-field" rows="3" placeholder="Dietary requirements, celebrations, allergies..." id="r-notes" style="resize:none"></textarea>
-            </div>
-            <button type="submit" class="btn btn-green form-submit">
-              ✨ Request Reservation
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ════ FOOTER ════ -->
-<footer class="footer">
-  <div class="container">
-    <div class="footer-layout">
+    <div class="footer-grid">
       <div class="footer-brand">
-        <div class="footer-brand-name">🕯 Scan2Serve</div>
-        <p>An intimate fine dining experience where modern technology meets classical cuisine and extraordinary flavours.</p>
-        <div class="footer-socials">
-          <a href="#" class="social-btn" aria-label="Instagram">📷</a>
-          <a href="#" class="social-btn" aria-label="Facebook">📘</a>
-          <a href="#" class="social-btn" aria-label="Twitter">🐦</a>
-          <a href="#" class="social-btn" aria-label="WhatsApp">💬</a>
+        <div style="font-family: 'Montserrat', sans-serif; font-size: 1.6rem; font-weight: 900; color: #fff; margin-bottom: 16px; letter-spacing:-0.02em;">
+          SCAN <span style="color:var(--green)">2</span> SERVE
+        </div>
+        <p>The smarter way to dine. Fast, easy, and contactless ordering for a seamless experience.</p>
+        <div class="social-links" style="margin-top: 24px;">
+          <a href="#" class="social-link" aria-label="Instagram">📷</a>
+          <a href="#" class="social-link" aria-label="Facebook">📘</a>
+          <a href="#" class="social-link" aria-label="Twitter">🐦</a>
         </div>
       </div>
+      
       <div class="footer-col">
         <h5>Explore</h5>
-        <a href="#about">About Us</a>
+        <a href="#hero">Home</a>
         <a href="#how-it-works">How It Works</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#testimonials">Reviews</a>
-        <a href="#contact">Contact</a>
+        <a href="#menu">Menu</a>
       </div>
+      
       <div class="footer-col">
-        <h5>Order</h5>
-        <a href="menu.html?table=1">Browse Menu</a>
-        <a href="order-status.html">Track Order</a>
-        <a href="admin.html">Admin Panel</a>
+        <h5>Contact Us</h5>
+        <a href="tel:1234567890">📞 123-456-7890</a>
+        <a href="mailto:hello@scan2serve.com">✉️ hello@scan2serve.com</a>
       </div>
+      
       <div class="footer-col">
-        <h5>Hours</h5>
-        <a href="#">Mon–Fri: 12–11 PM</a>
-        <a href="#">Sat–Sun: 11 AM–12 AM</a>
-        <a href="#">Happy Hour: 4–6 PM</a>
-        <a href="#">Private Events</a>
+        <h5>Visit Us</h5>
+        <p style="color:var(--text-muted); font-size:0.92rem; line-height: 1.8;">
+          📍 123 Food Street,<br>
+          Your City, 12345
+        </p>
       </div>
     </div>
+    
     <div class="footer-bottom">
-      <p>© 2026 Scan2Serve. Crafted with ❤️ for fine dining enthusiasts.</p>
-      <div class="footer-bottom-links">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
-        <a href="#">Cookies</a>
+      <p>© 2026 Scan 2 Serve. All rights reserved.</p>
+      <div class="flex" style="gap: 24px;">
+        <a href="#" style="color:var(--text-faint); font-size:0.85rem;">Privacy Policy</a>
+        <a href="#" style="color:var(--text-faint); font-size:0.85rem;">Terms of Service</a>
       </div>
     </div>
   </div>
@@ -1400,126 +553,6 @@
 <!-- Scripts -->
 <script src="js/cart.js"></script>
 <script>
-/* ═══════════════════════════════════════════
-   LOADING SCREEN
-═══════════════════════════════════════════ */
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    const ls = document.getElementById('loading-screen');
-    ls.classList.add('hidden');
-    setTimeout(() => ls.remove(), 800);
-  }, 1800);
-});
-
-/* ═══════════════════════════════════════════
-   PARTICLE CANVAS HERO
-═══════════════════════════════════════════ */
-(function() {
-  const canvas = document.getElementById('hero-canvas');
-  const ctx = canvas.getContext('2d');
-  let W, H, particles = [];
-
-  function resize() {
-    W = canvas.width = canvas.offsetWidth;
-    H = canvas.height = canvas.offsetHeight;
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  function Particle() {
-    this.x = Math.random() * W;
-    this.y = Math.random() * H;
-    this.r = Math.random() * 1.8 + 0.3;
-    this.vx = (Math.random() - 0.5) * 0.3;
-    this.vy = (Math.random() - 0.5) * 0.3;
-    this.alpha = Math.random() * 0.5 + 0.1;
-    this.gold = Math.random() > 0.6;
-  }
-
-  for (let i = 0; i < 120; i++) particles.push(new Particle());
-
-  let mouseX = W / 2, mouseY = H / 2;
-  document.getElementById('hero').addEventListener('mousemove', e => {
-    const r = canvas.getBoundingClientRect();
-    mouseX = e.clientX - r.left;
-    mouseY = e.clientY - r.top;
-  });
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    particles.forEach(p => {
-      // Mouse repel
-      const dx = p.x - mouseX, dy = p.y - mouseY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 120) {
-        p.vx += dx / dist * 0.04;
-        p.vy += dy / dist * 0.04;
-      }
-      p.vx *= 0.99; p.vy *= 0.99;
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
-      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.gold
-        ? `rgba(16,185,129,${p.alpha})`
-        : `rgba(255,255,255,${p.alpha * 0.5})`;
-      ctx.fill();
-    });
-
-    // Connections
-    for (let i = 0; i < particles.length; i++) {
-      for (let j = i + 1; j < particles.length; j++) {
-        const dx = particles[i].x - particles[j].x;
-        const dy = particles[i].y - particles[j].y;
-        const d = Math.sqrt(dx*dx+dy*dy);
-        if (d < 110) {
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = `rgba(16,185,129,${(1 - d/110) * 0.1})`;
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
-      }
-    }
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-
-/* ═══════════════════════════════════════════
-   CUSTOM CURSOR
-═══════════════════════════════════════════ */
-(function() {
-  const dot = document.getElementById('cursor-dot');
-  const ring = document.getElementById('cursor-ring');
-  let rx = 0, ry = 0;
-
-  document.addEventListener('mousemove', e => {
-    dot.style.left = e.clientX + 'px';
-    dot.style.top = e.clientY + 'px';
-    rx += (e.clientX - rx) * 0.12;
-    ry += (e.clientY - ry) * 0.12;
-    ring.style.left = e.clientX + 'px';
-    ring.style.top = e.clientY + 'px';
-  });
-
-  document.querySelectorAll('a, button, .dish-card, .gallery-cell, .about-feat, .hiw-step').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-      ring.style.width = '60px'; ring.style.height = '60px';
-      ring.style.borderColor = 'rgba(16,185,129,0.8)';
-      dot.style.transform = 'translate(-50%,-50%) scale(1.5)';
-    });
-    el.addEventListener('mouseleave', () => {
-      ring.style.width = '36px'; ring.style.height = '36px';
-      ring.style.borderColor = 'rgba(16,185,129,0.5)';
-      dot.style.transform = 'translate(-50%,-50%) scale(1)';
-    });
-  });
-})();
-
 /* ═══════════════════════════════════════════
    NAVBAR SCROLL
 ═══════════════════════════════════════════ */
@@ -1563,31 +596,6 @@ const revealObserver = new IntersectionObserver((entries) => {
 document.querySelectorAll('[data-reveal]').forEach(el => revealObserver.observe(el));
 
 /* ═══════════════════════════════════════════
-   ANIMATED COUNTERS
-═══════════════════════════════════════════ */
-function animateCount(el) {
-  const target = parseInt(el.dataset.target);
-  const duration = 1800;
-  const start = performance.now();
-  function update(time) {
-    const t = Math.min((time - start) / duration, 1);
-    const ease = 1 - Math.pow(1 - t, 3);
-    el.textContent = Math.round(ease * target);
-    if (t < 1) requestAnimationFrame(update);
-  }
-  requestAnimationFrame(update);
-}
-const counterObserver = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      animateCount(e.target);
-      counterObserver.unobserve(e.target);
-    }
-  });
-}, { threshold: 0.5 });
-document.querySelectorAll('.count').forEach(el => counterObserver.observe(el));
-
-/* ═══════════════════════════════════════════
    MENU FILTER PILLS
 ═══════════════════════════════════════════ */
 document.querySelectorAll('.filter-pill').forEach(pill => {
@@ -1610,61 +618,20 @@ document.querySelectorAll('.filter-pill').forEach(pill => {
 });
 
 /* ═══════════════════════════════════════════
-   RESERVATION FORM
-═══════════════════════════════════════════ */
-const dateInput = document.getElementById('r-date');
-if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
-
-document.getElementById('res-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const name = document.getElementById('r-fname').value.trim();
-  if (!name) { showToast('Please enter your name.', 'error'); return; }
-  const email = document.getElementById('r-email').value.trim();
-  if (!email) { showToast('Please enter your email address.', 'error'); return; }
-  showToast(`✨ Reservation requested for ${name}! We'll confirm via email soon.`, 'success', 6000);
-  e.target.reset();
-  dateInput.min = new Date().toISOString().split('T')[0];
-});
-
-/* ═══════════════════════════════════════════
-   TOAST SYSTEM
-═══════════════════════════════════════════ */
-function showToast(msg, type = 'success', duration = 4000) {
-  const wrap = document.getElementById('toasts');
-  const t = document.createElement('div');
-  t.className = `toast-msg ${type}`;
-  t.innerHTML = `<span style="font-size:1.2rem">${type === 'success' ? '✅' : '⚠️'}</span><span>${msg}</span>`;
-  wrap.appendChild(t);
-  setTimeout(() => {
-    t.style.animation = 'toastOut 0.4s ease forwards';
-    setTimeout(() => t.remove(), 400);
-  }, duration);
-}
-
-/* ═══════════════════════════════════════════
    SMOOTH ACTIVE NAV LINK
 ═══════════════════════════════════════════ */
-const sections = document.querySelectorAll('section[id], div[id="hero"]');
+const sections = document.querySelectorAll('section[id]');
 const navLinks = document.querySelectorAll('.nav-links a');
 const navObserver = new IntersectionObserver((entries) => {
   entries.forEach(e => {
     if (e.isIntersecting) {
-      navLinks.forEach(a => a.style.color = '');
+      navLinks.forEach(a => a.classList.remove('active'));
       const link = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
-      if (link) link.style.color = 'var(--green)';
+      if (link) link.classList.add('active');
     }
   });
 }, { threshold: 0.4 });
 sections.forEach(s => navObserver.observe(s));
-
-/* ═══════════════════════════════════════════
-   HERO PARALLAX
-═══════════════════════════════════════════ */
-const heroBg = document.querySelector('.hero-bg');
-window.addEventListener('scroll', () => {
-  const y = window.scrollY;
-  heroBg.style.transform = `translateY(${y * 0.4}px)`;
-}, { passive: true });
 </script>
 
 </body>
