@@ -4,6 +4,8 @@
   "description": "Scan2Serve is a modern, responsive, frontend-only web application designed for restaurants to offer an intimate fine dining experience with a seamless QR ordering system. It features a complete customer-facing menu, real-time order tracking, and a secure kitchen admin dashboard.",
   "main": "index.js",
   "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

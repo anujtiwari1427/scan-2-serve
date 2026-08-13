@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Scan2Serve — QR-powered restaurant ordering. Scan your table code, browse the menu and order instantly. Fast, easy, contactless.">
+  <title>Scan2Serve — Scan. Order. Enjoy.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <script src="js/saas.js"></script>
+
+
+  <style>
+    /* ─────────────────────────────────────────
+       ROOT OVERRIDES / BRAND PALETTE
+    ───────────────────────────────────────── */
+    :root {
+      --green:        #78b62b;
+      --green-light:  #96d63a;
+      --green-dark:   #5c911d;
+      --green-subtle: rgba(120,182,43,0.12);
+      --green-border: rgba(120,182,43,0.35);
+      --green-glow:   rgba(120,182,43,0.22);
+
+      --dark:         #111813;
+      --dark-2:       #182014;
+      --dark-3:       #1e2a18;
+      --light:        #f5f6f1;
+      --light-2:      #ffffff;
+      --light-3:      #e8e9e3;
+
+      --text-on-dark:  #f0f4ed;
+      --text-on-dark2: #b5c4ad;
+      --text-on-light: #1a1f17;
+      --text-on-light2:#4a5447;
+
+      --nav-h: 72px;
+      --container: 1200px;
+      --ease: cubic-bezier(.4,0,.2,1);
+      --spring: cubic-bezier(.34,1.56,.64,1);
+    }
+
+    /* ─────────────────────────────────────────
+       BASE / RESET
+    ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--light);
+      color: var(--text-on-light);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    ul, ol { list-style: none; }
+    h1,h2,h3,h4 { font-family: 'Montserrat', sans-serif; line-height: 1.15; }
+
+    /* ─────────────────────────────────────────
+       LAYOUT UTILITIES
+    ───────────────────────────────────────── */
+    .wrap {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .section-pad { padding: 100px 0; }
+    .section-pad-sm { padding: 64px 0; }
+
+    /* ─────────────────────────────────────────
+       BUTTON SYSTEM
+    ───────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.875rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: 50px;
+      padding: 13px 28px;
+      cursor: pointer;
+      transition: all 0.28s var(--ease);
+      white-space: nowrap;
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+      box-shadow: 0 4px 20px rgba(120,182,43,0.35);
+    }
+    .btn-primary:hover {
+      background: var(--green-light);
+      border-color: var(--green-light);
+      box-shadow: 0 8px 32px rgba(120,182,43,0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline-light {
+      background: transparent;
+      color: var(--text-on-dark);
+      border-color: rgba(255,255,255,0.35);
+    }
+    .btn-outline-light:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.6);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline-dark {
+      background: transparent;
+      color: var(--text-on-light);
+      border-color: rgba(0,0,0,0.25);
+    }
+    .btn-outline-dark:hover {
+      background: var(--green-subtle);
+      border-color: var(--green);
+      color: var(--green-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost-green {
+      background: transparent;
+      color: var(--green-dark);
+      border-color: var(--green-border);
+    }
+    .btn-ghost-green:hover {
+      background: var(--green-subtle);
+      border-color: var(--green);
+      transform: translateY(-2px);
+    }
+
+    .btn-sm { padding: 9px 20px; font-size: 0.78rem; }
+    .btn-lg { padding: 16px 40px; font-size: 0.95rem; }
+    .btn-icon {
+      width: 44px; height: 44px; padding: 0;
+      border-radius: 50%; font-size: 1rem;
+      align-items: center; justify-content: center;
+    }
+
+    /* ─────────────────────────────────────────
+       LOGO SVG
+    ───────────────────────────────────────── */
+    .logo-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-img { height: 44px; width: auto; }
+    .logo-text {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1;
+    }
+    .logo-text span { color: var(--green); }
+
+    /* ─────────────────────────────────────────
+       NAVBAR
+    ───────────────────────────────────────── */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 900;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      transition: background 0.4s var(--ease), box-shadow 0.4s var(--ease), height 0.3s var(--ease);
+    }
+    .navbar.scrolled {
+      background: rgba(17,24,19,0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.5);
+      height: 62px;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      width: 100%;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .nav-links a {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+      position: relative;
+      padding-bottom: 2px;
+      transition: color 0.2s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 2px;
+      background: var(--green);
+      border-radius: 2px;
+      transition: width 0.25s var(--ease);
+    }
+    .nav-links a:hover,
+    .nav-links a.active { color: #fff; }
+    .nav-links a:hover::after,
+    .nav-links a.active::after { width: 100%; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .hamburger:hover { background: rgba(255,255,255,0.08); }
+    .hamburger span {
+      display: block;
+      width: 22px; height: 2px;
+      background: #fff;
+      border-radius: 2px;
+      transition: all 0.3s var(--ease);
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile Overlay */
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17,24,19,0.98);
+      backdrop-filter: blur(20px);
+      z-index: 850;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+    }
+    .mobile-overlay.open { display: flex; }
+    .mobile-overlay a {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+    .mobile-overlay a:hover { color: var(--green); }
+    .mobile-close {
+      position: absolute;
+      top: 20px; right: 20px;
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1.5rem;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .mobile-close:hover { background: rgba(255,255,255,0.15); }
+
+    /* ─────────────────────────────────────────
+       HERO
+    ───────────────────────────────────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      background: var(--dark);
+      overflow: hidden;
+      padding-top: var(--nav-h);
+    }
+    .hero-bg-glow {
+      position: absolute;
+      top: -200px; right: -100px;
+      width: 800px; height: 800px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(120,182,43,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-dots {
+      position: absolute;
+      top: 80px; right: 60px;
+      width: 280px; height: 280px;
+      background-image: radial-gradient(rgba(120,182,43,0.25) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      padding: 80px 0;
+    }
+    .hero-left { position: relative; z-index: 2; }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-subtle);
+      border: 1px solid var(--green-border);
+      border-radius: 100px;
+      padding: 6px 18px;
+      margin-bottom: 28px;
+    }
+    .hero-eyebrow-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+    .hero-eyebrow-text {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+
+    .hero-title {
+      font-size: clamp(3.2rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.0;
+      color: #fff;
+      margin-bottom: 28px;
+      text-transform: uppercase;
+    }
+    .hero-title .accent { color: var(--green); display: block; }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--text-on-dark2);
+      max-width: 480px;
+      margin-bottom: 40px;
+      font-weight: 400;
+    }
+    .hero-cta-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 56px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      flex-wrap: wrap;
+    }
+    .stat-item {}
+    .stat-num {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: #fff;
+    }
+    .stat-num span { color: var(--green); }
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-on-dark2);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    /* Hero Right - Feature Cards */
+    .hero-right {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .feat-card {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 20px 24px;
+      transition: all 0.3s var(--ease);
+      backdrop-filter: blur(4px);
+    }
+    .feat-card:hover {
+      background: rgba(255,255,255,0.07);
+      border-color: var(--green-border);
+      transform: translateX(6px);
+    }
+    .feat-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(120,182,43,0.35);
+    }
+    .feat-info h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .feat-info p {
+      font-size: 0.82rem;
+      color: var(--text-on-dark2);
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    /* Hero food image card */
+    .hero-img-card {
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 8px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .hero-img-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      transition: transform 0.6s var(--ease);
+    }
+    .hero-img-card:hover img { transform: scale(1.04); }
+    .hero-img-label {
+      position: absolute;
+      bottom: 16px; left: 16px;
+      background: rgba(17,24,19,0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 0.05em;
+    }
+    .hero-img-label span { color: var(--green); margin-right: 6px; }
+
+    /* Wave divider */
+    .wave-divider { display: block; width: 100%; height: auto; }
+
+    /* ─────────────────────────────────────────
+       HOW IT WORKS
+    ───────────────────────────────────────── */
+    #how-it-works {
+      background: var(--light);
+      position: relative;
+    }
+    .section-tag {
+      display: inline-block;
+      background: var(--green-subtle);
+      color: var(--green-dark);
+      border: 1px solid var(--green-border);
+      border-radius: 100px;
+      padding: 5px 16px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900;
+      color: var(--text-on-light);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .section-title .accent { color: var(--green); }
+    .section-desc {
+      font-size: 1rem;
+      color: var(--text-on-light2);
+      line-height: 1.75;
+      max-width: 500px;
+    }
+
+    .hiw-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .hiw-steps { display: flex; flex-direction: column; gap: 0; }
+    .step-item {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 0 24px;
+      position: relative;
+    }
+    .step-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 35px;
+      top: 70px;
+      bottom: 0;
+      width: 2px;
+      background: repeating-linear-gradient(to bottom, var(--green) 0, var(--green) 8px, transparent 8px, transparent 16px);
+    }
+    .step-number-col { padding: 8px 0 40px; display: flex; flex-direction: column; align-items: center; }
+    .step-circle {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: var(--light-2);
+      border: 2px solid var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 20px rgba(120,182,43,0.2);
+      flex-shrink: 0;
+    }
+    .step-body { padding: 6px 0 40px; }
+    .step-body h4 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--green-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .step-body p {
+      font-size: 0.9rem;
+      color: var(--text-on-light2);
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    /* Demo / Brand Card */
+    .brand-showcase {
+      background: var(--dark);
+      border-radius: 24px;
+      padding: 48px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+    }
+    .brand-showcase::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 50%;
+      background: var(--green);
+      clip-path: ellipse(90% 60% at 50% 100%);
+      z-index: 0;
+    }
+    .brand-showcase-inner { position: relative; z-index: 2; }
+    .brand-logo-hero {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.4rem;
+      color: #fff;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .brand-logo-hero span { color: var(--green); font-size: 2rem; vertical-align: middle; }
+    .brand-tagline {
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 28px;
+      font-weight: 600;
+    }
+    .brand-headline {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.8rem;
+      color: #fff;
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .brand-headline-green {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 3rem;
+      color: #fff;
+      text-transform: uppercase;
+      line-height: 1;
+      margin-bottom: 28px;
+    }
+    .brand-pills {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .brand-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.8);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 100px;
+      padding: 6px 16px;
+    }
+    .qr-box {
+      display: inline-flex;
+      padding: 14px;
+      background: #fff;
+      border: 3px solid var(--green);
+      border-radius: 16px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    .qr-box svg { width: 140px; height: 140px; display: block; }
+
+    /* Thankyou badge */
+    .thankyou-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--light);
+      border: 1px solid var(--green-border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-top: 32px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .ty-emoji { font-size: 1.8rem; }
+    .ty-title { font-family: 'Montserrat',sans-serif; font-size:0.85rem; font-weight:800; color:var(--green-dark); margin-bottom:2px; }
+    .ty-sub { font-size:0.75rem; color:var(--text-on-light2); font-weight:500; }
+
+    /* ─────────────────────────────────────────
+       MENU SECTION
+    ───────────────────────────────────────── */
+    #menu { background: var(--light-3); }
+    .menu-header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .filter-pill {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 2px solid rgba(0,0,0,0.15);
+      border-radius: 100px;
+      padding: 8px 22px;
+      color: var(--text-on-light2);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+    }
+    .filter-pill:hover { border-color: var(--green); color: var(--green-dark); background: var(--green-subtle); }
+    .filter-pill.active { background: var(--green); border-color: var(--green); color: #fff; }
+
+    .dishes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    .dish-card {
+      background: var(--light-2);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: all 0.35s var(--ease);
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+      cursor: pointer;
+    }
+    .dish-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 50px rgba(0,0,0,0.14);
+    }
+    .dish-img-wrap { position: relative; overflow: hidden; }
+    .dish-img-wrap img { width: 100%; height: 220px; object-fit: cover; transition: transform 0.5s var(--ease); }
+    .dish-card:hover .dish-img-wrap img { transform: scale(1.07); }
+    .dish-badge {
+      position: absolute; top: 14px; left: 14px;
+      background: var(--green);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 5px 13px; border-radius: 100px;
+    }
+    .dish-body { padding: 22px 22px 24px; }
+    .dish-name { font-size: 1rem; font-weight: 700; color: var(--text-on-light); margin-bottom: 8px; }
+    .dish-desc { font-size: 0.82rem; color: var(--text-on-light2); line-height: 1.6; margin-bottom: 18px; font-weight: 400; }
+    .dish-footer { display: flex; align-items: center; justify-content: space-between; }
+    .dish-price { font-family: 'Montserrat', sans-serif; font-size: 1.2rem; font-weight: 900; color: var(--green-dark); }
+    .dish-add-btn {
+      display: flex; align-items: center; gap: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+      color: var(--green-dark);
+      background: var(--green-subtle);
+      border: 1px solid var(--green-border);
+      border-radius: 100px;
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: all 0.22s;
+    }
+    .dish-add-btn:hover { background: var(--green); color: #fff; border-color: var(--green); }
+
+    /* ─────────────────────────────────────────
+       CTA STRIP
+    ───────────────────────────────────────── */
+    #cta-strip {
+      background: var(--dark);
+      padding: 80px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #cta-strip::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(120,182,43,0.12) 0%, transparent 60%);
+    }
+    .cta-inner { position: relative; z-index: 2; }
+    .cta-title {
+      font-size: clamp(2rem, 4.5vw, 3.5rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .cta-title .accent { color: var(--green); }
+    .cta-desc { font-size: 1rem; color: var(--text-on-dark2); max-width: 480px; margin: 0 auto 36px; line-height: 1.75; }
+    .cta-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+    footer {
+      background: #0d1410;
+      padding: 72px 0 36px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 56px;
+    }
+    .footer-logo { margin-bottom: 16px; }
+    .footer-desc { font-size: 0.88rem; color: rgba(255,255,255,0.5); line-height: 1.8; margin-bottom: 24px; max-width: 260px; }
+    .footer-socials { display: flex; gap: 10px; }
+    .social-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .social-btn:hover { background: var(--green); color: #fff; border-color: var(--green); transform: translateY(-3px); }
+    .footer-col-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 20px;
+    }
+    .footer-col a, .footer-col p {
+      display: block;
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 10px;
+      transition: color 0.2s, padding-left 0.2s;
+      font-weight: 400;
+    }
+    .footer-col a:hover { color: var(--green); padding-left: 4px; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.3); }
+    .footer-legal { display: flex; gap: 20px; }
+    .footer-legal a { font-size: 0.8rem; color: rgba(255,255,255,0.3); transition: color 0.2s; }
+    .footer-legal a:hover { color: rgba(255,255,255,0.6); }
+
+    /* ─────────────────────────────────────────
+       SCROLL REVEAL
+    ───────────────────────────────────────── */
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+    }
+    [data-reveal].visible { opacity: 1; transform: none; }
+    [data-reveal][data-delay="1"] { transition-delay: 0.1s; }
+    [data-reveal][data-delay="2"] { transition-delay: 0.2s; }
+    [data-reveal][data-delay="3"] { transition-delay: 0.3s; }
+    [data-reveal][data-delay="4"] { transition-delay: 0.4s; }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 48px; padding: 60px 0; }
+      .hero-right { max-width: 600px; }
+      .hero-img-card { display: none; } /* Hide image card on tablet, show only feat cards */
+      .hiw-grid { grid-template-columns: 1fr; gap: 60px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .hero-stats { gap: 24px; }
+      .dishes-grid { grid-template-columns: 1fr; }
+      .menu-header-row { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 0 16px; }
+      .section-pad { padding: 72px 0; }
+      .hero-title { font-size: 3rem; }
+      .hero-cta-group { flex-direction: column; align-items: flex-start; }
+      .hero-cta-group .btn { width: 100%; justify-content: center; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+      .cta-buttons { flex-direction: column; align-items: center; }
+      .brand-showcase { padding: 36px 24px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ══════════════════════════════════
+     MOBILE OVERLAY
+══════════════════════════════════ -->
+<div class="mobile-overlay" id="mobileOverlay">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#hero" onclick="closeMobile()">Home</a>
+  <a href="#how-it-works" onclick="closeMobile()">How It Works</a>
+  <a href="#menu" onclick="closeMobile()">Menu</a>
+  <a href="menu.html?table=1" class="btn btn-primary btn-lg">Order Now</a>
+</div>
+
+<!-- ══════════════════════════════════
+     NAVBAR
+══════════════════════════════════ -->
+<header class="navbar" id="navbar">
+  <div class="wrap">
+    <div class="nav-inner">
+      <!-- Logo -->
+      <a href="restaurant.html" class="logo-wrap logo-link">
+        <img src="assets/logo.png" alt="Scan2Serve" class="logo-img restaurant-logo" style="height:52px;width:auto;">
+      </a>
+
+      <!-- Nav links (desktop) -->
+      <nav class="nav-links" id="navLinks">
+        <a href="#hero">Home</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#menu">Menu</a>
+      </nav>
+
+      <!-- Right actions -->
+      <div class="nav-actions">
+        <a href="menu.html?table=1" class="btn btn-primary btn-sm" id="navOrderBtn" style="display:none;">Order Now</a>
+        <a href="admin.html" class="btn btn-outline-light btn-sm">Admin</a>
+        <button class="hamburger" id="hamburger" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════
+     HERO
+══════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-bg-glow"></div>
+  <div class="hero-dots"></div>
+
+  <div class="wrap" style="width:100%;">
+    <div class="hero-grid">
+
+      <!-- Left: Copy -->
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <div class="hero-eyebrow-dot"></div>
+          <span class="hero-eyebrow-text">The Smarter Way to Dine</span>
+        </div>
+
+        <h1 class="hero-title restaurant-name">
+          Scan2Serve
+        </h1>
+
+        <p class="hero-desc restaurant-description">
+          Scan 2 Serve brings convenience, speed and safety to your dining experience. No more waiting in line — just scan, order and enjoy!
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="menu.html?table=1" class="btn btn-primary btn-lg" id="hero-menu-btn">
+            <span>📱</span> Try Demo Menu
+          </a>
+          <div class="btn btn-outline-light btn-lg" style="padding: 13px 20px; display: inline-flex; align-items: center; gap: 8px;">
+            <span>🪑</span> Table:
+            <select id="homepage-table-select" onchange="updateHomepageTable(this.value)" style="background:transparent;border:none;color:#fff;font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.95rem;cursor:pointer;outline:none;text-transform:uppercase;">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12">12</option>
+              <option value="13">13</option>
+              <option value="14">14</option>
+              <option value="15">15</option>
+              <option value="16">16</option>
+              <option value="17">17</option>
+              <option value="18">18</option>
+              <option value="19">19</option>
+              <option value="20">20</option>
+            </select>
+          </div>
+          <a href="#how-it-works" class="btn btn-outline-light btn-lg">
+            See How It Works
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-num">12<span>+</span></div>
+            <div class="stat-label">Tables Live</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">3<span>s</span></div>
+            <div class="stat-label">Avg. Scan Time</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">40<span>+</span></div>
+            <div class="stat-label">Menu Items</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">100<span>%</span></div>
+            <div class="stat-label">Contactless</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Feature Cards -->
+      <div class="hero-right">
+        <div class="hero-img-card">
+          <img src="assets/food-spread.png" alt="Delicious food spread">
+          <div class="hero-img-label"><span>✦</span> Today's Specials</div>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-icon">⏱</div>
+          <div class="feat-info">
+            <h4>Save Time</h4>
+            <p>Skip the line and order in seconds from your table.</p>
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">📋</div>
+          <div class="feat-info">
+            <h4>Digital Menu</h4>
+            <p>Browse our full menu with photos, descriptions and prices.</p>
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">💳</div>
+          <div class="feat-info">
+            <h4>Secure Payments</h4>
+            <p>Pay safely online — no cash, no card machine.</p>
+          </div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🛡️</div>
+          <div class="feat-info">
+            <h4>Contactless</h4>
+            <p>Hygienic, safe and touch-free from scan to payment.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Wave bottom -->
+  <svg class="wave-divider" style="margin-top:-2px;" viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 90 L0 40 Q360 90 720 40 Q1080 -10 1440 40 L1440 90 Z" fill="#f5f6f1"/>
+  </svg>
+</section>
+
+<!-- ══════════════════════════════════
+     HOW IT WORKS
+══════════════════════════════════ -->
+<section id="how-it-works" class="section-pad" style="background:var(--light);">
+  <div class="wrap">
+    <div class="hiw-grid">
+
+      <!-- Left: Steps Timeline -->
+      <div data-reveal>
+        <div class="section-tag">Process</div>
+        <h2 class="section-title">HOW IT <span class="accent">WORKS</span></h2>
+        <p class="section-desc" style="margin-bottom: 48px;">Four simple steps from scan to enjoying your meal. No app download required — works instantly in your browser.</p>
+
+        <div class="hiw-steps">
+          <div class="step-item">
+            <div class="step-number-col">
+              <div class="step-circle">📱</div>
+            </div>
+            <div class="step-body">
+              <h4>1. Scan</h4>
+              <p>Point your camera at the QR code on your table to open the digital menu instantly.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-number-col">
+              <div class="step-circle">🔍</div>
+            </div>
+            <div class="step-body">
+              <h4>2. Browse</h4>
+              <p>Explore our full menu with beautiful photos, ingredient details and live availability.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-number-col">
+              <div class="step-circle">🛒</div>
+            </div>
+            <div class="step-body">
+              <h4>3. Order</h4>
+              <p>Add your favourite items to the cart, review your choices and confirm your order.</p>
+            </div>
+          </div>
+          <div class="step-item" style="--last:1;">
+            <div class="step-number-col">
+              <div class="step-circle">🎉</div>
+            </div>
+            <div class="step-body">
+              <h4>4. Pay & Enjoy</h4>
+              <p>Pay securely online and sit back — your food is on its way to your table!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="thankyou-badge" data-reveal data-delay="2">
+          <div class="ty-emoji">🧑‍🍳</div>
+          <div>
+            <div class="ty-title">Thank You!</div>
+            <div class="ty-sub">We're glad you chose to dine with us.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Brand Card -->
+      <div data-reveal data-delay="2">
+        <div class="brand-showcase">
+          <div class="brand-showcase-inner">
+            <img src="assets/logo.png" alt="Scan2Serve" style="height:110px;width:auto;margin:0 auto 24px;display:block;">
+            <div class="brand-tagline" style="margin-top:-8px;">Scan • Order • Enjoy</div>
+
+            <div class="brand-headline">SCAN. ORDER.</div>
+            <div class="brand-headline-green">ENJOY!</div>
+
+            <div class="brand-pills">
+              <span class="brand-pill">Fast</span>
+              <span class="brand-pill">Easy</span>
+              <span class="brand-pill">Contactless</span>
+            </div>
+
+            <div class="qr-box">
+              <svg viewBox="0 0 176 176" xmlns="http://www.w3.org/2000/svg">
+                <rect width="176" height="176" fill="white"/>
+                <!-- Corner squares -->
+                <rect x="8" y="8" width="56" height="56" fill="#111"/>
+                <rect x="16" y="16" width="40" height="40" fill="#fff"/>
+                <rect x="24" y="24" width="24" height="24" fill="#111"/>
+                <rect x="112" y="8" width="56" height="56" fill="#111"/>
+                <rect x="120" y="16" width="40" height="40" fill="#fff"/>
+                <rect x="128" y="24" width="24" height="24" fill="#111"/>
+                <rect x="8" y="112" width="56" height="56" fill="#111"/>
+                <rect x="16" y="120" width="40" height="40" fill="#fff"/>
+                <rect x="24" y="128" width="24" height="24" fill="#111"/>
+                <!-- Data pixels -->
+                <rect x="72" y="8" width="8" height="8" fill="#111"/>
+                <rect x="88" y="8" width="8" height="8" fill="#111"/>
+                <rect x="80" y="16" width="8" height="8" fill="#111"/>
+                <rect x="96" y="16" width="8" height="8" fill="#78b62b"/>
+                <rect x="72" y="24" width="8" height="8" fill="#111"/>
+                <rect x="80" y="32" width="8" height="8" fill="#111"/>
+                <rect x="96" y="32" width="8" height="8" fill="#111"/>
+                <rect x="72" y="40" width="8" height="8" fill="#78b62b"/>
+                <rect x="88" y="48" width="8" height="8" fill="#111"/>
+                <rect x="72" y="72" width="8" height="8" fill="#111"/>
+                <rect x="88" y="72" width="8" height="8" fill="#111"/>
+                <rect x="96" y="80" width="8" height="8" fill="#78b62b"/>
+                <rect x="104" y="72" width="8" height="8" fill="#111"/>
+                <rect x="112" y="80" width="8" height="8" fill="#111"/>
+                <rect x="72" y="88" width="8" height="8" fill="#111"/>
+                <rect x="80" y="96" width="8" height="8" fill="#111"/>
+                <rect x="96" y="88" width="8" height="8" fill="#111"/>
+                <rect x="72" y="104" width="8" height="8" fill="#78b62b"/>
+                <rect x="88" y="112" width="8" height="8" fill="#111"/>
+                <rect x="96" y="104" width="8" height="8" fill="#111"/>
+                <rect x="112" y="96" width="8" height="8" fill="#111"/>
+                <rect x="128" y="88" width="8" height="8" fill="#111"/>
+                <rect x="136" y="96" width="8" height="8" fill="#78b62b"/>
+                <rect x="144" y="88" width="8" height="8" fill="#111"/>
+                <rect x="120" y="112" width="8" height="8" fill="#111"/>
+                <rect x="136" y="120" width="8" height="8" fill="#111"/>
+                <rect x="144" y="128" width="8" height="8" fill="#78b62b"/>
+                <rect x="152" y="112" width="8" height="8" fill="#111"/>
+                <rect x="128" y="136" width="8" height="8" fill="#111"/>
+                <rect x="152" y="136" width="8" height="8" fill="#111"/>
+                <rect x="120" y="152" width="8" height="8" fill="#78b62b"/>
+                <rect x="144" y="152" width="8" height="8" fill="#111"/>
+                <rect x="160" y="144" width="8" height="8" fill="#111"/>
+              </svg>
+            </div>
+
+            <a href="menu.html?table=5" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">
+              Open Demo Menu →
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     MENU PREVIEW
+══════════════════════════════════ -->
+<section id="menu" class="section-pad" style="background:var(--light-3);">
+  <div class="wrap">
+    <div class="menu-header-row" data-reveal>
+      <div>
+        <div class="section-tag">Our Menu</div>
+        <h2 class="section-title">FEATURED <span class="accent">DISHES</span></h2>
+      </div>
+      <a href="menu.html?table=1" class="btn btn-ghost-green btn-lg">View Full Menu →</a>
+    </div>
+
+    <div class="filter-row" data-reveal data-delay="1">
+      <button class="filter-pill active" data-cat="all">All Items</button>
+      <button class="filter-pill" data-cat="mains">Main Courses</button>
+      <button class="filter-pill" data-cat="starters">Starters</button>
+      <button class="filter-pill" data-cat="drinks">Beverages</button>
+    </div>
+
+    <div class="dishes-grid">
+      <div class="dish-card" data-cat="mains" data-reveal onclick="location.href='menu.html?table=1'">
+        <div class="dish-img-wrap">
+          <img src="assets/steak.png" alt="Prime Ribeye Steak">
+          <div class="dish-badge">Mains</div>
+        </div>
+        <div class="dish-body">
+          <div class="dish-name">Prime Ribeye Steak</div>
+          <div class="dish-desc">28-day dry-aged prime cut, truffle butter, roasted bone marrow jus, hand-cut frites.</div>
+          <div class="dish-footer">
+            <div class="dish-price">₹5,699</div>
+            <button class="dish-add-btn">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dish-card" data-cat="mains" data-reveal data-delay="1" onclick="location.href='menu.html?table=1'">
+        <div class="dish-img-wrap">
+          <img src="assets/pasta.png" alt="Truffle Pasta">
+          <div class="dish-badge">Mains</div>
+        </div>
+        <div class="dish-body">
+          <div class="dish-name">Black Truffle Tagliatelle</div>
+          <div class="dish-desc">Fresh egg pasta, shaved Périgord truffle, aged Parmigiano-Reggiano, brown butter.</div>
+          <div class="dish-footer">
+            <div class="dish-price">₹3,199</div>
+            <button class="dish-add-btn">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dish-card" data-cat="drinks" data-reveal data-delay="2" onclick="location.href='menu.html?table=1'">
+        <div class="dish-img-wrap">
+          <img src="assets/cocktail.png" alt="Signature Cocktail">
+          <div class="dish-badge">Beverages</div>
+        </div>
+        <div class="dish-body">
+          <div class="dish-name">Golden Hour Cocktail</div>
+          <div class="dish-desc">House-infused saffron gin, elderflower, compressed cucumber, natural syrups.</div>
+          <div class="dish-footer">
+            <div class="dish-price">₹1,199</div>
+            <button class="dish-add-btn">+ Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     CTA STRIP
+══════════════════════════════════ -->
+<section id="cta-strip">
+  <div class="wrap">
+    <div class="cta-inner" data-reveal>
+      <h2 class="cta-title">READY TO <span class="accent">ORDER?</span></h2>
+      <p class="cta-desc">Scan the QR on your table or tap below to browse our full menu and place your order instantly.</p>
+      <div class="cta-buttons">
+        <a href="menu.html?table=1" class="btn btn-primary btn-lg">
+          <span>📱</span> Open Menu Now
+        </a>
+        <a href="#how-it-works" class="btn btn-outline-light btn-lg">
+          Learn More
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     FOOTER
+══════════════════════════════════ -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <!-- Brand -->
+      <div>
+        <div class="footer-logo">
+          <img src="assets/logo.png" alt="Scan2Serve" style="height:64px;width:auto;">
+        </div>
+        <p class="footer-desc">The smarter way to dine. Fast, easy, and contactless ordering for a seamless restaurant experience.</p>
+        <div class="footer-socials">
+          <a class="social-btn" href="#" aria-label="Instagram">📷</a>
+          <a class="social-btn" href="#" aria-label="Facebook">📘</a>
+          <a class="social-btn" href="#" aria-label="Twitter">🐦</a>
+        </div>
+      </div>
+      <!-- Links -->
+      <div class="footer-col">
+        <div class="footer-col-title">Explore</div>
+        <a href="#hero">Home</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#menu">Menu</a>
+        <a href="admin.html">Admin Panel</a>
+      </div>
+      <!-- Contact -->
+      <div class="footer-col">
+        <div class="footer-col-title">Contact</div>
+        <a href="tel:1234567890">📞 123-456-7890</a>
+        <a href="mailto:hello@scan2serve.com">✉️ hello@scan2serve.com</a>
+      </div>
+      <!-- Address -->
+      <div class="footer-col">
+        <div class="footer-col-title">Visit Us</div>
+        <p>📍 123 Food Street,<br>Your City, 12345</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Scan2Serve. All rights reserved.</p>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════
+     SCRIPTS
+══════════════════════════════════ -->
+<script>
+  /* ── Navbar scroll ── */
+  const navbar = document.getElementById('navbar');
+  const navOrderBtn = document.getElementById('navOrderBtn');
+  window.addEventListener('scroll', () => {
+    const s = window.scrollY > 60;
+    navbar.classList.toggle('scrolled', s);
+    navOrderBtn.style.display = s ? 'inline-flex' : 'none';
+  }, { passive: true });
+
+  /* ── Hamburger / Mobile overlay ── */
+  const hamburger = document.getElementById('hamburger');
+  const overlay = document.getElementById('mobileOverlay');
+  const mobileClose = document.getElementById('mobileClose');
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    overlay.classList.toggle('open');
+    document.body.style.overflow = overlay.classList.contains('open') ? 'hidden' : '';
+  });
+  mobileClose.addEventListener('click', closeMobile);
+  function closeMobile() {
+    hamburger.classList.remove('open');
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  /* ── Scroll Reveal ── */
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        revealObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => revealObs.observe(el));
+
+  /* ── Active Nav Link ── */
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const navObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const link = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { threshold: 0.45 });
+  sections.forEach(s => navObs.observe(s));
+
+  /* ── Menu Filter Tabs ── */
+  document.querySelectorAll('.filter-pill').forEach(pill => {
+    pill.addEventListener('click', function () {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+      const cat = this.dataset.cat;
+      document.querySelectorAll('.dish-card').forEach(card => {
+        const show = cat === 'all' || card.dataset.cat === cat;
+        card.style.transition = 'opacity 0.3s, transform 0.3s';
+        card.style.opacity = show ? '1' : '0';
+        card.style.transform = show ? 'none' : 'scale(0.95)';
+        card.style.pointerEvents = show ? 'auto' : 'none';
+      });
+    });
+  });
+
+  /* ── Dynamic Table Selector ── */
+  function updateHomepageTable(tableNum) {
+    localStorage.setItem('scan2serve_selected_table', tableNum);
+    const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
+    document.querySelectorAll('a[href*="menu.html"]').forEach(a => {
+      const url = new URL(a.href, window.location.origin);
+      url.searchParams.set('table', tableNum);
+      url.searchParams.set('restaurant', restId);
+      a.href = url.pathname + url.search;
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const savedTable = localStorage.getItem('scan2serve_selected_table') || '1';
+    const select = document.getElementById('homepage-table-select');
+    if (select) {
+      select.value = savedTable;
+      updateHomepageTable(savedTable);
+    }
+  });
+</script>
+
+</body>
+</html>

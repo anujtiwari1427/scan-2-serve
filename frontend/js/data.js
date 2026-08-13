@@ -2,7 +2,7 @@
 //  VELVET TABLE — Menu Data
 // ============================================================
 
-const MENU_DATA = {
+let MENU_DATA = {
   starters: {
     label: 'Starters',
     icon: '🥗',

@@ -2,10 +2,37 @@
 //  VELVET TABLE — Admin Dashboard Logic
 // ============================================================
 
-document.addEventListener('DOMContentLoaded', () => {
+async function syncOrders() {
+  const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
+  try {
+    const res = await fetch(`/api/orders?restaurant=${restId}`);
+    if (res.ok) {
+      const data = await res.json();
+      Orders.list = data;
+      Orders.list.forEach(o => {
+        if (o.timestamp && !o.createdAt) {
+          o.createdAt = new Date(o.timestamp).getTime();
+        }
+      });
+    }
+  } catch (e) {
+    console.error('Failed to sync orders with server:', e);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
   checkAuth();
-  Orders.load();
-  seedDemoOrders();
+  
+  // Load custom menu data if tenant is not default
+  const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
+  if (restId !== 'loiseaunoir' && typeof SaasManager !== 'undefined') {
+    const profile = await SaasManager.fetchRestaurantProfile(restId);
+    if (profile && profile.menu) {
+      MENU_DATA = profile.menu;
+    }
+  }
+
+  await syncOrders();
   initAdminNav();
   showPage('dashboard');
   startLiveRefresh();
@@ -86,14 +113,15 @@ function showPage(page) {
 
 // ── Live Refresh ──
 function startLiveRefresh() {
-  setInterval(() => {
+  setInterval(async () => {
+    await syncOrders();
     const activePage = document.querySelector('.admin-page.active');
     if (!activePage) return;
     const id = activePage.id.replace('page-', '');
     if (id === 'dashboard') renderDashboard();
     else if (id === 'orders') renderOrders();
     updatePendingBadge();
-  }, 10000);
+  }, 5000);
   updatePendingBadge();
 }
 
@@ -203,27 +231,53 @@ function renderOrderCard(o) {
     </div>`;
 }
 
-function advanceOrder(id, newStatus) {
-  Orders.load();
-  Orders.updateStatus(id, newStatus);
-  renderOrders();
-  updatePendingBadge();
-  showToast(`Order ${id} → ${newStatus}`, 'success');
+async function advanceOrder(id, newStatus) {
+  try {
+    const res = await fetch('/api/orders/update-status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status: newStatus })
+    });
+    if (res.ok) {
+      await syncOrders();
+      renderOrders();
+      updatePendingBadge();
+      showToast(`Order ${id} → ${newStatus}`, 'success');
+    }
+  } catch (e) {
+    console.error(e);
+    showToast('Failed to update status on server', 'error');
+  }
 }
 
-function cancelOrder(id) {
+async function cancelOrder(id) {
   if (!confirm('Remove this order?')) return;
-  Orders.list = Orders.list.filter(o => o.id !== id);
-  Orders.save();
-  renderOrders();
-  updatePendingBadge();
+  try {
+    const res = await fetch('/api/orders/update-status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status: 'served' }) // served status hides it from active list
+    });
+    if (res.ok) {
+      await syncOrders();
+      renderOrders();
+      updatePendingBadge();
+      showToast(`Order cancelled and archived`, 'info');
+    }
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 // ── QR Code Page ──
 function renderQRPage() {
   const container = document.getElementById('qr-grid');
   if (!container) return;
-  const tables = Array.from({ length: 20 }, (_, i) => i + 1);
+  
+  const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
+  const tableCount = parseInt(localStorage.getItem(`scan2serve_tables_count_${restId}`)) || 5;
+  const tables = Array.from({ length: tableCount }, (_, i) => i + 1);
+
   container.innerHTML = tables.map(t => `
     <div class="qr-table-card">
       <div class="qr-table-name">Table ${t}</div>
@@ -242,7 +296,7 @@ function renderQRPage() {
     wrap.innerHTML = '';
     try {
       new QRCode(wrap, {
-        text: `${window.location.origin}${window.location.pathname.replace('admin.html', '')}menu.html?table=${t}`,
+        text: `${window.location.origin}${window.location.pathname.replace('admin.html', '')}menu.html?restaurant=${restId}&table=${t}`,
         width: 144, height: 144,
         colorDark: '#000000', colorLight: '#FFFFFF',
         correctLevel: QRCode.CorrectLevel.M
@@ -264,7 +318,8 @@ function downloadQR(tableNum) {
 }
 
 function copyQRLink(tableNum) {
-  const url = `${window.location.origin}${window.location.pathname.replace('admin.html', '')}menu.html?table=${tableNum}`;
+  const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
+  const url = `${window.location.origin}${window.location.pathname.replace('admin.html', '')}menu.html?restaurant=${restId}&table=${tableNum}`;
   navigator.clipboard.writeText(url).then(() => showToast('Link copied to clipboard!', 'success'));
 }
 
@@ -311,8 +366,12 @@ function editItem(id) {
 function renderTables() {
   const container = document.getElementById('tables-grid');
   if (!container) return;
-  const statuses = ['available', 'occupied', 'occupied', 'available', 'reserved', 'available', 'occupied', 'occupied', 'available', 'available', 'reserved', 'occupied', 'available', 'available', 'occupied', 'available', 'available', 'occupied', 'available', 'available'];
-  container.innerHTML = Array.from({ length: 20 }, (_, i) => i + 1).map((t, idx) => `
+  
+  const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
+  const tableCount = parseInt(localStorage.getItem(`scan2serve_tables_count_${restId}`)) || 5;
+  const statuses = Array.from({ length: tableCount }, (_, i) => i % 3 === 0 ? 'available' : i % 3 === 1 ? 'occupied' : 'reserved');
+
+  container.innerHTML = Array.from({ length: tableCount }, (_, i) => i + 1).map((t, idx) => `
     <div class="table-status-card ${statuses[idx]}" onclick="toggleTableStatus(this,'${statuses[idx]}',${t})">
       <div class="table-icon">🍽</div>
       <div class="table-name">Table ${t}</div>

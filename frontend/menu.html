@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/menu.css">
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="js/saas.js"></script>
 </head>
 <body>
 
@@ -18,11 +19,35 @@
   <nav class="navbar scrolled" style="position:relative;padding:14px 0;background:#111813;">
     <div class="container">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <a href="index.html" style="display:flex;align-items:center;">
-          <img src="assets/logo.png" alt="Scan2Serve" style="height:44px;width:auto;">
+        <a href="restaurant.html" class="logo-link" style="display:flex;align-items:center;">
+          <img src="assets/logo.png" alt="Scan2Serve" class="restaurant-logo" style="height:44px;width:auto;">
         </a>
         <div style="display:flex;align-items:center;gap:16px">
-          <div id="table-indicator" class="table-badge" style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:0.05em;">🪑 Table —</div>
+          <div class="table-badge" style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:0.05em;padding:4px 12px;display:inline-flex;align-items:center;">
+            🪑 Table 
+            <select id="table-indicator-select" onchange="changeTable(this.value)" style="background:transparent;border:none;color:var(--green);font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;outline:none;margin-left:4px;">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12">12</option>
+              <option value="13">13</option>
+              <option value="14">14</option>
+              <option value="15">15</option>
+              <option value="16">16</option>
+              <option value="17">17</option>
+              <option value="18">18</option>
+              <option value="19">19</option>
+              <option value="20">20</option>
+            </select>
+          </div>
           <a href="index.html" class="btn btn-outline-light btn-sm">← Back</a>
         </div>
       </div>
@@ -33,7 +58,31 @@
   <div class="menu-hero">
     <div class="container">
       <div class="menu-hero-content">
-        <div class="table-badge" id="hero-table-badge">🪑 Table —</div>
+        <div class="table-badge" style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:0.05em;padding:4px 12px;display:inline-flex;align-items:center;margin-bottom:12px;">
+          🪑 Table 
+          <select id="hero-table-select" onchange="changeTable(this.value)" style="background:transparent;border:none;color:var(--green);font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;outline:none;margin-left:4px;">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14">14</option>
+            <option value="15">15</option>
+            <option value="16">16</option>
+            <option value="17">17</option>
+            <option value="18">18</option>
+            <option value="19">19</option>
+            <option value="20">20</option>
+          </select>
+        </div>
         <h1 style="font-size:2.2rem;margin-top:8px">Our Menu</h1>
         <p style="color:rgba(245,240,232,0.6);font-size:0.88rem;margin-top:6px">Browse and add items to your cart, then checkout when ready.</p>
       </div>
@@ -196,13 +245,23 @@
   <script>
     // ── Init ──
     const urlParams = new URLSearchParams(window.location.search);
-    const tableNum = urlParams.get('table') || '1';
+    let tableNum = urlParams.get('table') || localStorage.getItem('scan2serve_selected_table') || '1';
     let activeCategory = 'all';
     let searchQuery = '';
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       Cart.load();
       Orders.load();
+
+      // Load custom menu data if tenant is not default
+      const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
+      if (restId !== 'loiseaunoir' && typeof SaasManager !== 'undefined') {
+        const profile = await SaasManager.fetchRestaurantProfile(restId);
+        if (profile && profile.menu) {
+          MENU_DATA = profile.menu;
+        }
+      }
+
       setTableDisplay();
       renderMenu();
       renderCartSidebar();
@@ -211,8 +270,23 @@
     });
 
     function setTableDisplay() {
-      document.getElementById('table-indicator').textContent = `🪑 Table ${tableNum}`;
-      document.getElementById('hero-table-badge').textContent = `🪑 Table ${tableNum}`;
+      const selects = ['table-indicator-select', 'hero-table-select'];
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = tableNum;
+      });
+      localStorage.setItem('scan2serve_selected_table', tableNum);
+    }
+
+    function changeTable(num) {
+      if (!num) return;
+      tableNum = num;
+      localStorage.setItem('scan2serve_selected_table', num);
+      const url = new URL(window.location);
+      url.searchParams.set('table', num);
+      window.history.replaceState({}, '', url);
+      setTableDisplay();
+      showToast(`Switched to Table ${num}`, 'info');
     }
 
     // ── Category Nav ──
@@ -468,23 +542,58 @@
       }
     }
 
-    function finalizeOrder(name, notes, paymentMethod, transactionId) {
-      Orders.load();
-      const order = Orders.create(Cart.items, tableNum, name, notes, paymentMethod);
-      if (transactionId) {
-        order.transactionId = transactionId;
-        Orders.save(); // Orders.create already calls save, but let's re-save transactionId
+    async function finalizeOrder(name, notes, paymentMethod, transactionId) {
+      const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
+      
+      const payload = {
+        restaurant: restId,
+        table: tableNum,
+        customer: name,
+        items: Cart.items.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
+        notes,
+        subtotal: Cart.getSubtotal(),
+        tax: Cart.getTax(),
+        service: Cart.getService(),
+        total: Cart.getTotal()
+      };
+      
+      try {
+        const response = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to send order to server');
+        }
+        
+        const order = await response.json();
+        if (transactionId) {
+          order.transactionId = transactionId;
+        }
+
+        // Save order to client-side localStorage history
+        let localOrders = [];
+        try {
+          localOrders = JSON.parse(localStorage.getItem('velvetTable_orders') || '[]');
+        } catch(e) {}
+        localOrders.unshift(order);
+        localStorage.setItem('velvetTable_orders', JSON.stringify(localOrders));
+        
+        Cart.clear();
+        closeCheckout();
+        renderMenu();
+        renderCartSidebar();
+        
+        // Show success modal
+        document.getElementById('order-id-display').textContent = `Order ${order.id}`;
+        document.getElementById('track-order-link').href = `order-status.html?restaurant=${restId}&order=${order.id}`;
+        document.getElementById('success-modal').classList.add('active');
+      } catch (err) {
+        showToast('Error sending order to kitchen. Please retry.', 'error');
+        console.error(err);
       }
-      
-      Cart.clear();
-      closeCheckout();
-      renderMenu();
-      renderCartSidebar();
-      
-      // Show success modal
-      document.getElementById('order-id-display').textContent = `Order ${order.id}`;
-      document.getElementById('track-order-link').href = `order-status.html?order=${order.id}`;
-      document.getElementById('success-modal').classList.add('active');
     }
 
     function closeSuccess() {

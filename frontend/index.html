@@ -1,1373 +1,377 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="dark scroll-smooth" lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Scan2Serve — QR-powered restaurant ordering. Scan your table code, browse the menu and order instantly. Fast, easy, contactless.">
-  <title>Scan2Serve — Scan. Order. Enjoy.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/main.css">
-
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta name="description" content="Scan2Serve SaaS — Digital QR Menus and Real-Time Kitchen Dashboards for modern restaurants."/>
+  <title>Scan2Serve — Revolutionize Your Restaurant</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed": "#e2e2e2",
+            "on-tertiary-fixed": "#410005",
+            "surface-container-lowest": "#0e0e0e",
+            "on-surface-variant": "#bbcabf",
+            "primary-fixed-dim": "#4edea3",
+            "on-primary-fixed-variant": "#005236",
+            "outline-variant": "#3c4a42",
+            "surface-dim": "#131313",
+            "surface-variant": "#353534",
+            "secondary-container": "#454747",
+            "on-tertiary-fixed-variant": "#842225",
+            "surface-tint": "#4edea3",
+            "primary-container": "#10b981",
+            "on-secondary-container": "#b4b5b5",
+            "background": "#131313",
+            "secondary": "#c6c6c7",
+            "on-tertiary-container": "#711419",
+            "on-primary-fixed": "#002113",
+            "surface-container-high": "#2a2a2a",
+            "primary": "#4edea3",
+            "on-surface": "#e5e2e1",
+            "on-background": "#e5e2e1",
+            "on-secondary-fixed-variant": "#454747",
+            "tertiary-fixed": "#ffdad7",
+            "surface-container": "#201f1f",
+            "outline": "#86948a",
+            "on-secondary-fixed": "#1a1c1c",
+            "on-secondary": "#2f3131",
+            "error-container": "#93000a",
+            "surface-container-low": "#1c1b1b",
+            "inverse-surface": "#e5e2e1",
+            "error": "#ffb4ab",
+            "inverse-on-surface": "#313030",
+            "surface-container-highest": "#353534",
+            "on-primary-container": "#00422b",
+            "tertiary-fixed-dim": "#ffb3af",
+            "on-error": "#690005",
+            "tertiary-container": "#fc7c78",
+            "secondary-fixed-dim": "#c6c6c7",
+            "primary-fixed": "#6ffbbe",
+            "on-primary": "#003824",
+            "surface-bright": "#3a3939",
+            "surface": "#131313",
+            "on-error-container": "#ffdad6",
+            "tertiary": "#ffb3af",
+            "on-tertiary": "#650911",
+            "inverse-primary": "#006c49"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "container-padding-mobile": "1.25rem",
+            "stack-md": "1rem",
+            "stack-sm": "0.5rem",
+            "container-padding-desktop": "2.5rem",
+            "unit": "8px",
+            "gutter": "1.5rem",
+            "stack-lg": "2rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter", "sans-serif"],
+            "body-lg": ["Inter", "sans-serif"],
+            "display-lg": ["Inter", "sans-serif"],
+            "headline-md": ["Inter", "sans-serif"],
+            "label-caps": ["JetBrains Mono", "monospace"],
+            "body-md": ["Inter", "sans-serif"],
+            "headline-lg": ["Inter", "sans-serif"],
+            "headline-lg-mobile": ["Inter", "sans-serif"]
+          },
+          "fontSize": {
+            "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+            "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+            "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+            "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+            "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+            "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+            "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}]
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    /* ─────────────────────────────────────────
-       ROOT OVERRIDES / BRAND PALETTE
-    ───────────────────────────────────────── */
-    :root {
-      --green:        #78b62b;
-      --green-light:  #96d63a;
-      --green-dark:   #5c911d;
-      --green-subtle: rgba(120,182,43,0.12);
-      --green-border: rgba(120,182,43,0.35);
-      --green-glow:   rgba(120,182,43,0.22);
-
-      --dark:         #111813;
-      --dark-2:       #182014;
-      --dark-3:       #1e2a18;
-      --light:        #f5f6f1;
-      --light-2:      #ffffff;
-      --light-3:      #e8e9e3;
-
-      --text-on-dark:  #f0f4ed;
-      --text-on-dark2: #b5c4ad;
-      --text-on-light: #1a1f17;
-      --text-on-light2:#4a5447;
-
-      --nav-h: 72px;
-      --container: 1200px;
-      --ease: cubic-bezier(.4,0,.2,1);
-      --spring: cubic-bezier(.34,1.56,.64,1);
-    }
-
-    /* ─────────────────────────────────────────
-       BASE / RESET
-    ───────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; font-size: 16px; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700&display=swap');
+    
     body {
-      font-family: 'Poppins', sans-serif;
-      background: var(--light);
-      color: var(--text-on-light);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-    img { display: block; max-width: 100%; }
-    a { text-decoration: none; color: inherit; }
-    button { cursor: pointer; border: none; background: none; font-family: inherit; }
-    ul, ol { list-style: none; }
-    h1,h2,h3,h4 { font-family: 'Montserrat', sans-serif; line-height: 1.15; }
-
-    /* ─────────────────────────────────────────
-       LAYOUT UTILITIES
-    ───────────────────────────────────────── */
-    .wrap {
-      width: 100%;
-      max-width: var(--container);
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-    .section-pad { padding: 100px 0; }
-    .section-pad-sm { padding: 64px 0; }
-
-    /* ─────────────────────────────────────────
-       BUTTON SYSTEM
-    ───────────────────────────────────────── */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 700;
-      font-size: 0.875rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      border-radius: 50px;
-      padding: 13px 28px;
-      cursor: pointer;
-      transition: all 0.28s var(--ease);
-      white-space: nowrap;
-      border: 2px solid transparent;
-      position: relative;
-      overflow: hidden;
-    }
-    .btn:active { transform: scale(0.97); }
-
-    .btn-primary {
-      background: var(--green);
-      color: #ffffff;
-      border-color: var(--green);
-      box-shadow: 0 4px 20px rgba(120,182,43,0.35);
-    }
-    .btn-primary:hover {
-      background: var(--green-light);
-      border-color: var(--green-light);
-      box-shadow: 0 8px 32px rgba(120,182,43,0.5);
-      transform: translateY(-2px);
+      background-color: #0A0A0A;
+      color: #e5e2e1;
     }
 
-    .btn-outline-light {
-      background: transparent;
-      color: var(--text-on-dark);
-      border-color: rgba(255,255,255,0.35);
-    }
-    .btn-outline-light:hover {
-      background: rgba(255,255,255,0.08);
-      border-color: rgba(255,255,255,0.6);
-      transform: translateY(-2px);
-    }
-
-    .btn-outline-dark {
-      background: transparent;
-      color: var(--text-on-light);
-      border-color: rgba(0,0,0,0.25);
-    }
-    .btn-outline-dark:hover {
-      background: var(--green-subtle);
-      border-color: var(--green);
-      color: var(--green-dark);
-      transform: translateY(-2px);
-    }
-
-    .btn-ghost-green {
-      background: transparent;
-      color: var(--green-dark);
-      border-color: var(--green-border);
-    }
-    .btn-ghost-green:hover {
-      background: var(--green-subtle);
-      border-color: var(--green);
-      transform: translateY(-2px);
-    }
-
-    .btn-sm { padding: 9px 20px; font-size: 0.78rem; }
-    .btn-lg { padding: 16px 40px; font-size: 0.95rem; }
-    .btn-icon {
-      width: 44px; height: 44px; padding: 0;
-      border-radius: 50%; font-size: 1rem;
-      align-items: center; justify-content: center;
-    }
-
-    /* ─────────────────────────────────────────
-       LOGO SVG
-    ───────────────────────────────────────── */
-    .logo-wrap { display: flex; align-items: center; gap: 10px; }
-    .logo-img { height: 44px; width: auto; }
-    .logo-text {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 900;
-      font-size: 1.35rem;
-      letter-spacing: -0.01em;
-      color: #ffffff;
-      line-height: 1;
-    }
-    .logo-text span { color: var(--green); }
-
-    /* ─────────────────────────────────────────
-       NAVBAR
-    ───────────────────────────────────────── */
-    .navbar {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 900;
-      height: var(--nav-h);
-      display: flex;
-      align-items: center;
-      transition: background 0.4s var(--ease), box-shadow 0.4s var(--ease), height 0.3s var(--ease);
-    }
-    .navbar.scrolled {
-      background: rgba(17,24,19,0.97);
+    .glass-panel {
+      background-color: rgba(255, 255, 255, 0.05);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      box-shadow: 0 2px 24px rgba(0,0,0,0.5);
-      height: 62px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
     }
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      width: 100%;
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 32px;
-    }
-    .nav-links a {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.65);
-      position: relative;
-      padding-bottom: 2px;
-      transition: color 0.2s;
-    }
-    .nav-links a::after {
-      content: '';
-      position: absolute;
-      bottom: -2px; left: 0;
-      width: 0; height: 2px;
-      background: var(--green);
-      border-radius: 2px;
-      transition: width 0.25s var(--ease);
-    }
-    .nav-links a:hover,
-    .nav-links a.active { color: #fff; }
-    .nav-links a:hover::after,
-    .nav-links a.active::after { width: 100%; }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    
+    .glass-panel-hover:hover {
+      background-color: rgba(255, 255, 255, 0.10);
     }
 
-    /* Hamburger */
-    .hamburger {
-      display: none;
-      flex-direction: column;
-      gap: 5px;
-      cursor: pointer;
-      padding: 6px;
-      border-radius: 8px;
-      transition: background 0.2s;
-    }
-    .hamburger:hover { background: rgba(255,255,255,0.08); }
-    .hamburger span {
-      display: block;
-      width: 22px; height: 2px;
-      background: #fff;
-      border-radius: 2px;
-      transition: all 0.3s var(--ease);
-    }
-    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-    /* Mobile Overlay */
-    .mobile-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(17,24,19,0.98);
-      backdrop-filter: blur(20px);
-      z-index: 850;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 36px;
-    }
-    .mobile-overlay.open { display: flex; }
-    .mobile-overlay a {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #fff;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      transition: color 0.2s;
-    }
-    .mobile-overlay a:hover { color: var(--green); }
-    .mobile-close {
-      position: absolute;
-      top: 20px; right: 20px;
-      width: 44px; height: 44px;
-      display: flex; align-items: center; justify-content: center;
-      color: #fff; font-size: 1.5rem;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.08);
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    .mobile-close:hover { background: rgba(255,255,255,0.15); }
-
-    /* ─────────────────────────────────────────
-       HERO
-    ───────────────────────────────────────── */
-    #hero {
-      position: relative;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      background: var(--dark);
-      overflow: hidden;
-      padding-top: var(--nav-h);
-    }
-    .hero-bg-glow {
-      position: absolute;
-      top: -200px; right: -100px;
-      width: 800px; height: 800px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(120,182,43,0.12) 0%, transparent 70%);
-      pointer-events: none;
-    }
-    .hero-dots {
-      position: absolute;
-      top: 80px; right: 60px;
-      width: 280px; height: 280px;
-      background-image: radial-gradient(rgba(120,182,43,0.25) 1.5px, transparent 1.5px);
-      background-size: 22px 22px;
-      pointer-events: none;
-      opacity: 0.7;
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 60px;
-      align-items: center;
-      padding: 80px 0;
-    }
-    .hero-left { position: relative; z-index: 2; }
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--green-subtle);
-      border: 1px solid var(--green-border);
-      border-radius: 100px;
-      padding: 6px 18px;
-      margin-bottom: 28px;
-    }
-    .hero-eyebrow-dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      animation: pulse 2s infinite;
-    }
-    .hero-eyebrow-text {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--green);
-    }
-    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.4;} }
-
-    .hero-title {
-      font-size: clamp(3.2rem, 7vw, 5.5rem);
-      font-weight: 900;
-      line-height: 1.0;
-      color: #fff;
-      margin-bottom: 28px;
-      text-transform: uppercase;
-    }
-    .hero-title .accent { color: var(--green); display: block; }
-
-    .hero-desc {
-      font-size: 1.05rem;
-      line-height: 1.8;
-      color: var(--text-on-dark2);
-      max-width: 480px;
-      margin-bottom: 40px;
-      font-weight: 400;
-    }
-    .hero-cta-group {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-bottom: 56px;
-    }
-
-    .hero-stats {
-      display: flex;
-      gap: 40px;
-      padding-top: 40px;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      flex-wrap: wrap;
-    }
-    .stat-item {}
-    .stat-num {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 1.9rem;
-      font-weight: 900;
-      color: #fff;
-    }
-    .stat-num span { color: var(--green); }
-    .stat-label {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--text-on-dark2);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-top: 2px;
-    }
-
-    /* Hero Right - Feature Cards */
-    .hero-right {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .feat-card {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 20px 24px;
-      transition: all 0.3s var(--ease);
-      backdrop-filter: blur(4px);
-    }
-    .feat-card:hover {
-      background: rgba(255,255,255,0.07);
-      border-color: var(--green-border);
-      transform: translateX(6px);
-    }
-    .feat-icon {
-      width: 52px; height: 52px;
-      border-radius: 14px;
-      background: var(--green);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.4rem;
-      flex-shrink: 0;
-      box-shadow: 0 4px 16px rgba(120,182,43,0.35);
-    }
-    .feat-info h4 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .feat-info p {
-      font-size: 0.82rem;
-      color: var(--text-on-dark2);
-      font-weight: 400;
-      line-height: 1.4;
-    }
-
-    /* Hero food image card */
-    .hero-img-card {
-      border-radius: 20px;
-      overflow: hidden;
-      position: relative;
-      margin-bottom: 8px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
-    }
-    .hero-img-card img {
-      width: 100%;
-      height: 220px;
-      object-fit: cover;
-      transition: transform 0.6s var(--ease);
-    }
-    .hero-img-card:hover img { transform: scale(1.04); }
-    .hero-img-label {
-      position: absolute;
-      bottom: 16px; left: 16px;
-      background: rgba(17,24,19,0.88);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 100px;
-      padding: 6px 14px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #fff;
-      letter-spacing: 0.05em;
-    }
-    .hero-img-label span { color: var(--green); margin-right: 6px; }
-
-    /* Wave divider */
-    .wave-divider { display: block; width: 100%; height: auto; }
-
-    /* ─────────────────────────────────────────
-       HOW IT WORKS
-    ───────────────────────────────────────── */
-    #how-it-works {
-      background: var(--light);
-      position: relative;
-    }
-    .section-tag {
-      display: inline-block;
-      background: var(--green-subtle);
-      color: var(--green-dark);
-      border: 1px solid var(--green-border);
-      border-radius: 100px;
-      padding: 5px 16px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      margin-bottom: 16px;
-    }
-    .section-title {
-      font-size: clamp(2rem, 4vw, 3rem);
-      font-weight: 900;
-      color: var(--text-on-light);
-      text-transform: uppercase;
-      margin-bottom: 16px;
-    }
-    .section-title .accent { color: var(--green); }
-    .section-desc {
-      font-size: 1rem;
-      color: var(--text-on-light2);
-      line-height: 1.75;
-      max-width: 500px;
-    }
-
-    .hiw-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 80px;
-      align-items: start;
-    }
-    .hiw-steps { display: flex; flex-direction: column; gap: 0; }
-    .step-item {
-      display: grid;
-      grid-template-columns: 72px 1fr;
-      gap: 0 24px;
-      position: relative;
-    }
-    .step-item:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      left: 35px;
-      top: 70px;
-      bottom: 0;
-      width: 2px;
-      background: repeating-linear-gradient(to bottom, var(--green) 0, var(--green) 8px, transparent 8px, transparent 16px);
-    }
-    .step-number-col { padding: 8px 0 40px; display: flex; flex-direction: column; align-items: center; }
-    .step-circle {
-      width: 52px; height: 52px;
-      border-radius: 50%;
-      background: var(--light-2);
-      border: 2px solid var(--green);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.5rem;
-      box-shadow: 0 4px 20px rgba(120,182,43,0.2);
-      flex-shrink: 0;
-    }
-    .step-body { padding: 6px 0 40px; }
-    .step-body h4 {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--green-dark);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
-    }
-    .step-body p {
-      font-size: 0.9rem;
-      color: var(--text-on-light2);
-      line-height: 1.6;
-      font-weight: 400;
-    }
-
-    /* Demo / Brand Card */
-    .brand-showcase {
-      background: var(--dark);
-      border-radius: 24px;
-      padding: 48px 40px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 24px 80px rgba(0,0,0,0.25);
-    }
-    .brand-showcase::before {
-      content: '';
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      height: 50%;
-      background: var(--green);
-      clip-path: ellipse(90% 60% at 50% 100%);
-      z-index: 0;
-    }
-    .brand-showcase-inner { position: relative; z-index: 2; }
-    .brand-logo-hero {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 900;
-      font-size: 1.4rem;
-      color: #fff;
-      margin-bottom: 8px;
-      letter-spacing: -0.01em;
-    }
-    .brand-logo-hero span { color: var(--green); font-size: 2rem; vertical-align: middle; }
-    .brand-tagline {
-      font-size: 0.62rem;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.45);
-      margin-bottom: 28px;
-      font-weight: 600;
-    }
-    .brand-headline {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 900;
-      font-size: 1.8rem;
-      color: #fff;
-      text-transform: uppercase;
-      line-height: 1.1;
-      margin-bottom: 6px;
-    }
-    .brand-headline-green {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 900;
-      font-size: 3rem;
-      color: #fff;
-      text-transform: uppercase;
-      line-height: 1;
-      margin-bottom: 28px;
-    }
-    .brand-pills {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 28px;
-    }
-    .brand-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.8);
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 100px;
-      padding: 6px 16px;
-    }
-    .qr-box {
-      display: inline-flex;
-      padding: 14px;
-      background: #fff;
-      border: 3px solid var(--green);
-      border-radius: 16px;
-      margin-bottom: 28px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
-    }
-    .qr-box svg { width: 140px; height: 140px; display: block; }
-
-    /* Thankyou badge */
-    .thankyou-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      background: var(--light);
-      border: 1px solid var(--green-border);
-      border-radius: 14px;
-      padding: 14px 20px;
-      margin-top: 32px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-    }
-    .ty-emoji { font-size: 1.8rem; }
-    .ty-title { font-family: 'Montserrat',sans-serif; font-size:0.85rem; font-weight:800; color:var(--green-dark); margin-bottom:2px; }
-    .ty-sub { font-size:0.75rem; color:var(--text-on-light2); font-weight:500; }
-
-    /* ─────────────────────────────────────────
-       MENU SECTION
-    ───────────────────────────────────────── */
-    #menu { background: var(--light-3); }
-    .menu-header-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 32px;
-      flex-wrap: wrap;
-    }
-    .filter-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 48px;
-    }
-    .filter-pill {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      border: 2px solid rgba(0,0,0,0.15);
-      border-radius: 100px;
-      padding: 8px 22px;
-      color: var(--text-on-light2);
-      background: transparent;
-      cursor: pointer;
-      transition: all 0.25s var(--ease);
-    }
-    .filter-pill:hover { border-color: var(--green); color: var(--green-dark); background: var(--green-subtle); }
-    .filter-pill.active { background: var(--green); border-color: var(--green); color: #fff; }
-
-    .dishes-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
-    }
-    .dish-card {
-      background: var(--light-2);
-      border-radius: 20px;
-      overflow: hidden;
-      transition: all 0.35s var(--ease);
-      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
-      cursor: pointer;
-    }
-    .dish-card:hover {
-      transform: translateY(-8px);
-      box-shadow: 0 16px 50px rgba(0,0,0,0.14);
-    }
-    .dish-img-wrap { position: relative; overflow: hidden; }
-    .dish-img-wrap img { width: 100%; height: 220px; object-fit: cover; transition: transform 0.5s var(--ease); }
-    .dish-card:hover .dish-img-wrap img { transform: scale(1.07); }
-    .dish-badge {
-      position: absolute; top: 14px; left: 14px;
-      background: var(--green);
-      color: #fff;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-      padding: 5px 13px; border-radius: 100px;
-    }
-    .dish-body { padding: 22px 22px 24px; }
-    .dish-name { font-size: 1rem; font-weight: 700; color: var(--text-on-light); margin-bottom: 8px; }
-    .dish-desc { font-size: 0.82rem; color: var(--text-on-light2); line-height: 1.6; margin-bottom: 18px; font-weight: 400; }
-    .dish-footer { display: flex; align-items: center; justify-content: space-between; }
-    .dish-price { font-family: 'Montserrat', sans-serif; font-size: 1.2rem; font-weight: 900; color: var(--green-dark); }
-    .dish-add-btn {
-      display: flex; align-items: center; gap: 6px;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
-      color: var(--green-dark);
-      background: var(--green-subtle);
-      border: 1px solid var(--green-border);
-      border-radius: 100px;
-      padding: 7px 16px;
-      cursor: pointer;
-      transition: all 0.22s;
-    }
-    .dish-add-btn:hover { background: var(--green); color: #fff; border-color: var(--green); }
-
-    /* ─────────────────────────────────────────
-       CTA STRIP
-    ───────────────────────────────────────── */
-    #cta-strip {
-      background: var(--dark);
-      padding: 80px 0;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    #cta-strip::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(120,182,43,0.12) 0%, transparent 60%);
-    }
-    .cta-inner { position: relative; z-index: 2; }
-    .cta-title {
-      font-size: clamp(2rem, 4.5vw, 3.5rem);
-      font-weight: 900;
-      text-transform: uppercase;
-      color: #fff;
-      margin-bottom: 16px;
-    }
-    .cta-title .accent { color: var(--green); }
-    .cta-desc { font-size: 1rem; color: var(--text-on-dark2); max-width: 480px; margin: 0 auto 36px; line-height: 1.75; }
-    .cta-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-
-    /* ─────────────────────────────────────────
-       FOOTER
-    ───────────────────────────────────────── */
-    footer {
-      background: #0d1410;
-      padding: 72px 0 36px;
-    }
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr;
-      gap: 48px;
-      margin-bottom: 56px;
-    }
-    .footer-logo { margin-bottom: 16px; }
-    .footer-desc { font-size: 0.88rem; color: rgba(255,255,255,0.5); line-height: 1.8; margin-bottom: 24px; max-width: 260px; }
-    .footer-socials { display: flex; gap: 10px; }
-    .social-btn {
-      width: 40px; height: 40px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1rem;
-      color: rgba(255,255,255,0.6);
-      cursor: pointer;
-      transition: all 0.25s;
-    }
-    .social-btn:hover { background: var(--green); color: #fff; border-color: var(--green); transform: translateY(-3px); }
-    .footer-col-title {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.4);
-      margin-bottom: 20px;
-    }
-    .footer-col a, .footer-col p {
-      display: block;
-      font-size: 0.88rem;
-      color: rgba(255,255,255,0.6);
-      margin-bottom: 10px;
-      transition: color 0.2s, padding-left 0.2s;
-      font-weight: 400;
-    }
-    .footer-col a:hover { color: var(--green); padding-left: 4px; }
-    .footer-bottom {
-      border-top: 1px solid rgba(255,255,255,0.06);
-      padding-top: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.3); }
-    .footer-legal { display: flex; gap: 20px; }
-    .footer-legal a { font-size: 0.8rem; color: rgba(255,255,255,0.3); transition: color 0.2s; }
-    .footer-legal a:hover { color: rgba(255,255,255,0.6); }
-
-    /* ─────────────────────────────────────────
-       SCROLL REVEAL
-    ───────────────────────────────────────── */
-    [data-reveal] {
-      opacity: 0;
-      transform: translateY(36px);
-      transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
-    }
-    [data-reveal].visible { opacity: 1; transform: none; }
-    [data-reveal][data-delay="1"] { transition-delay: 0.1s; }
-    [data-reveal][data-delay="2"] { transition-delay: 0.2s; }
-    [data-reveal][data-delay="3"] { transition-delay: 0.3s; }
-    [data-reveal][data-delay="4"] { transition-delay: 0.4s; }
-
-    /* ─────────────────────────────────────────
-       RESPONSIVE
-    ───────────────────────────────────────── */
-    @media (max-width: 1024px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 48px; padding: 60px 0; }
-      .hero-right { max-width: 600px; }
-      .hero-img-card { display: none; } /* Hide image card on tablet, show only feat cards */
-      .hiw-grid { grid-template-columns: 1fr; gap: 60px; }
-      .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
-    }
-    @media (max-width: 768px) {
-      .nav-links { display: none; }
-      .hamburger { display: flex; }
-      .hero-stats { gap: 24px; }
-      .dishes-grid { grid-template-columns: 1fr; }
-      .menu-header-row { flex-direction: column; align-items: flex-start; }
-    }
-    @media (max-width: 560px) {
-      .wrap { padding: 0 16px; }
-      .section-pad { padding: 72px 0; }
-      .hero-title { font-size: 3rem; }
-      .hero-cta-group { flex-direction: column; align-items: flex-start; }
-      .hero-cta-group .btn { width: 100%; justify-content: center; }
-      .footer-grid { grid-template-columns: 1fr; }
-      .footer-bottom { flex-direction: column; align-items: flex-start; }
-      .cta-buttons { flex-direction: column; align-items: center; }
-      .brand-showcase { padding: 36px 24px; }
+    .glow-effect {
+      box-shadow: 0 0 40px rgba(16, 185, 129, 0.15);
+    }
+    
+    /* Subtle background gradient */
+    .bg-mesh {
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
     }
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 </head>
+<body class="bg-mesh font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-black">
 
-<body>
-
-<!-- ══════════════════════════════════
-     MOBILE OVERLAY
-══════════════════════════════════ -->
-<div class="mobile-overlay" id="mobileOverlay">
-  <button class="mobile-close" id="mobileClose">✕</button>
-  <a href="#hero" onclick="closeMobile()">Home</a>
-  <a href="#how-it-works" onclick="closeMobile()">How It Works</a>
-  <a href="#menu" onclick="closeMobile()">Menu</a>
-  <a href="menu.html?table=1" class="btn btn-primary btn-lg">Order Now</a>
-</div>
-
-<!-- ══════════════════════════════════
-     NAVBAR
-══════════════════════════════════ -->
-<header class="navbar" id="navbar">
-  <div class="wrap">
-    <div class="nav-inner">
-      <!-- Logo -->
-      <a href="index.html" class="logo-wrap">
-        <img src="assets/logo.png" alt="Scan2Serve" class="logo-img" style="height:52px;width:auto;">
-      </a>
-
-      <!-- Nav links (desktop) -->
-      <nav class="nav-links" id="navLinks">
-        <a href="#hero">Home</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#menu">Menu</a>
-      </nav>
-
-      <!-- Right actions -->
-      <div class="nav-actions">
-        <a href="menu.html?table=1" class="btn btn-primary btn-sm" id="navOrderBtn" style="display:none;">Order Now</a>
-        <a href="admin.html" class="btn btn-outline-light btn-sm">Admin</a>
-        <button class="hamburger" id="hamburger" aria-label="Open menu">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-white/10 dark:bg-surface/10 backdrop-blur-xl border-b border-white/15 shadow-[0_0_20px_rgba(16,185,129,0.1)]">
+  <div class="flex justify-between items-center h-20 px-container-padding-mobile md:px-container-padding-desktop max-w-[1440px] mx-auto">
+    <div class="flex items-center gap-4 cursor-pointer" onclick="location.href='index.html'">
+      <img alt="Scan2Serve Logo" class="h-10 w-10 object-contain rounded-full border border-emerald-500/30" src="assets/logo.png" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuCZ5WPyN1nQPTxRXj_ZNXsF5W6hXHoywtDfgj-17SexpFpJ6IwCu1TNiWYjOqBWjK6RC6n__9oV2920BdcrSN4WJTgYqlHN1zhfaCbjHZuGuy-MxlrzH0nC9BoNGivrGQb1nKIw4m3vRYvmDB5L32kiFW5Eqq7heWoAfieNMSdMBjrZTiCtUp4YlT-7KHhEA5g6sSdu_xE2ytbyB__P1NYYAzn7TZvDhNU8-ijqDWZyosgqLm-LpmXsk6ttlXN8rq3hocKhi8nQR_I'"/>
+      <span class="font-headline-md text-headline-md font-bold text-on-surface">Scan2Serve</span>
+    </div>
+    <div class="hidden md:flex gap-8">
+      <a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 px-3 py-2 rounded-lg duration-300" href="#features">Features</a>
+      <a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 px-3 py-2 rounded-lg duration-300" href="#pricing">Pricing</a>
+      <a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 px-3 py-2 rounded-lg duration-300" href="#testimonials">Testimonials</a>
+      <a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors hover:bg-white/5 px-3 py-2 rounded-lg duration-300" href="restaurant.html?restaurant=loiseaunoir">Live Demo</a>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="owner.html" class="hidden sm:inline-block font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors font-semibold px-4 py-2">Owner Login</a>
+      <button onclick="location.href='owner.html'" class="font-body-md text-body-md bg-primary-container text-[#000000] px-6 py-2.5 rounded-full font-semibold hover:bg-primary transition-all duration-300 active:scale-95 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+        Get Started
+      </button>
     </div>
   </div>
-</header>
+</nav>
 
-<!-- ══════════════════════════════════
-     HERO
-══════════════════════════════════ -->
-<section id="hero">
-  <div class="hero-bg-glow"></div>
-  <div class="hero-dots"></div>
+<main class="pt-28 pb-20 px-container-padding-mobile md:px-container-padding-desktop max-w-[1440px] mx-auto">
+  <!-- Hero Section -->
+  <section class="min-h-[80vh] flex flex-col justify-center items-center text-center relative py-stack-lg">
+    <div class="absolute inset-0 bg-primary/5 blur-[120px] rounded-full w-3/4 h-3/4 mx-auto top-1/2 -translate-y-1/2 -z-10 pointer-events-none"></div>
+    <span class="font-label-caps text-label-caps text-primary tracking-widest uppercase mb-6 px-4 py-1.5 rounded-full glass-panel inline-block glow-effect">
+      Next-Gen Hospitality Platform
+    </span>
+    <h1 class="font-display-lg text-display-lg text-on-surface max-w-4xl mb-6">
+      Revolutionize Your Restaurant with <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary-fixed">Scan2Serve</span>
+    </h1>
+    <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-10">
+      Eliminate friction, accelerate service, and elevate the dining experience with our premium QR menu and real-time kitchen efficiency dashboard. Designed for high-end hospitality.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 items-center">
+      <button onclick="location.href='owner.html?action=register'" class="w-full sm:w-auto font-body-md text-body-md bg-primary-container text-[#000000] px-8 py-4 rounded-full font-bold hover:bg-primary transition-all duration-300 active:scale-95 shadow-[0_0_20px_rgba(16,185,129,0.4)]">
+        Get Started Free
+      </button>
+      <button onclick="location.href='restaurant.html?restaurant=loiseaunoir'" class="w-full sm:w-auto font-body-md text-body-md glass-panel text-on-surface px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+        Explore Live Demo
+      </button>
+    </div>
+    
+    <!-- Hero Mockup Container -->
+    <div class="mt-20 w-full max-w-5xl glass-panel rounded-xl overflow-hidden glow-effect relative aspect-video">
+      <div class="w-full h-full bg-cover bg-center opacity-80 mix-blend-luminosity" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuADYwS9g-DmtDIuHl7lNQw7l8zSdcWAgKm_Rhg_ewrzgVAQ08YwuM7FebrYfha3EmUC8siAYD5C-LruvS_6MTPmbwO8wZf8jM1J3aUUf8E7vORXWMKcCCKLtGW6sf3hmGM12SrMwenJ8GT9GPBSefhc0F50WtKyi-5hC1rVR3I7YkbJ3M-2CUSAYtKNWpaoXx-_2hbbP7XDu-voKmxWXXFl_KzkpGH7FMEbbg176c-p_xWQ4vCl1x0-zbxLu4Uo3cdmFN9UinU_Gs8')"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-background to-transparent"></div>
+    </div>
+  </section>
 
-  <div class="wrap" style="width:100%;">
-    <div class="hero-grid">
-
-      <!-- Left: Copy -->
-      <div class="hero-left" data-reveal>
-        <div class="hero-eyebrow">
-          <div class="hero-eyebrow-dot"></div>
-          <span class="hero-eyebrow-text">The Smarter Way to Dine</span>
+  <!-- Features Section -->
+  <section class="py-stack-lg mt-20" id="features">
+    <div class="text-center mb-16">
+      <h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">Precision Engineered Features</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">Everything you need to run a flawless service, wrapped in a frictionless, invisible digital layer.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+      <!-- Feature 1 -->
+      <div class="glass-panel glass-panel-hover rounded-xl p-8 transition-all duration-300 flex flex-col gap-4 group">
+        <div class="h-14 w-14 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors">
+          <span class="material-symbols-outlined text-[32px]">qr_code_scanner</span>
         </div>
-
-        <h1 class="hero-title">
-          TO
-          <span class="accent">DINE</span>
-        </h1>
-
-        <p class="hero-desc">
-          Scan 2 Serve brings convenience, speed and safety to your dining experience. No more waiting in line — just scan, order and enjoy!
+        <h3 class="font-headline-md text-headline-md text-on-surface">Digital QR Menu</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          Instantly deploy beautiful, dynamic menus. Update pricing, toggle items in real-time, and showcase stunning dish photography without expensive printing.
         </p>
-
-        <div class="hero-cta-group">
-          <a href="menu.html?table=1" class="btn btn-primary btn-lg">
-            <span>📱</span> Try Demo Menu
-          </a>
-          <a href="#how-it-works" class="btn btn-outline-light btn-lg">
-            See How It Works
-          </a>
-        </div>
-
-        <div class="hero-stats">
-          <div class="stat-item">
-            <div class="stat-num">12<span>+</span></div>
-            <div class="stat-label">Tables Live</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-num">3<span>s</span></div>
-            <div class="stat-label">Avg. Scan Time</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-num">40<span>+</span></div>
-            <div class="stat-label">Menu Items</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-num">100<span>%</span></div>
-            <div class="stat-label">Contactless</div>
-          </div>
-        </div>
       </div>
-
-      <!-- Right: Feature Cards -->
-      <div class="hero-right">
-        <div class="hero-img-card" data-reveal data-delay="1">
-          <img src="assets/food-spread.png" alt="Delicious food spread">
-          <div class="hero-img-label"><span>✦</span> Today's Specials</div>
+      <!-- Feature 2 -->
+      <div class="glass-panel glass-panel-hover rounded-xl p-8 transition-all duration-300 flex flex-col gap-4 group">
+        <div class="h-14 w-14 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors">
+          <span class="material-symbols-outlined text-[32px]">speed</span>
         </div>
-
-        <div class="feat-card" data-reveal data-delay="1">
-          <div class="feat-icon">⏱</div>
-          <div class="feat-info">
-            <h4>Save Time</h4>
-            <p>Skip the line and order in seconds from your table.</p>
-          </div>
-        </div>
-        <div class="feat-card" data-reveal data-delay="2">
-          <div class="feat-icon">📋</div>
-          <div class="feat-info">
-            <h4>Digital Menu</h4>
-            <p>Browse our full menu with photos, descriptions and prices.</p>
-          </div>
-        </div>
-        <div class="feat-card" data-reveal data-delay="3">
-          <div class="feat-icon">💳</div>
-          <div class="feat-info">
-            <h4>Secure Payments</h4>
-            <p>Pay safely online — no cash, no card machine.</p>
-          </div>
-        </div>
-        <div class="feat-card" data-reveal data-delay="4">
-          <div class="feat-icon">🛡️</div>
-          <div class="feat-info">
-            <h4>Contactless</h4>
-            <p>Hygienic, safe and touch-free from scan to payment.</p>
-          </div>
-        </div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Real-Time Kitchen Dashboard</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          Synchronize front and back of house. Track ticket times, manage pacing, and ensure dishes arrive at the table flawlessly.
+        </p>
       </div>
-
+      <!-- Feature 3 -->
+      <div class="glass-panel glass-panel-hover rounded-xl p-8 transition-all duration-300 flex flex-col gap-4 group">
+        <div class="h-14 w-14 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors">
+          <span class="material-symbols-outlined text-[32px]">table_restaurant</span>
+        </div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Table QR Generator</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          Generate unique, trackable codes per table. Automate seating assignments and map incoming orders directly to physical tables.
+        </p>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Wave bottom -->
-  <svg class="wave-divider" style="margin-top:-2px;" viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M0 90 L0 40 Q360 90 720 40 Q1080 -10 1440 40 L1440 90 Z" fill="#f5f6f1"/>
-  </svg>
-</section>
-
-<!-- ══════════════════════════════════
-     HOW IT WORKS
-══════════════════════════════════ -->
-<section id="how-it-works" class="section-pad" style="background:var(--light);">
-  <div class="wrap">
-    <div class="hiw-grid">
-
-      <!-- Left: Steps Timeline -->
-      <div data-reveal>
-        <div class="section-tag">Process</div>
-        <h2 class="section-title">HOW IT <span class="accent">WORKS</span></h2>
-        <p class="section-desc" style="margin-bottom: 48px;">Four simple steps from scan to enjoying your meal. No app download required — works instantly in your browser.</p>
-
-        <div class="hiw-steps">
-          <div class="step-item">
-            <div class="step-number-col">
-              <div class="step-circle">📱</div>
-            </div>
-            <div class="step-body">
-              <h4>1. Scan</h4>
-              <p>Point your camera at the QR code on your table to open the digital menu instantly.</p>
-            </div>
-          </div>
-          <div class="step-item">
-            <div class="step-number-col">
-              <div class="step-circle">🔍</div>
-            </div>
-            <div class="step-body">
-              <h4>2. Browse</h4>
-              <p>Explore our full menu with beautiful photos, ingredient details and live availability.</p>
-            </div>
-          </div>
-          <div class="step-item">
-            <div class="step-number-col">
-              <div class="step-circle">🛒</div>
-            </div>
-            <div class="step-body">
-              <h4>3. Order</h4>
-              <p>Add your favourite items to the cart, review your choices and confirm your order.</p>
-            </div>
-          </div>
-          <div class="step-item" style="--last:1;">
-            <div class="step-number-col">
-              <div class="step-circle">🎉</div>
-            </div>
-            <div class="step-body">
-              <h4>4. Pay & Enjoy</h4>
-              <p>Pay securely online and sit back — your food is on its way to your table!</p>
-            </div>
-          </div>
+  <!-- Pricing Section -->
+  <section class="py-stack-lg mt-20" id="pricing">
+    <div class="text-center mb-16">
+      <h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">Transparent Pricing for Premium Service</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">Scale your operations without unpredictable costs. Simple, flat-rate tiers.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter items-center">
+      <!-- Free Tier -->
+      <div class="glass-panel rounded-xl p-8 flex flex-col h-full border-t border-t-white/10">
+        <h3 class="font-headline-md text-headline-md text-on-surface mb-2">Free</h3>
+        <div class="flex items-baseline gap-1 mb-6">
+          <span class="font-display-lg text-display-lg text-on-surface">$0</span>
+          <span class="font-body-md text-body-md text-on-surface-variant">/mo</span>
         </div>
+        <ul class="flex flex-col gap-3 mb-8 flex-grow">
+          <li class="flex items-center gap-3 text-on-surface-variant font-body-md text-body-md">
+            <span class="material-symbols-outlined text-primary text-sm">check</span> 1 Location
+          </li>
+          <li class="flex items-center gap-3 text-on-surface-variant font-body-md text-body-md">
+            <span class="material-symbols-outlined text-primary text-sm">check</span> Basic QR Menu
+          </li>
+          <li class="flex items-center gap-3 text-on-surface-variant font-body-md text-body-md">
+            <span class="material-symbols-outlined text-primary text-sm">check</span> 100 Orders/mo
+          </li>
+        </ul>
+        <button onclick="location.href='owner.html?action=register&plan=free'" class="w-full font-body-md text-body-md glass-panel text-on-surface py-3 rounded-lg hover:bg-white/10 transition-colors">Start Free</button>
+      </div>
+      <!-- Pro Tier (Featured) -->
+      <div class="bg-surface-container-high rounded-xl p-8 flex flex-col h-full border border-primary/40 glow-effect relative transform md:-translate-y-4 shadow-[0_10px_40px_rgba(16,185,129,0.1)]">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary-container text-black font-label-caps text-[10px] px-3 py-1 rounded-full uppercase tracking-wider font-bold">Most Popular</div>
+        <h3 class="font-headline-md text-headline-md text-primary mb-2">Pro</h3>
+        <div class="flex items-baseline gap-1 mb-6">
+          <span class="font-display-lg text-display-lg text-on-surface">$49</span>
+          <span class="font-body-md text-body-md text-on-surface-variant">/mo</span>
+        </div>
+        <ul class="flex flex-col gap-3 mb-8 flex-grow">
+          <li class="flex items-center gap-3 text-on-surface font-body-md text-body-md">
+            <span class="material-symbols-outlined text-primary text-sm">check</span> Up to 3 Locations
+          </li>
+          <li class="flex items-center gap-3 text-on-surface font-body-md text-body-md">
+            <span class="material-symbols-outlined text-primary text-sm">check</span> Advanced Kitchen Dashboard
+          </li>
+          <li class="flex items-center gap-3 text-on-surface font-body-md text-body-md">
+            <span class="material-symbols-outlined text-primary text-sm">check</span> Unlimited Orders
+          </li>
+          <li class="flex items-center gap-3 text-on-surface font-body-md text-body-md">
+            <span class="material-symbols-outlined text-primary text-sm">check</span> Table-Specific QR Codes
+          </li>
+        </ul>
+        <button onclick="location.href='owner.html?action=register&plan=pro'" class="w-full font-body-md text-body-md bg-primary-container text-black font-semibold py-3 rounded-lg hover:bg-primary transition-colors">Upgrade to Pro</button>
+      </div>
+      <!-- Business Tier -->
+      <div class="glass-panel rounded-xl p-8 flex flex-col h-full border-t border-t-white/10">
+        <h3 class="font-headline-md text-headline-md text-on-surface mb-2">Business</h3>
+        <div class="flex items-baseline gap-1 mb-6">
+          <span class="font-display-lg text-display-lg text-on-surface">$99</span>
+          <span class="font-body-md text-body-md text-on-surface-variant">/mo</span>
+        </div>
+        <ul class="flex flex-col gap-3 mb-8 flex-grow">
+          <li class="flex items-center gap-3 text-on-surface-variant font-body-md text-body-md">
+            <span class="material-symbols-outlined text-primary text-sm">check</span> Unlimited Locations
+          </li>
+          <li class="flex items-center gap-3 text-on-surface-variant font-body-md text-body-md">
+            <span class="material-symbols-outlined text-primary text-sm">check</span> Custom Branding &amp; API
+          </li>
+          <li class="flex items-center gap-3 text-on-surface-variant font-body-md text-body-md">
+            <span class="material-symbols-outlined text-primary text-sm">check</span> Dedicated Account Manager
+          </li>
+          <li class="flex items-center gap-3 text-on-surface-variant font-body-md text-body-md">
+            <span class="material-symbols-outlined text-primary text-sm">check</span> 24/7 Priority Support
+          </li>
+        </ul>
+        <button onclick="location.href='mailto:sales@scan2serve.com?subject=Scan2Serve Enterprise Inquiry'" class="w-full font-body-md text-body-md glass-panel text-on-surface py-3 rounded-lg hover:bg-white/10 transition-colors">Contact Sales</button>
+      </div>
+    </div>
+  </section>
 
-        <div class="thankyou-badge" data-reveal data-delay="2">
-          <div class="ty-emoji">🧑‍🍳</div>
+  <!-- Testimonials -->
+  <section class="py-stack-lg mt-20 mb-20" id="testimonials">
+    <h2 class="font-headline-lg text-headline-lg text-on-surface text-center mb-12">Trusted by Industry Leaders</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+      <div class="glass-panel rounded-xl p-8 flex flex-col gap-6 relative">
+        <span class="material-symbols-outlined text-surface-variant text-[64px] absolute top-4 right-4 opacity-10">format_quote</span>
+        <p class="font-body-lg text-body-lg text-on-surface italic relative z-10">
+          "Scan2Serve transformed our floor dynamic overnight. The kitchen dashboard reduced our average ticket time by 12 minutes, and the elegant UI matches our dining room's aesthetic perfectly."
+        </p>
+        <div class="flex items-center gap-4 mt-auto">
+          <div class="w-12 h-12 rounded-full overflow-hidden border border-white/20">
+            <img class="w-full h-full object-cover" alt="Elena Rostova" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDol8O1IiUFDmTQpZN-w2rXfqCMcHCJL0AeblzmtKMmX1jZ31X8MzV_lhnRd6AEvsbQP3td8kSlegCQ6gIV-vgcEovVuII1RI1Wr9CNb1UThGbr349hcuVXgckr5QNYFmuY3cXViBqQLPZQCzsTbX_WzsJky9rEHkkiDDruhqaN0VRkX7ATFtjuwGbhLPt8BwED9wttuz6SUG1pFCvv503aCmVp6UOjMt8xvTiXdSPwHGCwKDfJn_0fGYOV1D2Ns5R234FfO63jhG0"/>
+          </div>
           <div>
-            <div class="ty-title">Thank You!</div>
-            <div class="ty-sub">We're glad you chose to dine with us.</div>
+            <p class="font-headline-sm text-on-surface font-semibold">Elena Rostova</p>
+            <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Executive Chef, L'Oiseau Noir</p>
           </div>
         </div>
       </div>
-
-      <!-- Right: Brand Card -->
-      <div data-reveal data-delay="2">
-        <div class="brand-showcase">
-          <div class="brand-showcase-inner">
-            <img src="assets/logo.png" alt="Scan2Serve" style="height:110px;width:auto;margin:0 auto 24px;display:block;">
-            <div class="brand-tagline" style="margin-top:-8px;">Scan • Order • Enjoy</div>
-
-            <div class="brand-headline">SCAN. ORDER.</div>
-            <div class="brand-headline-green">ENJOY!</div>
-
-            <div class="brand-pills">
-              <span class="brand-pill">Fast</span>
-              <span class="brand-pill">Easy</span>
-              <span class="brand-pill">Contactless</span>
-            </div>
-
-            <div class="qr-box">
-              <svg viewBox="0 0 176 176" xmlns="http://www.w3.org/2000/svg">
-                <rect width="176" height="176" fill="white"/>
-                <!-- Corner squares -->
-                <rect x="8" y="8" width="56" height="56" fill="#111"/>
-                <rect x="16" y="16" width="40" height="40" fill="#fff"/>
-                <rect x="24" y="24" width="24" height="24" fill="#111"/>
-                <rect x="112" y="8" width="56" height="56" fill="#111"/>
-                <rect x="120" y="16" width="40" height="40" fill="#fff"/>
-                <rect x="128" y="24" width="24" height="24" fill="#111"/>
-                <rect x="8" y="112" width="56" height="56" fill="#111"/>
-                <rect x="16" y="120" width="40" height="40" fill="#fff"/>
-                <rect x="24" y="128" width="24" height="24" fill="#111"/>
-                <!-- Data pixels -->
-                <rect x="72" y="8" width="8" height="8" fill="#111"/>
-                <rect x="88" y="8" width="8" height="8" fill="#111"/>
-                <rect x="80" y="16" width="8" height="8" fill="#111"/>
-                <rect x="96" y="16" width="8" height="8" fill="#78b62b"/>
-                <rect x="72" y="24" width="8" height="8" fill="#111"/>
-                <rect x="80" y="32" width="8" height="8" fill="#111"/>
-                <rect x="96" y="32" width="8" height="8" fill="#111"/>
-                <rect x="72" y="40" width="8" height="8" fill="#78b62b"/>
-                <rect x="88" y="48" width="8" height="8" fill="#111"/>
-                <rect x="72" y="72" width="8" height="8" fill="#111"/>
-                <rect x="88" y="72" width="8" height="8" fill="#111"/>
-                <rect x="96" y="80" width="8" height="8" fill="#78b62b"/>
-                <rect x="104" y="72" width="8" height="8" fill="#111"/>
-                <rect x="112" y="80" width="8" height="8" fill="#111"/>
-                <rect x="72" y="88" width="8" height="8" fill="#111"/>
-                <rect x="80" y="96" width="8" height="8" fill="#111"/>
-                <rect x="96" y="88" width="8" height="8" fill="#111"/>
-                <rect x="72" y="104" width="8" height="8" fill="#78b62b"/>
-                <rect x="88" y="112" width="8" height="8" fill="#111"/>
-                <rect x="96" y="104" width="8" height="8" fill="#111"/>
-                <rect x="112" y="96" width="8" height="8" fill="#111"/>
-                <rect x="128" y="88" width="8" height="8" fill="#111"/>
-                <rect x="136" y="96" width="8" height="8" fill="#78b62b"/>
-                <rect x="144" y="88" width="8" height="8" fill="#111"/>
-                <rect x="120" y="112" width="8" height="8" fill="#111"/>
-                <rect x="136" y="120" width="8" height="8" fill="#111"/>
-                <rect x="144" y="128" width="8" height="8" fill="#78b62b"/>
-                <rect x="152" y="112" width="8" height="8" fill="#111"/>
-                <rect x="128" y="136" width="8" height="8" fill="#111"/>
-                <rect x="152" y="136" width="8" height="8" fill="#111"/>
-                <rect x="120" y="152" width="8" height="8" fill="#78b62b"/>
-                <rect x="144" y="152" width="8" height="8" fill="#111"/>
-                <rect x="160" y="144" width="8" height="8" fill="#111"/>
-              </svg>
-            </div>
-
-            <a href="menu.html?table=5" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">
-              Open Demo Menu →
-            </a>
+      <div class="glass-panel rounded-xl p-8 flex flex-col gap-6 relative">
+        <span class="material-symbols-outlined text-surface-variant text-[64px] absolute top-4 right-4 opacity-10">format_quote</span>
+        <p class="font-body-lg text-body-lg text-on-surface italic relative z-10">
+          "The ability to edit menu items in real-time across all tables instantly saved us from countless awkward conversations with guests. It's a frictionless experience for both staff and diners."
+        </p>
+        <div class="flex items-center gap-4 mt-auto">
+          <div class="w-12 h-12 rounded-full overflow-hidden border border-white/20">
+            <img class="w-full h-full object-cover" alt="Marcus Vance" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqp-PzwKltwmj0OM3lo7__wF6wwMpSVOraqMQn_DfIDe7urbVF3iGQF3veCIWuXu-U8mFf8li56x1evOYowVDJ5q9-13nBzcV9m-I-g7Mza3Tv86GmF7xBklyADwWth6dQyW0IhE9XEv9BcpkNLdtZtByzsphioUHepMXa-Czip0uW1gpIJEwTvnuAqMts5m3KnuYwq4ouvLSCEwD-AR23nZ4-GuUyfYzQJNKbK1j8mrg5dFka6HpLKTiXcBRcixFTkKTqrh2Kvsg"/>
           </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════════════════
-     MENU PREVIEW
-══════════════════════════════════ -->
-<section id="menu" class="section-pad" style="background:var(--light-3);">
-  <div class="wrap">
-    <div class="menu-header-row" data-reveal>
-      <div>
-        <div class="section-tag">Our Menu</div>
-        <h2 class="section-title">FEATURED <span class="accent">DISHES</span></h2>
-      </div>
-      <a href="menu.html?table=1" class="btn btn-ghost-green btn-lg">View Full Menu →</a>
-    </div>
-
-    <div class="filter-row" data-reveal data-delay="1">
-      <button class="filter-pill active" data-cat="all">All Items</button>
-      <button class="filter-pill" data-cat="mains">Main Courses</button>
-      <button class="filter-pill" data-cat="starters">Starters</button>
-      <button class="filter-pill" data-cat="drinks">Beverages</button>
-    </div>
-
-    <div class="dishes-grid">
-      <div class="dish-card" data-cat="mains" data-reveal onclick="location.href='menu.html?table=1'">
-        <div class="dish-img-wrap">
-          <img src="assets/steak.png" alt="Prime Ribeye Steak">
-          <div class="dish-badge">Mains</div>
-        </div>
-        <div class="dish-body">
-          <div class="dish-name">Prime Ribeye Steak</div>
-          <div class="dish-desc">28-day dry-aged prime cut, truffle butter, roasted bone marrow jus, hand-cut frites.</div>
-          <div class="dish-footer">
-            <div class="dish-price">₹5,699</div>
-            <button class="dish-add-btn">+ Add</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="dish-card" data-cat="mains" data-reveal data-delay="1" onclick="location.href='menu.html?table=1'">
-        <div class="dish-img-wrap">
-          <img src="assets/pasta.png" alt="Truffle Pasta">
-          <div class="dish-badge">Mains</div>
-        </div>
-        <div class="dish-body">
-          <div class="dish-name">Black Truffle Tagliatelle</div>
-          <div class="dish-desc">Fresh egg pasta, shaved Périgord truffle, aged Parmigiano-Reggiano, brown butter.</div>
-          <div class="dish-footer">
-            <div class="dish-price">₹3,199</div>
-            <button class="dish-add-btn">+ Add</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="dish-card" data-cat="drinks" data-reveal data-delay="2" onclick="location.href='menu.html?table=1'">
-        <div class="dish-img-wrap">
-          <img src="assets/cocktail.png" alt="Signature Cocktail">
-          <div class="dish-badge">Beverages</div>
-        </div>
-        <div class="dish-body">
-          <div class="dish-name">Golden Hour Cocktail</div>
-          <div class="dish-desc">House-infused saffron gin, elderflower, compressed cucumber, natural syrups.</div>
-          <div class="dish-footer">
-            <div class="dish-price">₹1,199</div>
-            <button class="dish-add-btn">+ Add</button>
+          <div>
+            <p class="font-headline-sm text-on-surface font-semibold">Marcus Vance</p>
+            <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Owner, The Vellum Room</p>
           </div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+</main>
 
-<!-- ══════════════════════════════════
-     CTA STRIP
-══════════════════════════════════ -->
-<section id="cta-strip">
-  <div class="wrap">
-    <div class="cta-inner" data-reveal>
-      <h2 class="cta-title">READY TO <span class="accent">ORDER?</span></h2>
-      <p class="cta-desc">Scan the QR on your table or tap below to browse our full menu and place your order instantly.</p>
-      <div class="cta-buttons">
-        <a href="menu.html?table=1" class="btn btn-primary btn-lg">
-          <span>📱</span> Open Menu Now
-        </a>
-        <a href="#how-it-works" class="btn btn-outline-light btn-lg">
-          Learn More
-        </a>
+<!-- Footer -->
+<footer class="w-full py-stack-lg bg-surface dark:bg-surface-container-lowest border-t border-white/5">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter px-container-padding-desktop max-w-[1440px] mx-auto">
+    <div class="col-span-2 md:col-span-1 flex flex-col gap-4">
+      <div class="flex items-center gap-3">
+        <img alt="Scan2Serve Logo" class="h-8 w-8 object-contain rounded-full grayscale opacity-70" src="assets/logo.png"/>
+        <span class="font-headline-md text-headline-md font-bold text-on-surface">Scan2Serve</span>
       </div>
+      <p class="font-label-sm text-label-sm text-on-surface-variant opacity-80 mt-auto">
+        © 2026 Scan2Serve. All rights reserved.
+      </p>
     </div>
-  </div>
-</section>
-
-<!-- ══════════════════════════════════
-     FOOTER
-══════════════════════════════════ -->
-<footer>
-  <div class="wrap">
-    <div class="footer-grid">
-      <!-- Brand -->
-      <div>
-        <div class="footer-logo">
-          <img src="assets/logo.png" alt="Scan2Serve" style="height:64px;width:auto;">
-        </div>
-        <p class="footer-desc">The smarter way to dine. Fast, easy, and contactless ordering for a seamless restaurant experience.</p>
-        <div class="footer-socials">
-          <a class="social-btn" href="#" aria-label="Instagram">📷</a>
-          <a class="social-btn" href="#" aria-label="Facebook">📘</a>
-          <a class="social-btn" href="#" aria-label="Twitter">🐦</a>
-        </div>
-      </div>
-      <!-- Links -->
-      <div class="footer-col">
-        <div class="footer-col-title">Explore</div>
-        <a href="#hero">Home</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#menu">Menu</a>
-        <a href="admin.html">Admin Panel</a>
-      </div>
-      <!-- Contact -->
-      <div class="footer-col">
-        <div class="footer-col-title">Contact</div>
-        <a href="tel:1234567890">📞 123-456-7890</a>
-        <a href="mailto:hello@scan2serve.com">✉️ hello@scan2serve.com</a>
-      </div>
-      <!-- Address -->
-      <div class="footer-col">
-        <div class="footer-col-title">Visit Us</div>
-        <p>📍 123 Food Street,<br>Your City, 12345</p>
-      </div>
+    <div class="flex flex-col gap-3">
+      <p class="font-label-caps text-label-caps text-on-surface">Product</p>
+      <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100" href="#features">Features</a>
+      <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100" href="#pricing">Pricing</a>
+      <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100" href="restaurant.html?restaurant=loiseaunoir">Demo</a>
     </div>
-    <div class="footer-bottom">
-      <p class="footer-copy">© 2026 Scan2Serve. All rights reserved.</p>
-      <div class="footer-legal">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
-      </div>
+    <div class="flex flex-col gap-3">
+      <p class="font-label-caps text-label-caps text-on-surface">Company</p>
+      <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100" href="#">About</a>
+      <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100" href="#">Blog</a>
+      <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100" href="#">Careers</a>
+    </div>
+    <div class="flex flex-col gap-3">
+      <p class="font-label-caps text-label-caps text-on-surface">Support</p>
+      <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100" href="#">Help Center</a>
+      <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100" href="#">Privacy</a>
+      <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100" href="#">Terms</a>
     </div>
   </div>
 </footer>
-
-<!-- ══════════════════════════════════
-     SCRIPTS
-══════════════════════════════════ -->
-<script>
-  /* ── Navbar scroll ── */
-  const navbar = document.getElementById('navbar');
-  const navOrderBtn = document.getElementById('navOrderBtn');
-  window.addEventListener('scroll', () => {
-    const s = window.scrollY > 60;
-    navbar.classList.toggle('scrolled', s);
-    navOrderBtn.style.display = s ? 'inline-flex' : 'none';
-  }, { passive: true });
-
-  /* ── Hamburger / Mobile overlay ── */
-  const hamburger = document.getElementById('hamburger');
-  const overlay = document.getElementById('mobileOverlay');
-  const mobileClose = document.getElementById('mobileClose');
-
-  hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('open');
-    overlay.classList.toggle('open');
-    document.body.style.overflow = overlay.classList.contains('open') ? 'hidden' : '';
-  });
-  mobileClose.addEventListener('click', closeMobile);
-  function closeMobile() {
-    hamburger.classList.remove('open');
-    overlay.classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  /* ── Scroll Reveal ── */
-  const revealEls = document.querySelectorAll('[data-reveal]');
-  const revealObs = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        revealObs.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-  revealEls.forEach(el => revealObs.observe(el));
-
-  /* ── Active Nav Link ── */
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-links a');
-  const navObs = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        navLinks.forEach(a => a.classList.remove('active'));
-        const link = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
-        if (link) link.classList.add('active');
-      }
-    });
-  }, { threshold: 0.45 });
-  sections.forEach(s => navObs.observe(s));
-
-  /* ── Menu Filter Tabs ── */
-  document.querySelectorAll('.filter-pill').forEach(pill => {
-    pill.addEventListener('click', function () {
-      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
-      this.classList.add('active');
-      const cat = this.dataset.cat;
-      document.querySelectorAll('.dish-card').forEach(card => {
-        const show = cat === 'all' || card.dataset.cat === cat;
-        card.style.transition = 'opacity 0.3s, transform 0.3s';
-        card.style.opacity = show ? '1' : '0';
-        card.style.transform = show ? 'none' : 'scale(0.95)';
-        card.style.pointerEvents = show ? 'auto' : 'none';
-      });
-    });
-  });
-</script>
 
 </body>
 </html>
