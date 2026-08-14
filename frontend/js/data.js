@@ -8,60 +8,60 @@ let MENU_DATA = {
     icon: '🥗',
     items: [
       {
-        id: 's1', name: 'Burrata & Heirloom Tomato',
-        desc: 'Creamy burrata with heirloom tomatoes, fresh basil oil, and aged balsamic reduction.',
-        price: 1499, image: 'assets/food-spread.png', badges: ['veg', 'popular'], allergens: ['dairy']
+        id: 's1', name: 'Samosa Chaat',
+        desc: 'Crispy samosas topped with tangy tamarind chutney, yogurt, and fresh cilantro.',
+        price: 899, image: 'assets/food-spread.png', badges: ['veg', 'popular'], allergens: ['dairy', 'gluten']
       },
       {
-        id: 's2', name: 'Seared Scallops',
-        desc: 'Pan-seared scallops on cauliflower purée with crispy capers and herb oil.',
-        price: 1999, image: 'assets/steak.png', badges: ['popular'], allergens: ['shellfish']
+        id: 's2', name: 'Paneer Tikka',
+        desc: 'Cubes of paneer marinated in yogurt and spices, grilled to perfection.',
+        price: 1299, image: 'assets/steak.png', badges: ['veg', 'popular'], allergens: ['dairy']
       },
       {
-        id: 's3', name: 'Spicy Tuna Tartare',
-        desc: 'Fresh tuna, avocado, yuzu ponzu, sesame, crispy wontons.',
-        price: 1849, image: 'assets/food-spread.png', badges: ['spicy'], allergens: ['fish', 'soy']
+        id: 's3', name: 'Chilli Chicken',
+        desc: 'Spicy Indo-Chinese style crispy chicken tossed with peppers and onions.',
+        price: 1449, image: 'assets/food-spread.png', badges: ['spicy'], allergens: ['soy']
       },
       {
-        id: 's4', name: 'Wild Mushroom Arancini',
-        desc: 'Risotto balls with truffle, fontina, mushroom ragù, and parmesan foam.',
-        price: 1349, image: 'assets/pasta.png', badges: ['veg'], allergens: ['dairy', 'gluten']
+        id: 's4', name: 'Onion Bhaji',
+        desc: 'Crispy onion fritters spiced with cumin and coriander, served with mint chutney.',
+        price: 749, image: 'assets/pasta.png', badges: ['veg'], allergens: []
       }
     ]
   },
   mains: {
     label: 'Mains',
-    icon: '🥩',
+    icon: '🍛',
     items: [
       {
-        id: 'm1', name: 'Prime Ribeye Steak',
-        desc: 'USDA Prime 300g ribeye, herb butter, roasted bone marrow, truffle pomme purée.',
-        price: 5699, image: 'assets/steak.png', badges: ['popular'], allergens: ['dairy']
+        id: 'm1', name: 'Butter Chicken',
+        desc: 'Tender chicken simmered in a rich, creamy tomato and butter gravy.',
+        price: 2499, image: 'assets/steak.png', badges: ['popular'], allergens: ['dairy']
       },
       {
-        id: 'm2', name: 'Black Truffle Tagliatelle',
-        desc: 'House-made pasta with black truffle, aged parmesan, brown butter, and fresh herbs.',
-        price: 3199, image: 'assets/pasta.png', badges: ['veg', 'popular'], allergens: ['gluten', 'dairy', 'eggs']
+        id: 'm2', name: 'Lamb Biryani',
+        desc: 'Fragrant basmati rice layered with slow-cooked marinated lamb and saffron.',
+        price: 3199, image: 'assets/pasta.png', badges: ['popular'], allergens: ['dairy']
       },
       {
-        id: 'm3', name: 'Pan-Seared Duck Breast',
-        desc: 'Magret duck, cherry jus, roasted root vegetables, and wild rocket salad.',
-        price: 3999, image: 'assets/steak.png', badges: [], allergens: []
+        id: 'm3', name: 'Palak Paneer',
+        desc: 'Fresh spinach purée cooked with garlic, spices, and soft paneer cubes.',
+        price: 2299, image: 'assets/food-spread.png', badges: ['veg'], allergens: ['dairy']
       },
       {
-        id: 'm4', name: 'Grilled Sea Bass',
-        desc: 'Whole grilled European sea bass, lemon caper butter, haricot vert, and polenta.',
-        price: 3699, image: 'assets/food-spread.png', badges: [], allergens: ['fish', 'dairy']
+        id: 'm4', name: 'Dal Makhani',
+        desc: 'Slow-cooked black lentils and kidney beans enriched with cream and butter.',
+        price: 1899, image: 'assets/food-spread.png', badges: ['veg'], allergens: ['dairy']
       },
       {
-        id: 'm5', name: 'Wild Mushroom Wellington',
-        desc: 'Mushroom, spinach & walnut duxelles in golden puff pastry, red wine jus.',
-        price: 3049, image: 'assets/pasta.png', badges: ['veg'], allergens: ['gluten', 'dairy', 'nuts']
+        id: 'm5', name: 'Garlic Naan',
+        desc: 'Soft, fluffy tandoor-baked flatbread brushed with garlic and coriander butter.',
+        price: 349, image: 'assets/pasta.png', badges: ['veg'], allergens: ['gluten', 'dairy']
       },
       {
-        id: 'm6', name: 'Lamb Rack — Herb Crust',
-        desc: 'Frenched lamb rack, pistachio-herb crust, flageolet beans, and rosemary jus.',
-        price: 4899, image: 'assets/steak.png', badges: ['spicy'], allergens: ['nuts']
+        id: 'm6', name: 'Goan Fish Curry',
+        desc: 'Fresh fish chunks simmered in a tangy, spicy coconut-based curry.',
+        price: 2899, image: 'assets/steak.png', badges: ['spicy'], allergens: ['fish', 'nuts']
       }
     ]
   },
@@ -70,19 +70,19 @@ let MENU_DATA = {
     icon: '🍮',
     items: [
       {
-        id: 'd1', name: 'Dark Chocolate Fondant',
-        desc: 'Warm dark chocolate lava cake, Tahitian vanilla ice cream, green-dusted berries.',
-        price: 1349, image: 'assets/dessert.png', badges: ['popular'], allergens: ['dairy', 'eggs', 'gluten']
+        id: 'd1', name: 'Gulab Jamun',
+        desc: 'Warm, soft milk dumplings soaked in cardamom and rose water syrup.',
+        price: 549, image: 'assets/dessert.png', badges: ['popular'], allergens: ['dairy', 'gluten']
       },
       {
-        id: 'd2', name: 'Crème Brûlée',
-        desc: 'Classic vanilla bean custard with caramelised sugar crust and candied citrus.',
-        price: 1179, image: 'assets/dessert.png', badges: ['veg'], allergens: ['dairy', 'eggs']
+        id: 'd2', name: 'Rasmalai',
+        desc: 'Spongy cottage cheese discs soaked in sweetened, thickened saffron milk.',
+        price: 679, image: 'assets/dessert.png', badges: ['veg'], allergens: ['dairy', 'nuts']
       },
       {
-        id: 'd3', name: 'Tiramisu Royale',
-        desc: 'Espresso-soaked ladyfingers, mascarpone cream, dark cocoa, Kahlúa.',
-        price: 1249, image: 'assets/dessert.png', badges: [], allergens: ['dairy', 'eggs', 'gluten', 'alcohol']
+        id: 'd3', name: 'Mango Kulfi',
+        desc: 'Traditional Indian ice cream made with Alphonso mangoes and pistachios.',
+        price: 649, image: 'assets/dessert.png', badges: [], allergens: ['dairy', 'nuts']
       }
     ]
   },
@@ -91,29 +91,29 @@ let MENU_DATA = {
     icon: '🥂',
     items: [
       {
-        id: 'r1', name: 'Velvet Negroni',
-        desc: 'Aged gin, Campari, sweet vermouth, orange peel, smoked rosemary.',
-        price: 1499, image: 'assets/cocktail.png', badges: ['popular'], allergens: ['alcohol']
+        id: 'r1', name: 'Mango Lassi',
+        desc: 'Sweet and creamy yogurt-based drink blended with ripe mangoes.',
+        price: 499, image: 'assets/cocktail.png', badges: ['popular', 'veg'], allergens: ['dairy']
       },
       {
-        id: 'r2', name: 'Golden Passion Sour',
-        desc: 'Bourbon, passion fruit, lemon, honey syrup, egg white foam.',
-        price: 1429, image: 'assets/cocktail.png', badges: [], allergens: ['alcohol', 'eggs']
+        id: 'r2', name: 'Masala Chai',
+        desc: 'Traditional spiced Indian tea brewed with milk and aromatic spices.',
+        price: 229, image: 'assets/cocktail.png', badges: ['veg'], allergens: ['dairy']
       },
       {
-        id: 'r3', name: 'Sparkling Water',
-        desc: 'San Pellegrino still or sparkling mineral water.',
-        price: 499, image: 'assets/cocktail.png', badges: ['veg'], allergens: []
+        id: 'r3', name: 'Thums Up',
+        desc: 'Iconic Indian cola with a strong, fizzy taste.',
+        price: 199, image: 'assets/cocktail.png', badges: ['veg'], allergens: []
       },
       {
-        id: 'r4', name: 'House Mocktail',
-        desc: 'Seasonal fruits, botanical syrups, sparkling water, fresh herbs.',
-        price: 849, image: 'assets/cocktail.png', badges: ['veg', 'popular'], allergens: []
+        id: 'r4', name: 'Jal Jeera',
+        desc: 'Refreshing cumin and mint-flavored chilled water.',
+        price: 249, image: 'assets/cocktail.png', badges: ['veg'], allergens: []
       },
       {
-        id: 'r5', name: 'Single Origin Espresso',
-        desc: 'Ethiopian Yirgacheffe double shot, served with sparkling water.',
-        price: 679, image: 'assets/cocktail.png', badges: ['veg'], allergens: []
+        id: 'r5', name: 'Fresh Lime Soda',
+        desc: 'Freshly squeezed sweet and salted lime soda.',
+        price: 279, image: 'assets/cocktail.png', badges: ['veg'], allergens: []
       }
     ]
   }

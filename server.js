@@ -25,10 +25,10 @@ if (!fs.existsSync(DATA_DIR)) {
 const { MENU_DATA } = require('./frontend/js/data.js');
 
 const defaultRestaurant = {
-  id: 'loiseaunoir',
-  name: "L'Oiseau Noir",
-  description: "Scan2Serve's flagship fine dining experience with a seamless QR ordering system.",
-  themeColor: '#78b62b',
+  id: 'royalspice',
+  name: "The Royal Spice",
+  description: "Scan2Serve's flagship fine dining experience with a seamless QR ordering system featuring authentic Indian cuisine.",
+  themeColor: '#e65100',
   logo: 'assets/logo.png',
   menu: MENU_DATA
 };
@@ -57,8 +57,8 @@ function writeJSON(file, data) {
 
 // Initialize files if empty
 const restaurants = readJSON(RESTAURANTS_FILE, {});
-if (!restaurants.loiseaunoir) {
-  restaurants.loiseaunoir = defaultRestaurant;
+if (!restaurants.royalspice) {
+  restaurants.royalspice = defaultRestaurant;
   writeJSON(RESTAURANTS_FILE, restaurants);
 }
 readJSON(ORDERS_FILE, []);

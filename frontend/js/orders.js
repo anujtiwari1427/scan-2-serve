@@ -111,10 +111,10 @@ const Orders = {
 function seedDemoOrders() {
   if (Orders.list.length > 0) return;
   const demos = [
-    { table: 3, customer: 'Sophie M.', items: [{id:'m1',name:'Prime Ribeye Steak',price:5699,qty:2},{id:'d1',name:'Dark Chocolate Fondant',price:1349,qty:2},{id:'r1',name:'Velvet Negroni',price:1499,qty:2}], status:'preparing', notes:'Medium rare please', ago: 12 },
-    { table: 7, customer: 'James K.', items: [{id:'m2',name:'Black Truffle Tagliatelle',price:3199,qty:1},{id:'r4',name:'House Mocktail',price:849,qty:1}], status:'pending', notes:'', ago: 3 },
-    { table: 5, customer: 'Table 5', items: [{id:'s2',name:'Seared Scallops',price:1999,qty:2},{id:'m4',name:'Grilled Sea Bass',price:3699,qty:2},{id:'d2',name:'Crème Brûlée',price:1179,qty:2}], status:'ready', notes:'Anniversary dinner', ago: 25 },
-    { table: 12, customer: 'Aria T.', items: [{id:'s1',name:'Burrata & Heirloom Tomato',price:1499,qty:1},{id:'m5',name:'Wild Mushroom Wellington',price:3049,qty:1}], status:'served', notes:'', ago: 60 },
+    { table: 3, customer: 'Sophie M.', items: [{id:'m1',name:'Butter Chicken',price:2499,qty:2},{id:'d1',name:'Gulab Jamun',price:549,qty:2},{id:'r1',name:'Mango Lassi',price:499,qty:2}], status:'preparing', notes:'Medium spicy please', ago: 12 },
+    { table: 7, customer: 'James K.', items: [{id:'m2',name:'Lamb Biryani',price:3199,qty:1},{id:'r4',name:'Jal Jeera',price:249,qty:1}], status:'pending', notes:'', ago: 3 },
+    { table: 5, customer: 'Table 5', items: [{id:'s2',name:'Paneer Tikka',price:1299,qty:2},{id:'m4',name:'Dal Makhani',price:1899,qty:2},{id:'d2',name:'Rasmalai',price:679,qty:2}], status:'ready', notes:'Anniversary dinner', ago: 25 },
+    { table: 12, customer: 'Aria T.', items: [{id:'s1',name:'Samosa Chaat',price:899,qty:1},{id:'m5',name:'Garlic Naan',price:349,qty:1}], status:'served', notes:'', ago: 60 },
   ];
   demos.forEach(d => {
     const subtotal = d.items.reduce((s,i) => s + i.price*i.qty, 0);

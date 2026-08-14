@@ -3,8 +3,8 @@
 // ============================================================
 
 const SaasManager = {
-  // Default values for standard tenant (French Restaurant)
-  DEFAULT_ID: 'loiseaunoir',
+  // Default values for standard tenant (Indian Restaurant)
+  DEFAULT_ID: 'royalspice',
   
   // Extract tenant ID from query parameter or local storage
   getRestaurantId() {
@@ -38,13 +38,13 @@ const SaasManager = {
         return JSON.parse(localData);
       }
       
-      // Ultimate fallback: French Restaurant default
+      // Ultimate fallback: Indian Restaurant default
       if (id === this.DEFAULT_ID) {
         return {
           id: this.DEFAULT_ID,
-          name: "L'Oiseau Noir",
-          description: "Scan2Serve's flagship fine dining experience.",
-          themeColor: '#78b62b',
+          name: "The Royal Spice",
+          description: "Scan2Serve's flagship fine dining experience featuring authentic Indian cuisine.",
+          themeColor: '#e65100',
           logo: 'assets/logo.png',
           menu: null // Will fall back to MENU_DATA in client
         };
