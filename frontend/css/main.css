@@ -258,6 +258,7 @@ h1,h2,h3,h4,h5,h6 { font-family: 'Montserrat', sans-serif; line-height: 1.15; co
 }
 .form-input:focus { border-color: var(--green); box-shadow: 0 0 0 4px var(--green-subtle); outline: none; }
 .form-input::placeholder { color: var(--text-faint); }
+select option { background: var(--bg-card, #182014); color: var(--text, #fff); }
 .form-input option { background: var(--bg-elevated, #1e2a18); }
 textarea.form-input { resize: vertical; min-height: 80px; }
 
