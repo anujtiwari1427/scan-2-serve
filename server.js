@@ -13,12 +13,13 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'frontend')));
 
 // Ensure data directory and files exist
-const DATA_DIR = path.join(__dirname, 'data');
+const isVercel = process.env.VERCEL === '1';
+const DATA_DIR = isVercel ? path.join('/tmp', 'data') : path.join(__dirname, 'data');
 const RESTAURANTS_FILE = path.join(DATA_DIR, 'restaurants.json');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 
 if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR);
+  fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
 // Load default menu data to populate initial tenant
@@ -225,7 +226,11 @@ app.post('/api/create-order', async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`Server is running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
