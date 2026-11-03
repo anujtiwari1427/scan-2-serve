@@ -115,6 +115,9 @@
       <!-- Topbar -->
       <header class="admin-topbar">
         <div class="topbar-left">
+          <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Toggle Navigation">
+            <span>☰</span>
+          </button>
           <div class="topbar-title">
             <h2 id="current-view-title">Kitchen Display System</h2>
             <p id="current-view-sub">Real-time live ticket queue and dish timing</p>
@@ -123,7 +126,10 @@
 
         <div class="topbar-controls">
           <!-- Live Clock -->
-          <div class="live-clock" id="kds-live-clock">10:00:00 PM</div>
+          <div class="live-clock" id="kds-live-clock">
+            <span>🕒</span>
+            <span id="clock-text">10:00:00 PM</span>
+          </div>
 
           <!-- Audio Chime Toggle -->
           <button class="audio-toggle-btn active" id="audio-toggle-btn" onclick="toggleAudioChime()">
@@ -131,11 +137,17 @@
             <span class="hidden sm:inline" id="audio-label">Sound On</span>
           </button>
 
+          <!-- Fullscreen Toggle Button -->
+          <button class="kds-tool-btn hidden sm:inline-flex" onclick="toggleKDSFullscreen()" title="Toggle Fullscreen KDS">
+            <span>⛶</span>
+            <span>Fullscreen</span>
+          </button>
+
           <!-- Search / Filter by Table -->
-          <input type="text" id="order-search-input" placeholder="Filter Table / ID..." class="form-input text-xs py-1.5 px-3 w-36 sm:w-48"/>
+          <input type="text" id="order-search-input" placeholder="Search Table #..." class="topbar-search-input"/>
 
           <!-- Simulate Order button -->
-          <button onclick="simulateTestOrder()" class="btn btn-sm btn-primary hidden sm:inline-flex">
+          <button onclick="simulateTestOrder()" class="btn btn-sm btn-primary hidden md:inline-flex">
             + Demo Order
           </button>
         </div>
@@ -186,11 +198,38 @@
             </div>
           </div>
 
+          <!-- KDS Toolbar & Stage Filter Pills -->
+          <div class="kds-toolbar-row">
+            <div class="kds-stage-pills">
+              <button class="kds-stage-pill active" onclick="filterKDSStage('all')" id="pill-stage-all">
+                All Columns (4)
+              </button>
+              <button class="kds-stage-pill" onclick="filterKDSStage('pending')" id="pill-stage-pending">
+                ⏳ New Orders (<span id="pill-count-pending">0</span>)
+              </button>
+              <button class="kds-stage-pill" onclick="filterKDSStage('preparing')" id="pill-stage-preparing">
+                🔥 In Kitchen (<span id="pill-count-preparing">0</span>)
+              </button>
+              <button class="kds-stage-pill" onclick="filterKDSStage('ready')" id="pill-stage-ready">
+                ✨ Ready to Serve (<span id="pill-count-ready">0</span>)
+              </button>
+              <button class="kds-stage-pill" onclick="filterKDSStage('served')" id="pill-stage-served">
+                🍽️ Completed (<span id="pill-count-served">0</span>)
+              </button>
+            </div>
+
+            <div class="admin-legend-bar">
+              <span class="admin-legend-item"><span class="legend-dot green"></span> &lt;8m Fresh</span>
+              <span class="admin-legend-item"><span class="legend-dot amber"></span> 8-18m Cooking</span>
+              <span class="admin-legend-item"><span class="legend-dot red"></span> &gt;18m Priority</span>
+            </div>
+          </div>
+
           <!-- 4-Column Kanban Board -->
-          <div class="kds-kanban-board">
+          <div class="kds-kanban-board" id="kds-kanban-container">
             
             <!-- Column 1: Pending -->
-            <div class="kanban-col">
+            <div class="kanban-col" id="col-wrap-pending">
               <div class="kanban-col-header">
                 <span class="kanban-col-title text-amber-400">
                   <span>⏳</span> New Orders
@@ -203,7 +242,7 @@
             </div>
 
             <!-- Column 2: In Kitchen / Preparing -->
-            <div class="kanban-col">
+            <div class="kanban-col" id="col-wrap-preparing">
               <div class="kanban-col-header">
                 <span class="kanban-col-title text-cyan-400">
                   <span>🔥</span> In Kitchen
@@ -216,7 +255,7 @@
             </div>
 
             <!-- Column 3: Ready for Serving -->
-            <div class="kanban-col">
+            <div class="kanban-col" id="col-wrap-ready">
               <div class="kanban-col-header">
                 <span class="kanban-col-title text-emerald-400">
                   <span>✨</span> Ready to Serve
@@ -229,7 +268,7 @@
             </div>
 
             <!-- Column 4: Completed / Served -->
-            <div class="kanban-col">
+            <div class="kanban-col" id="col-wrap-served">
               <div class="kanban-col-header">
                 <span class="kanban-col-title text-slate-400">
                   <span>🍽️</span> Served
@@ -247,15 +286,15 @@
 
         <!-- ═════════ TAB 2: TABLE FLOOR PLAN ═════════ -->
         <section id="tab-tables" class="admin-tab-view" style="display:none;">
-          <div class="flex justify-between items-center mb-6">
+          <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
             <div>
               <h3 class="font-heading font-bold text-xl text-white">Restaurant Seating Floor Plan</h3>
               <p class="text-xs text-slate-400">Monitor table dining status and active tickets across 20 dining stations.</p>
             </div>
-            <div class="flex items-center gap-3 text-xs">
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Available</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Active Dining</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span> Food Ready</span>
+            <div class="admin-legend-bar">
+              <span class="admin-legend-item"><span class="legend-dot green"></span> Available</span>
+              <span class="admin-legend-item"><span class="legend-dot amber"></span> Active Dining</span>
+              <span class="admin-legend-item"><span class="legend-dot blue"></span> Food Ready</span>
             </div>
           </div>
 
@@ -274,7 +313,7 @@
           <div class="qr-studio-wrap">
             
             <!-- Left: Config Controls -->
-            <div class="glass-panel p-6 space-y-4">
+            <div class="glass-panel qr-config-panel">
               <div class="form-group">
                 <label class="form-label">Select Table Number</label>
                 <select id="qr-table-select" class="form-input" onchange="renderQRStudioCard()">
@@ -320,26 +359,34 @@
 
         <!-- ═════════ TAB 4: MENU & 86 EDITOR ═════════ -->
         <section id="tab-menu" class="admin-tab-view" style="display:none;">
-          <div class="flex justify-between items-center mb-6">
+          <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
             <div>
               <h3 class="font-heading font-bold text-xl text-white">Live Menu &amp; Stock Availability</h3>
               <p class="text-xs text-slate-400">Toggle dish availability (86 item) and view active pricing.</p>
+            </div>
+            
+            <div class="flex gap-2" id="menu-editor-filters">
+              <button onclick="filterMenuEditor('all')" class="kds-stage-pill active" id="menu-filter-all">All</button>
+              <button onclick="filterMenuEditor('starters')" class="kds-stage-pill" id="menu-filter-starters">Starters</button>
+              <button onclick="filterMenuEditor('mains')" class="kds-stage-pill" id="menu-filter-mains">Mains</button>
+              <button onclick="filterMenuEditor('desserts')" class="kds-stage-pill" id="menu-filter-desserts">Desserts</button>
+              <button onclick="filterMenuEditor('drinks')" class="kds-stage-pill" id="menu-filter-drinks">Drinks</button>
             </div>
           </div>
 
           <div class="glass-panel overflow-hidden">
             <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-white/[0.04] text-slate-400 uppercase font-mono border-b border-white/10">
+              <table class="admin-table">
+                <thead>
                   <tr>
-                    <th class="p-3.5">Dish</th>
-                    <th class="p-3.5">Category</th>
-                    <th class="p-3.5">Price</th>
-                    <th class="p-3.5">Tags</th>
-                    <th class="p-3.5 text-right">Stock Status</th>
+                    <th>Dish</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Tags</th>
+                    <th style="text-align: right;">Stock Status</th>
                   </tr>
                 </thead>
-                <tbody id="admin-menu-table-body" class="divide-y divide-white/5">
+                <tbody id="admin-menu-table-body">
                   <!-- Dynamically rendered -->
                 </tbody>
               </table>

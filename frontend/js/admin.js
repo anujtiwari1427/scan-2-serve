@@ -1,11 +1,13 @@
 // ============================================================
-//  SCAN2SERVE — Kitchen KDS & Admin Logic v4.0
+//  SCAN2SERVE — Kitchen KDS & Admin Logic v4.5
 // ============================================================
 
 let soundEnabled = true;
 let previousOrderCount = 0;
 let refreshInterval = null;
 let currentTab = 'kds';
+let currentKDSStage = 'all';
+let currentMenuFilter = 'all';
 let searchFilter = '';
 
 // Auth constants
@@ -48,7 +50,7 @@ async function hashText(text) {
 function checkAuth() {
   if (sessionStorage.getItem('scan2serve_admin_auth') === 'true') {
     document.getElementById('admin-login-screen').style.display = 'none';
-    document.getElementById('admin-layout').style.display = 'grid';
+    document.getElementById('admin-layout').style.display = 'flex';
   }
 }
 
@@ -62,7 +64,7 @@ async function handleLogin() {
   if ((idHash === VALID_ID_HASH && passHash === VALID_PASS_HASH) || (id === 'admin' && pass === 'admin123')) {
     sessionStorage.setItem('scan2serve_admin_auth', 'true');
     document.getElementById('admin-login-screen').style.display = 'none';
-    document.getElementById('admin-layout').style.display = 'grid';
+    document.getElementById('admin-layout').style.display = 'flex';
     document.getElementById('login-error').style.display = 'none';
     showToast('Kitchen Staff signed in successfully!', 'success');
   } else {
@@ -81,13 +83,31 @@ function handleLogout() {
   window.location.reload();
 }
 
+// ── Mobile Sidebar Toggle ──
+function toggleSidebar() {
+  const sidebar = document.getElementById('admin-sidebar');
+  if (sidebar) sidebar.classList.toggle('open');
+}
+
+// ── Fullscreen KDS Toggle ──
+function toggleKDSFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+    showToast('Entered Fullscreen KDS mode', 'info');
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  }
+}
+
 // ── Live Digital Clock ──
 function initClock() {
-  const clockEl = document.getElementById('kds-live-clock');
+  const clockText = document.getElementById('clock-text');
   function update() {
     const now = new Date();
-    if (clockEl) {
-      clockEl.textContent = now.toLocaleTimeString('en-US', { hour12: true });
+    if (clockText) {
+      clockText.textContent = now.toLocaleTimeString('en-US', { hour12: true });
     }
   }
   update();
@@ -154,6 +174,8 @@ function initTabs() {
     link.addEventListener('click', e => {
       e.preventDefault();
       switchTab(link.dataset.tab);
+      const sidebar = document.getElementById('admin-sidebar');
+      if (sidebar) sidebar.classList.remove('open');
     });
   });
 }
@@ -276,6 +298,40 @@ function initSearch() {
   });
 }
 
+// ── KDS Stage Filter Tabs (Single Column Focus / All) ──
+function filterKDSStage(stage) {
+  currentKDSStage = stage;
+  
+  const pills = ['all', 'pending', 'preparing', 'ready', 'served'];
+  pills.forEach(p => {
+    const el = document.getElementById(`pill-stage-${p}`);
+    if (el) el.classList.toggle('active', p === stage);
+  });
+
+  const board = document.getElementById('kds-kanban-container');
+  const cols = {
+    pending: document.getElementById('col-wrap-pending'),
+    preparing: document.getElementById('col-wrap-preparing'),
+    ready: document.getElementById('col-wrap-ready'),
+    served: document.getElementById('col-wrap-served')
+  };
+
+  if (!board) return;
+
+  if (stage === 'all') {
+    Object.values(cols).forEach(col => { if (col) col.style.display = 'flex'; });
+    board.style.gridTemplateColumns = '';
+  } else {
+    Object.keys(cols).forEach(k => {
+      const col = cols[k];
+      if (col) {
+        col.style.display = k === stage ? 'flex' : 'none';
+      }
+    });
+    board.style.gridTemplateColumns = '1fr';
+  }
+}
+
 // ── Render KDS Kanban Board ──
 function renderKDSBoard() {
   const columns = {
@@ -307,11 +363,21 @@ function renderKDSBoard() {
     }
   });
 
-  // Update Column Badges
+  // Update Column Badges & Toolbar Badges
   document.getElementById('col-count-pending').textContent = counts.pending;
   document.getElementById('col-count-preparing').textContent = counts.preparing;
   document.getElementById('col-count-ready').textContent = counts.ready;
   document.getElementById('col-count-served').textContent = counts.served;
+
+  const pillPending = document.getElementById('pill-count-pending');
+  if (pillPending) pillPending.textContent = counts.pending;
+  const pillPrep = document.getElementById('pill-count-preparing');
+  if (pillPrep) pillPrep.textContent = counts.preparing;
+  const pillReady = document.getElementById('pill-count-ready');
+  if (pillReady) pillReady.textContent = counts.ready;
+  const pillServed = document.getElementById('pill-count-served');
+  if (pillServed) pillServed.textContent = counts.served;
+
   document.getElementById('kds-pending-badge').textContent = counts.pending;
 
   // Empty states
@@ -319,9 +385,9 @@ function renderKDSBoard() {
     const col = columns[status];
     if (col && col.children.length === 0) {
       col.innerHTML = `
-        <div class="text-center py-14 text-slate-500 text-xs">
-          <div class="text-3xl mb-2 opacity-40">📭</div>
-          No tickets in queue
+        <div class="text-center py-16 text-slate-500 text-xs">
+          <div class="text-3xl mb-2 opacity-30">📭</div>
+          No tickets in this stage
         </div>
       `;
     }
@@ -334,11 +400,24 @@ function createOrderTicketElement(order) {
   card.className = `order-ticket ${order.status === 'pending' ? 'pending-highlight' : ''}`;
   card.id = `ticket-${order.id}`;
 
-  const timeAgo = Orders.getTimeAgo(order.timestamp || order.createdAt);
-  const itemsHtml = (order.items || []).map((item, idx) => `
+  const ts = order.timestamp || order.createdAt;
+  const timeDiffMins = ts ? Math.floor((Date.now() - (typeof ts === 'string' ? new Date(ts).getTime() : ts)) / 60000) : 0;
+  const timeAgo = Orders.getTimeAgo(ts);
+
+  let tickerClass = 'ticker-fresh';
+  let tickerIcon = '⏱️';
+  if (timeDiffMins > 18) {
+    tickerClass = 'ticker-urgent';
+    tickerIcon = '⚠️';
+  } else if (timeDiffMins > 8) {
+    tickerClass = 'ticker-medium';
+    tickerIcon = '🔥';
+  }
+
+  const itemsHtml = (order.items || []).map((item) => `
     <label class="ticket-item-check" onclick="toggleItemDone(this)">
       <input type="checkbox"/>
-      <span>${item.qty}× ${item.name}</span>
+      <span><strong class="text-white font-mono">${item.qty}×</strong> ${item.name}</span>
     </label>
   `).join('');
 
@@ -346,13 +425,13 @@ function createOrderTicketElement(order) {
   if (order.status === 'pending') {
     actionButtonsHtml = `
       <button onclick="updateOrderStatus('${order.id}', 'preparing')" class="btn btn-sm btn-primary">
-        👨‍🍳 Start Cooking
+        👨‍🍳 Start Cooking →
       </button>
     `;
   } else if (order.status === 'preparing') {
     actionButtonsHtml = `
       <button onclick="updateOrderStatus('${order.id}', 'ready')" class="btn btn-sm" style="background:#10b981; color:#03140c; font-weight:800;">
-        ✨ Mark Ready
+        ✨ Plated &amp; Ready
       </button>
     `;
   } else if (order.status === 'ready') {
@@ -366,7 +445,7 @@ function createOrderTicketElement(order) {
   card.innerHTML = `
     <div class="ticket-header">
       <span class="table-ticket-badge">TABLE ${order.table || '1'}</span>
-      <span class="ticket-time-ticker">⏱️ ${timeAgo}</span>
+      <span class="ticket-time-ticker ${tickerClass}">${tickerIcon} ${timeAgo}</span>
     </div>
 
     <div class="ticket-customer-row">
@@ -385,8 +464,8 @@ function createOrderTicketElement(order) {
     ` : ''}
 
     <div class="flex justify-between items-center text-xs text-slate-400 pt-1">
-      <span>Total Value</span>
-      <span class="font-mono font-bold text-white">${formatPrice(order.total)}</span>
+      <span>Ticket Value</span>
+      <span class="font-mono font-bold text-white">${formatPrice(Math.round(order.total || 0))}</span>
     </div>
 
     ${actionButtonsHtml ? `<div class="ticket-actions-row">${actionButtonsHtml}</div>` : ''}
@@ -436,7 +515,7 @@ function updateKPISummaries() {
   document.getElementById('kpi-pending-count').textContent = pending;
   document.getElementById('kpi-preparing-count').textContent = preparing;
   document.getElementById('kpi-ready-count').textContent = ready;
-  document.getElementById('kpi-revenue-val').textContent = formatPrice(revenue);
+  document.getElementById('kpi-revenue-val').textContent = formatPrice(Math.round(revenue));
 }
 
 // ── Table Floor Plan ──
@@ -471,7 +550,7 @@ function renderTableFloorPlan() {
           ${statusLabel}
         </div>
         <div class="text-[11px] text-slate-500 mt-2">
-          ${tableOrders.length ? `${tableOrders.length} active ticket` : 'Tap to view'}
+          ${tableOrders.length ? `${tableOrders.length} active ticket` : 'Tap to filter'}
         </div>
       </div>
     `;
@@ -544,31 +623,47 @@ function downloadQRCodePNG() {
   showToast('QR Code downloaded!', 'success');
 }
 
-// ── Menu Manager Table ──
+// ── Menu Manager Table & Category Filter ──
+function filterMenuEditor(catKey) {
+  currentMenuFilter = catKey;
+  ['all', 'starters', 'mains', 'desserts', 'drinks'].forEach(k => {
+    const btn = document.getElementById(`menu-filter-${k}`);
+    if (btn) btn.classList.toggle('active', k === catKey);
+  });
+  renderAdminMenuTable();
+}
+
 function renderAdminMenuTable() {
   const tbody = document.getElementById('admin-menu-table-body');
   if (!tbody) return;
 
   let rows = '';
-  Object.keys(MENU_DATA).forEach(catKey => {
+  const cats = currentMenuFilter === 'all' ? Object.keys(MENU_DATA) : [currentMenuFilter];
+
+  cats.forEach(catKey => {
     const cat = MENU_DATA[catKey];
+    if (!cat || !cat.items) return;
+
     cat.items.forEach(item => {
-      const badges = (item.badges || []).map(b => `<span class="badge badge-popular mr-1">${b}</span>`).join('');
+      const badges = (item.badges || []).map(b => `<span class="badge badge-popular" style="margin-right: 4px;">${b}</span>`).join('');
+      const isOut = item.outOfStock === true;
       rows += `
-        <tr class="hover:bg-white/[0.02] transition-colors">
-          <td class="p-3.5 flex items-center gap-3">
-            <img src="${item.image || item.fallback}" alt="${item.name}" class="w-10 h-10 rounded-lg object-cover" onerror="this.src='assets/food-spread.png'"/>
-            <div>
-              <div class="font-bold text-white text-xs">${item.name}</div>
-              <div class="text-[11px] text-slate-400 line-clamp-1 max-w-xs">${item.desc}</div>
+        <tr>
+          <td>
+            <div class="menu-dish-cell">
+              <img src="${item.image || item.fallback}" alt="${item.name}" class="menu-dish-thumb" onerror="this.src='assets/food-spread.png'"/>
+              <div class="menu-dish-info">
+                <div class="menu-dish-title">${item.name}</div>
+                <div class="menu-dish-desc">${item.desc || ''}</div>
+              </div>
             </div>
           </td>
-          <td class="p-3.5 text-slate-300 font-semibold">${cat.label}</td>
-          <td class="p-3.5 font-mono font-bold text-brand-400">${formatPrice(item.price)}</td>
-          <td class="p-3.5">${badges}</td>
-          <td class="p-3.5 text-right">
-            <button onclick="toggleDishStock('${item.id}', this)" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-500/10 text-brand-400 border border-brand-500/20 hover:bg-brand-500/20">
-              🟢 In Stock
+          <td style="color: var(--text-muted); font-weight: 600;">${cat.label}</td>
+          <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--primary-light);">${formatPrice(item.price)}</td>
+          <td>${badges || '<span style="color: var(--text-faint);">-</span>'}</td>
+          <td style="text-align: right;">
+            <button onclick="toggleDishStock('${item.id}', this)" class="stock-toggle-btn ${isOut ? 'out-of-stock' : 'in-stock'}">
+              ${isOut ? '🔴 Sold Out (86)' : '🟢 In Stock'}
             </button>
           </td>
         </tr>
@@ -580,14 +675,14 @@ function renderAdminMenuTable() {
 }
 
 function toggleDishStock(dishId, btn) {
-  const isAvailable = btn.textContent.includes('In Stock');
+  const isAvailable = btn.classList.contains('in-stock');
   if (isAvailable) {
-    btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-500/10 text-red-400 border border-red-500/20';
-    btn.textContent = '🔴 86 (Sold Out)';
-    showToast(`Dish marked Sold Out`, 'warning');
+    btn.className = 'stock-toggle-btn out-of-stock';
+    btn.innerHTML = '🔴 Sold Out (86)';
+    showToast(`Dish marked Sold Out (86)`, 'warning');
   } else {
-    btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-500/10 text-brand-400 border border-brand-500/20';
-    btn.textContent = '🟢 In Stock';
+    btn.className = 'stock-toggle-btn in-stock';
+    btn.innerHTML = '🟢 In Stock';
     showToast(`Dish marked In Stock`, 'success');
   }
 }
