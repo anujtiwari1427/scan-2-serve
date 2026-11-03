@@ -20,16 +20,21 @@
         extend: {
           colors: {
             brand: {
-              50: '#ecfdf5',
-              400: '#34d399',
-              500: '#10b981',
-              600: '#059669',
-              900: '#064e3b',
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
             },
             obsidian: {
-              800: '#121920',
-              850: '#0d1319',
-              900: '#080b0e',
+              800: '#141a22',
+              850: '#0e1319',
+              900: '#090d12',
             }
           },
           fontFamily: {
@@ -46,21 +51,67 @@
   <link rel="stylesheet" href="css/main.css"/>
 
   <style>
-    /* Hero Gradient & Mesh */
-    .hero-glow-blob {
-      position: absolute;
-      width: 600px;
-      height: 600px;
+    /* Warm Amber & Obsidian Scheme (Clean Solid Colors, Zero Gradients) */
+    :root {
+      --primary:        #f59e0b;
+      --primary-light:  #fbbf24;
+      --primary-dark:   #d97706;
+      --primary-subtle: rgba(245, 158, 11, 0.12);
+      --primary-border: rgba(245, 158, 11, 0.35);
+      --primary-glow:   transparent;
+      --primary-shadow: none;
+      --green:          #f59e0b;
+      --green-light:    #fbbf24;
+      --green-dark:     #d97706;
+      --green-subtle:   rgba(245, 158, 11, 0.12);
+      --green-border:   rgba(245, 158, 11, 0.35);
+      --green-glow:     transparent;
+      --green-shadow:   none;
+    }
+
+    body.bg-mesh {
+      background-color: #090d12 !important;
+      background-image: none !important;
+    }
+
+    .btn-primary {
+      background: #f59e0b !important;
+      color: #090d12 !important;
+      border: 1px solid #f59e0b !important;
+      box-shadow: none !important;
+      font-weight: 700 !important;
+    }
+    .btn-primary:hover {
+      background: #fbbf24 !important;
+      border-color: #fbbf24 !important;
+      box-shadow: none !important;
+      color: #090d12 !important;
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: none !important;
+    }
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .live-indicator {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, rgba(245, 158, 11, 0.05) 50%, transparent 70%);
-      filter: blur(80px);
-      pointer-events: none;
-      z-index: 0;
+      background-color: #f59e0b;
+      display: inline-block;
     }
 
     .device-mockup-frame {
-      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
   </style>
 </head>
@@ -72,7 +123,7 @@
       
       <!-- Brand Logo -->
       <a href="index.html" class="flex items-center gap-3 group">
-        <div class="w-10 h-10 rounded-full border border-brand-500/40 bg-brand-500/10 flex items-center justify-center p-1.5 shadow-[0_0_15px_rgba(16,185,129,0.25)] group-hover:scale-105 transition-transform">
+        <div class="w-10 h-10 rounded-full border border-brand-500/40 bg-brand-500/10 flex items-center justify-center p-1.5 group-hover:scale-105 transition-transform">
           <img src="assets/logo.png" alt="Scan2Serve" class="w-full h-full object-contain" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'"/>
         </div>
         <div>
@@ -109,20 +160,19 @@
 
   <!-- ═════════ HERO SECTION ═════════ -->
   <section class="relative pt-36 pb-24 md:pt-44 md:pb-32 overflow-hidden">
-    <div class="hero-glow-blob top-10 left-1/2 -translate-x-1/2"></div>
     
     <div class="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 text-center">
       
       <!-- Pill Badge -->
-      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-xs font-mono font-bold tracking-wide uppercase mb-8 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-xs font-mono font-bold tracking-wide uppercase mb-8">
         <span class="live-indicator"></span>
         Next-Gen Touchless Restaurant OS
       </div>
 
-      <!-- Main Headline -->
+      <!-- Main Headline (Solid Clean Text, Zero Gradients) -->
       <h1 class="font-heading font-extrabold text-4xl sm:text-6xl lg:text-7xl text-white tracking-tight leading-[1.1] max-w-5xl mx-auto mb-6">
         Turn Every Table into a <br class="hidden sm:inline"/>
-        <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 via-emerald-300 to-amber-300">
+        <span class="text-brand-400">
           High-Speed Revenue Machine
         </span>
       </h1>
@@ -134,7 +184,7 @@
 
       <!-- Primary Action Buttons -->
       <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-16">
-        <a href="menu.html?table=4&restaurant=royalspice" class="w-full sm:w-auto btn btn-lg btn-primary flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(16,185,129,0.35)]">
+        <a href="menu.html?table=4&restaurant=royalspice" class="w-full sm:w-auto btn btn-lg btn-primary flex items-center justify-center gap-2">
           <span>🍽️ Launch Diner Menu (Table 4)</span>
         </a>
         <a href="admin.html" class="w-full sm:w-auto btn btn-lg btn-outline flex items-center justify-center gap-2">
@@ -387,7 +437,7 @@
                 <span>Number of Dining Tables</span>
                 <span id="slider-tables-val" class="font-mono text-brand-400 font-bold">16 Tables</span>
               </div>
-              <input type="range" id="slider-tables" min="4" max="60" value="16" step="2" class="w-full accent-emerald-500 cursor-pointer"/>
+              <input type="range" id="slider-tables" min="4" max="60" value="16" step="2" class="w-full accent-amber-500 cursor-pointer"/>
             </div>
 
             <div>
@@ -395,7 +445,7 @@
                 <span>Average Daily Diners</span>
                 <span id="slider-diners-val" class="font-mono text-brand-400 font-bold">120 Diners</span>
               </div>
-              <input type="range" id="slider-diners" min="30" max="600" value="120" step="10" class="w-full accent-emerald-500 cursor-pointer"/>
+              <input type="range" id="slider-diners" min="30" max="600" value="120" step="10" class="w-full accent-amber-500 cursor-pointer"/>
             </div>
 
             <div>
@@ -403,7 +453,7 @@
                 <span>Average Bill Amount (₹)</span>
                 <span id="slider-ticket-val" class="font-mono text-brand-400 font-bold">₹850</span>
               </div>
-              <input type="range" id="slider-ticket" min="200" max="3000" value="850" step="50" class="w-full accent-emerald-500 cursor-pointer"/>
+              <input type="range" id="slider-ticket" min="200" max="3000" value="850" step="50" class="w-full accent-amber-500 cursor-pointer"/>
             </div>
           </div>
 
@@ -468,13 +518,13 @@
       </div>
 
       <!-- Growth Plan (Featured) -->
-      <div class="bg-[#14201a] border-2 border-brand-500 rounded-2xl p-8 flex flex-col justify-between relative shadow-[0_0_40px_rgba(16,185,129,0.2)]">
+      <div class="bg-[#151c24] border-2 border-brand-500 rounded-2xl p-8 flex flex-col justify-between relative shadow-2xl">
         <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand-500 text-black font-mono text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full">
           Most Popular
         </span>
         <div>
           <h3 class="font-heading text-xl font-bold text-white mb-1">Growth Pro</h3>
-          <p class="text-xs text-brand-300 mb-6">For busy dining restaurants &amp; bars</p>
+          <p class="text-xs text-amber-300/80 mb-6">For busy dining restaurants &amp; bars</p>
           <div class="flex items-baseline gap-1 mb-6">
             <span class="font-heading text-4xl font-extrabold text-white">₹1,499</span>
             <span class="text-sm text-slate-400">/ month</span>
@@ -487,7 +537,7 @@
             <li class="flex items-center gap-2"><span class="text-brand-400 font-bold">✓</span> Call Waiter / Service Requests</li>
           </ul>
         </div>
-        <a href="owner.html?action=register" class="btn btn-primary w-full text-center shadow-lg">Start 14-Day Free Trial</a>
+        <a href="owner.html?action=register" class="btn btn-primary w-full text-center">Start 14-Day Free Trial</a>
       </div>
 
       <!-- Enterprise Multi-Outlet -->
