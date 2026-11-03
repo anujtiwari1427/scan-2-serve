@@ -11,20 +11,119 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 
+  <!-- Tailwind CDN for robust layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
+            },
+            obsidian: {
+              800: '#141a22',
+              850: '#0e1319',
+              900: '#090d12',
+            }
+          },
+          fontFamily: {
+            heading: ['Plus Jakarta Sans', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Global & Component Stylesheets -->
   <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/menu.css">
 
   <style>
-    /* Restaurant Hero Aesthetics */
+    /* Warm Amber & Obsidian Restaurant Theme (Zero Gradients) */
+    :root {
+      --primary:        #f59e0b;
+      --primary-light:  #fbbf24;
+      --primary-dark:   #d97706;
+      --primary-subtle: rgba(245, 158, 11, 0.12);
+      --primary-border: rgba(245, 158, 11, 0.35);
+      --primary-glow:   transparent;
+      --primary-shadow: none;
+      --green:          #f59e0b;
+      --green-light:    #fbbf24;
+      --green-dark:     #d97706;
+      --green-subtle:   rgba(245, 158, 11, 0.12);
+      --green-border:   rgba(245, 158, 11, 0.35);
+    }
+
+    body.bg-mesh {
+      background-color: #090d12 !important;
+      background-image: none !important;
+    }
+
+    /* Fixed logo constraints to prevent overflow */
+    .brand-badge-img {
+      width: 42px !important;
+      height: 42px !important;
+      max-width: 42px !important;
+      max-height: 42px !important;
+      border-radius: 50%;
+      object-fit: contain;
+      background: #141a22;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: #f59e0b !important;
+      color: #090d12 !important;
+      border: 1px solid #f59e0b !important;
+      box-shadow: none !important;
+      font-weight: 700 !important;
+    }
+    .btn-primary:hover {
+      background: #fbbf24 !important;
+      border-color: #fbbf24 !important;
+      box-shadow: none !important;
+      color: #090d12 !important;
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: none !important;
+    }
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* Restaurant Hero Aesthetics (Zero Gradients, Pure Luxury) */
     .rest-hero {
       position: relative;
-      min-height: 85vh;
+      min-height: 80vh;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 120px 24px 80px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 30%, rgba(16, 185, 129, 0.12) 0%, rgba(8, 11, 14, 0.98) 70%);
+      background-color: #090d12;
     }
 
     .rest-hero-bg {
@@ -33,14 +132,14 @@
       background-image: url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80');
       background-size: cover;
       background-position: center;
-      opacity: 0.18;
-      mix-blend-mode: luminosity;
+      opacity: 0.16;
+      filter: brightness(0.65) contrast(1.1);
       pointer-events: none;
     }
 
     .signature-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background: #121922;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: var(--radius-xl);
       overflow: hidden;
       transition: all var(--transition);
@@ -48,9 +147,9 @@
       flex-direction: column;
     }
     .signature-card:hover {
-      transform: translateY(-6px);
-      border-color: var(--primary-border);
-      box-shadow: var(--shadow-lg), 0 0 30px var(--primary-subtle);
+      transform: translateY(-5px);
+      border-color: rgba(245, 158, 11, 0.4);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
     }
     .signature-card-img {
       width: 100%;
@@ -59,7 +158,18 @@
       transition: transform 0.6s var(--ease);
     }
     .signature-card:hover .signature-card-img {
-      transform: scale(1.06);
+      transform: scale(1.05);
+    }
+
+    .modal-box {
+      padding: 24px;
+      max-height: 92vh;
+      background: #121922;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .modal-header {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
     }
   </style>
 </head>
@@ -102,8 +212,8 @@
   <section class="rest-hero">
     <div class="rest-hero-bg"></div>
     
-    <div class="container relative z-10 max-w-4xl">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-xs font-mono font-bold tracking-widest uppercase mb-6 shadow-glow">
+    <div class="container mx-auto px-4 relative z-10 max-w-4xl text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-xs font-mono font-bold tracking-widest uppercase mb-6">
         ⭐ MICHELIN RECOMMENDED • EST. 2018
       </div>
 
@@ -116,7 +226,7 @@
       </p>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-        <a href="menu.html?table=1" class="w-full sm:w-auto btn btn-lg btn-primary shadow-lg flex items-center justify-center gap-2">
+        <a href="menu.html?table=1" class="w-full sm:w-auto btn btn-lg btn-primary flex items-center justify-center gap-2">
           <span>🍽️ Browse Digital QR Menu</span>
         </a>
         <button onclick="openBookingModal()" class="w-full sm:w-auto btn btn-lg btn-outline flex items-center justify-center gap-2">
@@ -127,9 +237,9 @@
   </section>
 
   <!-- ═════════ DINE-IN TOUCHLESS ORDERING HIGHLIGHT ═════════ -->
-  <section class="py-12 bg-[#0e141a] border-y border-white/5">
-    <div class="container max-w-5xl">
-      <div class="bg-gradient-to-r from-brand-500/10 via-emerald-950/20 to-amber-500/10 border border-brand-500/30 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg">
+  <section class="py-12 bg-[#090d12] border-y border-white/5">
+    <div class="container mx-auto px-4 max-w-5xl">
+      <div class="bg-[#121922] border-2 border-brand-500/30 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
         <div class="flex items-center gap-5">
           <div class="w-16 h-16 rounded-2xl bg-brand-500/20 border border-brand-500/30 text-brand-400 flex items-center justify-center text-3xl flex-shrink-0">
             📱
@@ -147,8 +257,8 @@
   </section>
 
   <!-- ═════════ SIGNATURE DISHES SHOWCASE ═════════ -->
-  <section id="menu-highlights" class="section">
-    <div class="container">
+  <section id="menu-highlights" class="section py-20">
+    <div class="container mx-auto px-4 max-w-6xl">
       
       <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-14 gap-4">
         <div>
@@ -234,8 +344,8 @@
   </section>
 
   <!-- ═════════ ABOUT & CHEF PHILOSOPHY ═════════ -->
-  <section id="about" class="section bg-[#0c1116] border-y border-white/5">
-    <div class="container max-w-6xl">
+  <section id="about" class="section py-20 bg-[#090d12] border-y border-white/5">
+    <div class="container mx-auto px-4 max-w-6xl">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         
         <div class="relative">
@@ -272,8 +382,8 @@
   </section>
 
   <!-- ═════════ HOURS & LOCATION ═════════ -->
-  <section id="hours" class="section">
-    <div class="container max-w-5xl">
+  <section id="hours" class="section py-20">
+    <div class="container mx-auto px-4 max-w-5xl">
       <div class="text-center mb-14">
         <span class="text-brand-400 font-mono text-xs font-bold uppercase tracking-widest">Visit Us</span>
         <h2 class="font-heading font-extrabold text-3xl sm:text-4xl text-white mt-1">Hours &amp; Location</h2>
