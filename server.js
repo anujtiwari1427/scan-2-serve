@@ -17,6 +17,7 @@ const isVercel = process.env.VERCEL === '1';
 const DATA_DIR = isVercel ? path.join('/tmp', 'data') : path.join(__dirname, 'data');
 const RESTAURANTS_FILE = path.join(DATA_DIR, 'restaurants.json');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
+const SERVICE_CALLS_FILE = path.join(DATA_DIR, 'service_calls.json');
 
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -29,7 +30,16 @@ const defaultRestaurant = {
   id: 'royalspice',
   name: "The Royal Spice",
   description: "Scan2Serve's flagship fine dining experience with a seamless QR ordering system featuring authentic Indian cuisine.",
-  themeColor: '#e65100',
+  themeColor: '#10b981',
+  logo: 'assets/logo.png',
+  menu: MENU_DATA
+};
+
+const bistroRestaurant = {
+  id: 'loiseaunoir',
+  name: "L'Oiseau Noir Bistro",
+  description: "An intimate modern dining experience with craft artisanal creations and touchless table ordering.",
+  themeColor: '#10b981',
   logo: 'assets/logo.png',
   menu: MENU_DATA
 };
@@ -56,13 +66,91 @@ function writeJSON(file, data) {
   }
 }
 
-// Initialize files if empty
+// Initialize restaurants if empty
 const restaurants = readJSON(RESTAURANTS_FILE, {});
+let needRestSave = false;
 if (!restaurants.royalspice) {
   restaurants.royalspice = defaultRestaurant;
+  needRestSave = true;
+}
+if (!restaurants.loiseaunoir) {
+  restaurants.loiseaunoir = bistroRestaurant;
+  needRestSave = true;
+}
+if (needRestSave) {
   writeJSON(RESTAURANTS_FILE, restaurants);
 }
-readJSON(ORDERS_FILE, []);
+
+// Seed sample orders if orders file is empty (ensures KDS is immediately alive and impressive!)
+function seedSampleOrders() {
+  const existingOrders = readJSON(ORDERS_FILE, []);
+  if (!existingOrders || existingOrders.length === 0) {
+    const now = Date.now();
+    const demoOrders = [
+      {
+        id: `ord_${now - 180000}_101`,
+        restaurant: 'royalspice',
+        table: '4',
+        customer: 'Aarav Sharma',
+        items: [
+          { id: 's2', name: 'Tandoori Malai Paneer Tikka', price: 449, qty: 1 },
+          { id: 'm1', name: 'Old Delhi Butter Chicken', price: 649, qty: 1 },
+          { id: 'm6', name: 'Truffle & Garlic Butter Naan', price: 149, qty: 2 }
+        ],
+        notes: 'Please make butter chicken medium spice. Extra napkins!',
+        paymentMethod: 'UPI',
+        status: 'pending',
+        subtotal: 1396,
+        tax: 69.8,
+        service: 69.8,
+        total: 1535.6,
+        timestamp: new Date(now - 180000).toISOString(),
+        ago: 3
+      },
+      {
+        id: `ord_${now - 480000}_102`,
+        restaurant: 'royalspice',
+        table: '7',
+        customer: 'Priya Mehta',
+        items: [
+          { id: 'm2', name: 'Nawabi Dum Lamb Biryani', price: 799, qty: 2 },
+          { id: 'r1', name: 'Royal Saffron Mango Lassi', price: 199, qty: 2 }
+        ],
+        notes: 'Serve biryani with cold raita. Celebrating birthday!',
+        paymentMethod: 'Razorpay',
+        status: 'preparing',
+        subtotal: 1996,
+        tax: 99.8,
+        service: 99.8,
+        total: 2195.6,
+        timestamp: new Date(now - 480000).toISOString(),
+        ago: 8
+      },
+      {
+        id: `ord_${now - 780000}_103`,
+        restaurant: 'royalspice',
+        table: '2',
+        customer: 'Rohan Verma',
+        items: [
+          { id: 'm4', name: '24-Hour Slow-Cooked Dal Makhani', price: 469, qty: 1 },
+          { id: 'm6', name: 'Truffle & Garlic Butter Naan', price: 149, qty: 2 },
+          { id: 'd1', name: 'Hot Saffron Gulab Jamun', price: 249, qty: 1 }
+        ],
+        notes: 'Dessert to be served together with main course.',
+        paymentMethod: 'Cash',
+        status: 'ready',
+        subtotal: 1016,
+        tax: 50.8,
+        service: 50.8,
+        total: 1117.6,
+        timestamp: new Date(now - 780000).toISOString(),
+        ago: 13
+      }
+    ];
+    writeJSON(ORDERS_FILE, demoOrders);
+  }
+}
+seedSampleOrders();
 
 // ── RESTAURANT TENANT ENDPOINTS ──
 
@@ -80,7 +168,11 @@ app.get('/api/restaurants', (req, res) => {
 app.get('/api/restaurants/:id', (req, res) => {
   const allRestaurants = readJSON(RESTAURANTS_FILE, {});
   const id = req.params.id.toLowerCase();
-  const rest = allRestaurants[id];
+  let rest = allRestaurants[id];
+  // Graceful fallback to default if requested restaurant not explicitly found
+  if (!rest && (id === 'loiseaunoir' || id === 'royalspice' || id === 'default')) {
+    rest = allRestaurants.royalspice || defaultRestaurant;
+  }
   if (!rest) {
     return res.status(404).json({ error: 'Restaurant not found' });
   }
@@ -114,7 +206,7 @@ app.post('/api/restaurants', (req, res) => {
     id: cleanId,
     name,
     description: description || '',
-    themeColor: themeColor || '#78b62b',
+    themeColor: themeColor || '#10b981',
     logo: logo || 'assets/logo.png',
     menu: menu || MENU_DATA,
     password: password || existing?.password || ''
@@ -135,17 +227,22 @@ app.get('/api/orders', (req, res) => {
   const { restaurant } = req.query;
   const allOrders = readJSON(ORDERS_FILE, []);
   
-  if (!restaurant) {
-    return res.json(allOrders); // fallback
+  if (!restaurant || restaurant === 'all') {
+    return res.json(allOrders);
   }
   
-  const filtered = allOrders.filter(o => o.restaurant?.toLowerCase() === restaurant.toLowerCase());
+  // Also treat 'loiseaunoir' and 'royalspice' gently in demo mode
+  const filtered = allOrders.filter(o => 
+    !o.restaurant || 
+    o.restaurant.toLowerCase() === restaurant.toLowerCase() ||
+    (restaurant.toLowerCase() === 'loiseaunoir' && o.restaurant.toLowerCase() === 'royalspice')
+  );
   res.json(filtered);
 });
 
 // Place a new order
 app.post('/api/orders', (req, res) => {
-  const { restaurant, table, customer, items, notes, subtotal, tax, service, total } = req.body;
+  const { restaurant, table, customer, items, notes, paymentMethod, subtotal, tax, service, total } = req.body;
   
   if (!restaurant || !table || !items || items.length === 0) {
     return res.status(400).json({ error: 'Missing required order fields: restaurant, table, and items' });
@@ -154,19 +251,20 @@ app.post('/api/orders', (req, res) => {
   const allOrders = readJSON(ORDERS_FILE, []);
   
   const newOrder = {
-    id: `ord_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+    id: `ord_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`,
     restaurant: restaurant.toLowerCase(),
     table: table.toString(),
     customer: customer || `Table ${table}`,
     items,
     notes: notes || '',
+    paymentMethod: paymentMethod || 'Cash at Counter',
     status: 'pending', // pending, preparing, ready, served
     subtotal: subtotal || 0,
     tax: tax || 0,
     service: service || 0,
     total: total || 0,
     timestamp: new Date().toISOString(),
-    ago: 0 // client-side compatibility
+    ago: 0
   };
 
   allOrders.unshift(newOrder); // Add to beginning (latest first)
@@ -193,8 +291,52 @@ app.post('/api/orders/update-status', (req, res) => {
   res.json(allOrders[orderIdx]);
 });
 
+// Reset / Seed sample demo orders
+app.post('/api/orders/reset', (req, res) => {
+  writeJSON(ORDERS_FILE, []);
+  seedSampleOrders();
+  const freshOrders = readJSON(ORDERS_FILE, []);
+  res.json({ success: true, count: freshOrders.length, orders: freshOrders });
+});
 
-// ── RAZORPAY INTEGRATION (Existing logic preserved) ──
+// ── SERVICE CALLS ENDPOINTS (Call Waiter / Water / Bill) ──
+
+app.get('/api/service-calls', (req, res) => {
+  const calls = readJSON(SERVICE_CALLS_FILE, []);
+  res.json(calls);
+});
+
+app.post('/api/service-call', (req, res) => {
+  const { restaurant, table, type, notes } = req.body;
+  if (!table || !type) {
+    return res.status(400).json({ error: 'Table and service request type required' });
+  }
+
+  const calls = readJSON(SERVICE_CALLS_FILE, []);
+  const newCall = {
+    id: `call_${Date.now()}`,
+    restaurant: (restaurant || 'royalspice').toLowerCase(),
+    table: table.toString(),
+    type: type, // 'waiter', 'water', 'bill', 'cutlery'
+    notes: notes || '',
+    status: 'pending',
+    timestamp: new Date().toISOString()
+  };
+
+  calls.unshift(newCall);
+  writeJSON(SERVICE_CALLS_FILE, calls);
+  res.json(newCall);
+});
+
+app.post('/api/service-call/resolve', (req, res) => {
+  const { id } = req.body;
+  let calls = readJSON(SERVICE_CALLS_FILE, []);
+  calls = calls.filter(c => c.id !== id);
+  writeJSON(SERVICE_CALLS_FILE, calls);
+  res.json({ success: true });
+});
+
+// ── RAZORPAY INTEGRATION ──
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder',
   key_secret: process.env.RAZORPAY_KEY_SECRET || 'secret_placeholder',

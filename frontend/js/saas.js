@@ -3,7 +3,7 @@
 // ============================================================
 
 const SaasManager = {
-  // Default values for standard tenant (Indian Restaurant)
+  // Default values for standard tenant (The Royal Spice)
   DEFAULT_ID: 'royalspice',
   
   // Extract tenant ID from query parameter or local storage
@@ -38,18 +38,15 @@ const SaasManager = {
         return JSON.parse(localData);
       }
       
-      // Ultimate fallback: Indian Restaurant default
-      if (id === this.DEFAULT_ID) {
-        return {
-          id: this.DEFAULT_ID,
-          name: "The Royal Spice",
-          description: "Scan2Serve's flagship fine dining experience featuring authentic Indian cuisine.",
-          themeColor: '#e65100',
-          logo: 'assets/logo.png',
-          menu: null // Will fall back to MENU_DATA in client
-        };
-      }
-      return null;
+      // Ultimate fallback: Royal Spice default
+      return {
+        id: this.DEFAULT_ID,
+        name: "The Royal Spice",
+        description: "Fine dining with authentic flavors and touchless table ordering.",
+        themeColor: '#10b981',
+        logo: 'assets/logo.png',
+        menu: typeof MENU_DATA !== 'undefined' ? MENU_DATA : null
+      };
     }
   },
 
@@ -62,9 +59,9 @@ const SaasManager = {
     if (hex.length === 3) {
       hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
     }
-    const r = parseInt(hex.substring(0, 2), 16);
-    const g = parseInt(hex.substring(2, 4), 16);
-    const b = parseInt(hex.substring(4, 6), 16);
+    const r = parseInt(hex.substring(0, 2), 16) || 16;
+    const g = parseInt(hex.substring(2, 4), 16) || 185;
+    const b = parseInt(hex.substring(4, 6), 16) || 129;
 
     // Compute lighter/darker shades
     const darken = (val, factor) => Math.max(0, Math.min(255, Math.round(val * factor)));
@@ -79,21 +76,21 @@ const SaasManager = {
     const bL = lighten(b, 0.25);
 
     // Apply values to HTML element styles
+    document.documentElement.style.setProperty('--primary', themeColor);
     document.documentElement.style.setProperty('--green', themeColor);
     document.documentElement.style.setProperty('--green-light', `rgb(${rL}, ${gL}, ${bL})`);
     document.documentElement.style.setProperty('--green-dark', `rgb(${rD}, ${gD}, ${bD})`);
     document.documentElement.style.setProperty('--green-subtle', `rgba(${r}, ${g}, ${b}, 0.12)`);
     document.documentElement.style.setProperty('--green-border', `rgba(${r}, ${g}, ${b}, 0.35)`);
     document.documentElement.style.setProperty('--green-glow', `rgba(${r}, ${g}, ${b}, 0.22)`);
-    document.documentElement.style.setProperty('--green-shadow', `rgba(${r}, ${g}, ${b}, 0.2)`);
+    document.documentElement.style.setProperty('--green-shadow', `rgba(${r}, ${g}, ${b}, 0.25)`);
   },
 
-  // Propagate the current tenant ID across all navigation links on the page
+  // Propagate the current tenant ID across navigation links on the page
   preserveTenantInLinks(restaurantId) {
     document.querySelectorAll('a').forEach(link => {
       try {
         const url = new URL(link.href, window.location.origin);
-        // Exclude internal/external anchors and admin page (which has its own parameter filter)
         if (url.origin === window.location.origin && 
             !link.href.includes('#') && 
             !link.href.includes('owner.html') &&
@@ -113,26 +110,18 @@ const SaasManager = {
     const profile = await this.fetchRestaurantProfile(restaurantId);
     
     if (profile) {
-      // 1. Apply colors
-      this.applyThemeColor(profile.themeColor);
-      
-      // 2. Update page elements if they exist
-      // Title
-      if (document.title && restaurantId !== this.DEFAULT_ID) {
-        document.title = `${profile.name} — Scan. Order. Enjoy.`;
+      if (profile.themeColor) {
+        this.applyThemeColor(profile.themeColor);
       }
       
-      // Restaurant Name elements
       document.querySelectorAll('.restaurant-name').forEach(el => {
         el.textContent = profile.name;
       });
 
-      // Restaurant Description elements
       document.querySelectorAll('.restaurant-description').forEach(el => {
         el.textContent = profile.description;
       });
 
-      // Restaurant Logo images
       document.querySelectorAll('.restaurant-logo').forEach(img => {
         if (profile.logo) {
           img.src = profile.logo;
@@ -140,7 +129,6 @@ const SaasManager = {
         }
       });
       
-      // 3. Preserve restaurant parameter in links
       this.preserveTenantInLinks(restaurantId);
     }
   }

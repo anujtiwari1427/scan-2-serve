@@ -3,398 +3,721 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Scan2Serve Menu — Browse our award-winning menu and order directly from your table.">
-  <title>Menu — Scan2Serve</title>
+  <meta name="description" content="Scan2Serve Digital QR Menu — Touchless ordering from your dining table.">
+  <title>Menu — The Royal Spice | Scan2Serve</title>
+
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Razorpay SDK -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <!-- App Stylesheets -->
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/menu.css">
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="js/saas.js"></script>
+
+  <style>
+    /* Service modal options */
+    .service-option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all var(--transition);
+      width: 100%;
+      text-align: left;
+    }
+    .service-option-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--primary-border);
+      color: var(--primary-light);
+      transform: translateY(-2px);
+    }
+    .payment-option-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .payment-option-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-subtle);
+    }
+  </style>
 </head>
-<body>
+<body class="bg-mesh">
 
-  <!-- ═══ MINIMAL NAVBAR ═══ -->
-  <nav class="navbar scrolled" style="position:relative;padding:14px 0;background:#111813;">
-    <div class="container">
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <a href="restaurant.html" class="logo-link" style="display:flex;align-items:center;">
-          <img src="assets/logo.png" alt="Scan2Serve" class="restaurant-logo" style="height:44px;width:auto;">
-        </a>
-        <div style="display:flex;align-items:center;gap:16px">
-          <div class="table-badge" style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:0.05em;padding:4px 12px;display:inline-flex;align-items:center;">
-            🪑 Table 
-            <select id="table-indicator-select" onchange="changeTable(this.value)" style="background:transparent;border:none;color:var(--green);font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;outline:none;margin-left:4px;">
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
-              <option value="6">6</option>
-              <option value="7">7</option>
-              <option value="8">8</option>
-              <option value="9">9</option>
-              <option value="10">10</option>
-              <option value="11">11</option>
-              <option value="12">12</option>
-              <option value="13">13</option>
-              <option value="14">14</option>
-              <option value="15">15</option>
-              <option value="16">16</option>
-              <option value="17">17</option>
-              <option value="18">18</option>
-              <option value="19">19</option>
-              <option value="20">20</option>
-            </select>
-          </div>
-          <a href="index.html" class="btn btn-outline-light btn-sm">← Back</a>
+  <!-- ═════════ TOP NAVBAR ═════════ -->
+  <header class="menu-nav">
+    <div class="menu-nav-container">
+      
+      <!-- Restaurant Logo & Name -->
+      <a href="restaurant.html" class="brand-badge">
+        <img src="assets/logo.png" alt="Restaurant Logo" class="brand-badge-img restaurant-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'">
+        <div class="brand-badge-text">
+          <h1 class="restaurant-name">The Royal Spice</h1>
+          <p class="restaurant-description">Touchless Table Ordering</p>
         </div>
+      </a>
+
+      <!-- Navbar Actions: Table Selector & Waiter Service & Cart -->
+      <div class="nav-actions">
+        
+        <!-- Table Pill -->
+        <div class="table-pill" onclick="openTablePickerModal()" title="Change Table Number">
+          <span>🪑</span>
+          <span>Table <span id="current-table-display">1</span></span>
+        </div>
+
+        <!-- Waiter Service Call Button -->
+        <button class="service-btn" onclick="openServiceModal()">
+          <span>🔔</span>
+          <span class="hidden sm:inline">Call Waiter</span>
+        </button>
+
+        <!-- Cart Trigger Button -->
+        <button class="cart-trigger-btn" onclick="openCartDrawer()">
+          <span>🛒</span>
+          <span class="cart-trigger-badge" id="nav-cart-count">0</span>
+          <span id="nav-cart-total" class="hidden sm:inline font-mono">₹0</span>
+        </button>
+
       </div>
     </div>
-  </nav>
+  </header>
 
-  <!-- ═══ MENU HERO ═══ -->
-  <div class="menu-hero">
-    <div class="container">
-      <div class="menu-hero-content">
-        <div class="table-badge" style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:0.05em;padding:4px 12px;display:inline-flex;align-items:center;margin-bottom:12px;">
-          🪑 Table 
-          <select id="hero-table-select" onchange="changeTable(this.value)" style="background:transparent;border:none;color:var(--green);font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;outline:none;margin-left:4px;">
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="6">6</option>
-            <option value="7">7</option>
-            <option value="8">8</option>
-            <option value="9">9</option>
-            <option value="10">10</option>
-            <option value="11">11</option>
-            <option value="12">12</option>
-            <option value="13">13</option>
-            <option value="14">14</option>
-            <option value="15">15</option>
-            <option value="16">16</option>
-            <option value="17">17</option>
-            <option value="18">18</option>
-            <option value="19">19</option>
-            <option value="20">20</option>
-          </select>
+  <!-- ═════════ BANNER & GREETING ═════════ -->
+  <section class="menu-banner">
+    <div class="banner-card">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-400 text-xs font-mono font-bold mb-3">
+          <span class="live-indicator"></span> Touchless QR Dining • Active Table <span id="banner-table-num">1</span>
         </div>
-        <h1 style="font-size:2.2rem;margin-top:8px">Our Menu</h1>
-        <p style="color:rgba(245,240,232,0.6);font-size:0.88rem;margin-top:6px">Browse and add items to your cart, then checkout when ready.</p>
+        <h2 class="banner-title text-white">Our Signature Culinary Menu</h2>
+        <p class="banner-subtitle">Select your favorite dishes, customize spice levels, and order directly to the kitchen pass.</p>
+      </div>
+      <div class="hidden md:flex flex-col items-end gap-2">
+        <span class="text-xs text-slate-400">Questions about allergies?</span>
+        <button onclick="openServiceModal()" class="btn btn-sm btn-outline">Ask Waiter</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- ═══ SEARCH BAR ═══ -->
-  <div class="menu-search-wrap">
-    <div class="menu-search">
-      <span class="search-icon">🔍</span>
-      <input type="text" class="form-input" id="menu-search-input" placeholder="Search menu items...">
+  <!-- ═════════ STICKY SEARCH & CATEGORY BAR ═════════ -->
+  <div class="search-filter-wrap">
+    <div class="search-filter-inner">
+      
+      <!-- Search Input & Dietary Filters -->
+      <div class="search-bar-row">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="menu-search-input" placeholder="Search dishes, ingredients, or allergens (e.g. Biryani, Paneer, Naan)..." autocomplete="off"/>
+          <span class="search-clear" id="search-clear-btn" onclick="clearSearch()">✕</span>
+        </div>
+      </div>
+
+      <!-- Dietary Quick Filter Pills -->
+      <div class="diet-filter-pills" id="diet-filters-row">
+        <button class="diet-pill active" data-filter="all" onclick="setDietFilter('all')">
+          All Dishes
+        </button>
+        <button class="diet-pill" data-filter="veg" onclick="setDietFilter('veg')">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Veg Only
+        </button>
+        <button class="diet-pill" data-filter="nonveg" onclick="setDietFilter('nonveg')">
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Non-Veg
+        </button>
+        <button class="diet-pill" data-filter="popular" onclick="setDietFilter('popular')">
+          ⭐ Bestsellers
+        </button>
+        <button class="diet-pill" data-filter="chef" onclick="setDietFilter('chef')">
+          👑 Chef's Picks
+        </button>
+        <button class="diet-pill" data-filter="spicy" onclick="setDietFilter('spicy')">
+          🌶️ Spicy
+        </button>
+      </div>
+
+      <!-- Category Navigation Tabs -->
+      <div class="cat-tabs-row" id="category-tabs-container">
+        <!-- Rendered by JavaScript -->
+      </div>
+
     </div>
   </div>
 
-  <!-- ═══ CATEGORY NAV ═══ -->
-  <div class="category-nav">
-    <div class="category-nav-inner" id="cat-nav">
-      <button class="cat-btn active" data-cat="all" id="cat-btn-all">
-        <span class="cat-icon">🍽</span> All Items
-      </button>
-      <button class="cat-btn" data-cat="starters" id="cat-btn-starters">
-        <span class="cat-icon">🥗</span> Starters
-      </button>
-      <button class="cat-btn" data-cat="mains" id="cat-btn-mains">
-        <span class="cat-icon">🥩</span> Mains
-      </button>
-      <button class="cat-btn" data-cat="desserts" id="cat-btn-desserts">
-        <span class="cat-icon">🍮</span> Desserts
-      </button>
-      <button class="cat-btn" data-cat="drinks" id="cat-btn-drinks">
-        <span class="cat-icon">🥂</span> Drinks
-      </button>
-    </div>
-  </div>
-
-  <!-- ═══ MAIN LAYOUT ═══ -->
-  <div class="menu-layout">
-
-    <!-- ── MENU CONTENT ── -->
-    <div class="menu-content" id="menu-content">
+  <!-- ═════════ MAIN MENU CONTENT & DESKTOP CART ═════════ -->
+  <main class="menu-main-container">
+    
+    <!-- Dishes Sections -->
+    <div class="dishes-content-col" id="menu-content-area">
       <!-- Populated by JS -->
     </div>
 
-    <!-- ── CART SIDEBAR ── -->
-    <div class="menu-sidebar">
-      <div class="cart-header">
-        <h4>🛒 Your Order <span class="cart-count" id="cart-count-sidebar">0</span></h4>
+    <!-- Desktop Persistent Cart Sidebar -->
+    <aside class="desktop-cart-sidebar" id="desktop-cart-panel">
+      <div class="cart-title-row">
+        <h4 class="text-white flex items-center gap-2">
+          <span>🛒 Your Table Order</span>
+        </h4>
+        <span class="text-xs font-mono font-bold text-brand-400 bg-brand-500/10 px-2.5 py-1 rounded-full" id="sidebar-table-tag">
+          Table 1
+        </span>
       </div>
-      <div id="cart-body-sidebar">
-        <div class="cart-empty">
-          <div class="empty-icon">🍽</div>
-          <p style="font-size:0.88rem">Your cart is empty</p>
-          <p style="font-size:0.78rem;color:var(--text-faint)">Add items from the menu</p>
+
+      <!-- Itemized Cart List -->
+      <div class="cart-items-container" id="cart-items-list-desktop">
+        <!-- Dynamically rendered -->
+      </div>
+
+      <!-- Bill Breakdown -->
+      <div id="cart-summary-desktop" style="display:none;">
+        <div class="cart-bill-summary">
+          <div class="bill-row">
+            <span>Item Subtotal</span>
+            <span id="dt-cart-subtotal" class="font-mono">₹0.00</span>
+          </div>
+          <div class="bill-row">
+            <span>GST (5%)</span>
+            <span id="dt-cart-tax" class="font-mono">₹0.00</span>
+          </div>
+          <div class="bill-row">
+            <span>Restaurant Service (5%)</span>
+            <span id="dt-cart-service" class="font-mono">₹0.00</span>
+          </div>
+          <div class="bill-row total">
+            <span>Grand Total</span>
+            <span class="bill-total-price" id="dt-cart-total">₹0.00</span>
+          </div>
         </div>
-      </div>
-      <div id="cart-summary-sidebar" style="display:none">
-        <div class="cart-summary">
-          <div class="cart-row"><span>Subtotal</span><span id="cart-subtotal">₹0.00</span></div>
-          <div class="cart-row"><span>Tax (8%)</span><span id="cart-tax">₹0.00</span></div>
-          <div class="cart-row"><span>Service (5%)</span><span id="cart-service">₹0.00</span></div>
-          <div class="cart-row total"><span>Total</span><span class="price-val" id="cart-total">₹0.00</span></div>
-        </div>
-        <button class="btn btn-primary w-full" style="margin-top:20px;justify-content:center" id="checkout-btn-sidebar" onclick="openCheckout()">
-          Place Order →
+
+        <button onclick="openCheckoutModal()" class="w-full btn btn-primary flex items-center justify-center gap-2 shadow-lg mb-2">
+          <span>Review &amp; Place Order →</span>
         </button>
-        <button class="btn btn-outline-dark w-full btn-sm" style="margin-top:8px;justify-content:center" onclick="clearCart()">
-          Clear Cart
+        <button onclick="clearCartConfirm()" class="w-full btn btn-sm btn-ghost text-xs text-slate-400 hover:text-red-400">
+          Clear Order
         </button>
       </div>
+    </aside>
+
+  </main>
+
+  <!-- ═════════ MOBILE FLOATING CART BAR ═════════ -->
+  <div class="mobile-cart-float md:hidden" id="mobile-cart-bar" style="display:none;" onclick="openCheckoutModal()">
+    <div class="mobile-cart-left">
+      <span class="mobile-cart-pill-count" id="mobile-cart-count">0</span>
+      <span class="mobile-cart-total" id="mobile-cart-total">₹0</span>
+    </div>
+    <div class="mobile-cart-cta">
+      <span>View Cart &amp; Order →</span>
     </div>
   </div>
 
-  <!-- ═══ MOBILE CART BAR ═══ -->
-  <div class="mobile-cart-bar" id="mobile-cart-bar" style="display:none">
-    <div class="mobile-cart-inner">
-      <div class="mobile-cart-info">
-        <span class="mobile-cart-count" id="mobile-cart-count">0 items</span>
-        <span class="mobile-cart-total" id="mobile-cart-total">₹0.00</span>
-      </div>
-      <button class="btn btn-primary" onclick="openCheckout()">Place Order →</button>
-    </div>
-  </div>
-
-  <!-- ═══ CHECKOUT MODAL ═══ -->
+  <!-- ═════════ CHECKOUT & ORDER MODAL ═════════ -->
   <div class="modal-overlay" id="checkout-modal">
-    <div class="modal-box" style="max-width:560px">
+    <div class="modal-box">
       <div class="modal-header">
-        <h3 style="font-size:1.4rem">Confirm Order</h3>
-        <button class="modal-close" onclick="closeCheckout()">✕</button>
-      </div>
-      <div class="order-items-list" id="checkout-items"></div>
-      <hr class="order-divider">
-      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:6px">
-        <span style="color:var(--text-muted)">Subtotal</span><span id="co-subtotal">₹0.00</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:6px">
-        <span style="color:var(--text-muted)">Tax (8%)</span><span id="co-tax">₹0.00</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:16px">
-        <span style="color:var(--text-muted)">Service (5%)</span><span id="co-service">₹0.00</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:1.05rem;font-weight:700;padding-top:12px;border-top:1px solid var(--border)">
-        <span>Total</span><span style="color:var(--green);font-family:'Montserrat',sans-serif;font-size:1.2rem;font-weight:900;" id="co-total">₹0.00</span>
-      </div>
-      <hr class="order-divider">
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="form-group">
-          <label class="form-label">Your Name</label>
-          <input type="text" class="form-input" id="co-name" placeholder="e.g. Sophie M.">
+        <div>
+          <h3 class="font-heading font-extrabold text-xl text-white">Confirm Your Order</h3>
+          <p class="text-xs text-slate-400">Orders are beamed live to the kitchen pass</p>
         </div>
-        <div class="form-group">
-          <label class="form-label">Payment Method</label>
-          <select class="form-input" id="co-payment">
-            <option value="upi">UPI</option>
-            <option value="cash">Cash</option>
-            <option value="card">Card</option>
-            <option value="razorpay">Razorpay</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Special Instructions</label>
-          <textarea class="form-input" id="co-notes" rows="2" placeholder="Allergies, preferences, requests..." style="resize:none"></textarea>
-        </div>
-        <button class="btn btn-primary" style="justify-content:center;margin-top:4px" onclick="placeOrder()">
-          🍽 Send Order to Kitchen
-        </button>
+        <button class="modal-close" onclick="closeCheckoutModal()">✕</button>
       </div>
-    </div>
-  </div>
 
-  <!-- ═══ ORDER SUCCESS MODAL ═══ -->
-  <div class="modal-overlay" id="success-modal">
-    <div class="modal-box" style="max-width:420px;text-align:center">
-      <div style="font-size:4rem;margin-bottom:16px">✅</div>
-      <h2 style="font-size:1.8rem;margin-bottom:8px">Order Sent!</h2>
-      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:24px">
-        Your order has been received by the kitchen.<br>
-        Estimated wait: <span style="color:var(--green);font-weight:600">20–30 minutes</span>
-      </p>
-      <div id="order-id-display" style="
-        background:var(--bg-elevated);border:1px solid var(--border-green);
-        border-radius:var(--radius);padding:16px;margin-bottom:24px;
-        font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--green)
-      "></div>
-      <a href="#" id="track-order-link" class="btn btn-primary" style="display:inline-flex;margin-bottom:12px">
-        📍 Track Order Status
-      </a>
-      <br>
-      <button onclick="closeSuccess()" class="btn btn-ghost btn-sm" style="margin-top:8px">
-        Order More Items
+      <!-- Selected Table Pill in Modal -->
+      <div class="flex items-center justify-between p-3 bg-white/[0.04] rounded-xl border border-white/5 mb-5">
+        <div class="text-xs text-slate-300">
+          Serving to: <strong class="text-brand-400 font-mono text-sm ml-1" id="checkout-table-num">Table 1</strong>
+        </div>
+        <button onclick="openTablePickerModal()" class="text-xs text-brand-400 hover:underline">Change Table</button>
+      </div>
+
+      <!-- Items List -->
+      <div class="space-y-2 mb-4 max-h-52 overflow-y-auto pr-1" id="checkout-items-summary">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Bill Breakdown in Checkout Modal -->
+      <div class="cart-bill-summary mb-5">
+        <div class="bill-row">
+          <span>Subtotal</span>
+          <span id="co-subtotal" class="font-mono">₹0.00</span>
+        </div>
+        <div class="bill-row">
+          <span>GST (5%)</span>
+          <span id="co-tax" class="font-mono">₹0.00</span>
+        </div>
+        <div class="bill-row">
+          <span>Service Charge (5%)</span>
+          <span id="co-service" class="font-mono">₹0.00</span>
+        </div>
+        <div class="bill-row total">
+          <span>Payable Amount</span>
+          <span class="bill-total-price" id="co-total">₹0.00</span>
+        </div>
+      </div>
+
+      <!-- Guest Details Form -->
+      <div class="space-y-4 mb-6">
+        <div class="form-group">
+          <label class="form-label">Your Name (Optional)</label>
+          <input type="text" id="co-guest-name" class="form-input" placeholder="e.g. Aarav Sharma"/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Kitchen Notes / Cooking Instructions</label>
+          <textarea id="co-guest-notes" class="form-input" rows="2" placeholder="e.g. Medium spice, no cilantro, extra napkins, serve together..." style="resize:none;"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Payment Preference</label>
+          <div class="grid grid-cols-3 gap-2 mt-1">
+            <div class="payment-option-card selected" data-method="Cash at Counter" onclick="selectPaymentMethod(this, 'Cash at Counter')">
+              <span class="text-xs font-semibold">💵 Cash</span>
+            </div>
+            <div class="payment-option-card" data-method="UPI" onclick="selectPaymentMethod(this, 'UPI')">
+              <span class="text-xs font-semibold">⚡ UPI QR</span>
+            </div>
+            <div class="payment-option-card" data-method="Razorpay" onclick="selectPaymentMethod(this, 'Razorpay')">
+              <span class="text-xs font-semibold">💳 Online</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="send-order-btn" onclick="submitOrderToKitchen()" class="w-full btn btn-lg btn-primary flex items-center justify-center gap-2 shadow-xl">
+        <span>🍽️ Send Order to Kitchen Now</span>
       </button>
     </div>
   </div>
 
+  <!-- ═════════ DISH DETAIL MODAL ═════════ -->
+  <div class="modal-overlay" id="dish-detail-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="text-xs font-mono font-bold text-brand-400 uppercase tracking-wider" id="dish-modal-category">Category</div>
+        <button class="modal-close" onclick="closeDishDetailModal()">✕</button>
+      </div>
+
+      <img id="dish-modal-img" src="" alt="Dish Detail" class="dish-modal-img"/>
+      
+      <div class="flex items-center justify-between mb-2">
+        <h3 id="dish-modal-title" class="dish-modal-title">Dish Title</h3>
+        <span id="dish-modal-price" class="font-heading font-extrabold text-2xl text-brand-400">₹0</span>
+      </div>
+
+      <div id="dish-modal-badges" class="dish-modal-badges"></div>
+      
+      <p id="dish-modal-desc" class="dish-modal-desc"></p>
+
+      <div class="dish-modal-allergens" id="dish-modal-meta">
+        <!-- Calories, Prep time, Allergens -->
+      </div>
+
+      <div class="flex items-center gap-4 pt-2">
+        <div class="flex-1">
+          <button id="dish-modal-add-btn" class="w-full btn btn-primary flex items-center justify-center gap-2">
+            <span>+ Add to Order</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ WAITER / SERVICE CALL MODAL ═════════ -->
+  <div class="modal-overlay" id="service-modal">
+    <div class="modal-box max-w-md text-center">
+      <div class="modal-header">
+        <h3 class="font-heading font-bold text-lg text-white">Call Table Service</h3>
+        <button class="modal-close" onclick="closeServiceModal()">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-6">Staff will receive an instant notification for Table <span id="service-modal-table-num" class="text-brand-400 font-mono font-bold">1</span>.</p>
+
+      <div class="space-y-3 mb-6">
+        <button class="service-option-btn" onclick="sendServiceRequest('water')">
+          <span class="text-2xl">💧</span>
+          <div>
+            <div class="text-white">Request Fresh Drinking Water</div>
+            <div class="text-[11px] text-slate-400">Regular or chilled bottle</div>
+          </div>
+        </button>
+
+        <button class="service-option-btn" onclick="sendServiceRequest('waiter')">
+          <span class="text-2xl">🙋</span>
+          <div>
+            <div class="text-white">Call Waiter to Table</div>
+            <div class="text-[11px] text-slate-400">Assistance with ordering or menu questions</div>
+          </div>
+        </button>
+
+        <button class="service-option-btn" onclick="sendServiceRequest('bill')">
+          <span class="text-2xl">🧾</span>
+          <div>
+            <div class="text-white">Request Printed Bill &amp; Check</div>
+            <div class="text-[11px] text-slate-400">Ready to settle up at table</div>
+          </div>
+        </button>
+
+        <button class="service-option-btn" onclick="sendServiceRequest('cutlery')">
+          <span class="text-2xl">🧻</span>
+          <div>
+            <div class="text-white">Extra Cutlery &amp; Napkins</div>
+            <div class="text-[11px] text-slate-400">Plates, spoons, or fresh napkins</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ TABLE PICKER MODAL ═════════ -->
+  <div class="modal-overlay" id="table-picker-modal">
+    <div class="modal-box max-w-sm text-center">
+      <div class="modal-header">
+        <h3 class="font-heading font-bold text-lg text-white">Select Your Table</h3>
+        <button class="modal-close" onclick="closeTablePickerModal()">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-5">Tap your physical table number to route your order accurately.</p>
+
+      <div class="grid grid-cols-4 gap-2 mb-4" id="table-picker-grid">
+        <!-- 1 to 20 dynamically populated -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
   <div class="toast-container"></div>
 
+  <!-- ═════════ SCRIPTS ═════════ -->
   <script src="js/data.js"></script>
+  <script src="js/saas.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/orders.js"></script>
+
   <script>
-    // ── Init ──
+    // ── Global State ──
     const urlParams = new URLSearchParams(window.location.search);
     let tableNum = urlParams.get('table') || localStorage.getItem('scan2serve_selected_table') || '1';
-    let activeCategory = 'all';
-    let searchQuery = '';
+    let currentCategory = 'all';
+    let currentDietFilter = 'all';
+    let currentSearch = '';
+    let selectedPayment = 'Cash at Counter';
 
     document.addEventListener('DOMContentLoaded', async () => {
       Cart.load();
-      Orders.load();
+      updateTableIndicators();
 
-      // Load custom menu data if tenant is not default
-      const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
-      if (restId !== 'loiseaunoir' && typeof SaasManager !== 'undefined') {
+      // Check tenant custom menu
+      const restId = SaasManager.getRestaurantId();
+      if (restId !== 'royalspice') {
         const profile = await SaasManager.fetchRestaurantProfile(restId);
         if (profile && profile.menu) {
           MENU_DATA = profile.menu;
         }
       }
 
-      setTableDisplay();
+      renderCategoryTabs();
       renderMenu();
-      renderCartSidebar();
-      initCategoryNav();
-      initSearch();
+      renderCartUI();
+      initSearchInput();
+      renderTablePickerGrid();
     });
 
-    function setTableDisplay() {
-      const selects = ['table-indicator-select', 'hero-table-select'];
-      selects.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = tableNum;
-      });
+    // ── Table Management ──
+    function setTable(num) {
+      tableNum = String(num);
       localStorage.setItem('scan2serve_selected_table', tableNum);
-    }
-
-    function changeTable(num) {
-      if (!num) return;
-      tableNum = num;
-      localStorage.setItem('scan2serve_selected_table', num);
       const url = new URL(window.location);
-      url.searchParams.set('table', num);
+      url.searchParams.set('table', tableNum);
       window.history.replaceState({}, '', url);
-      setTableDisplay();
-      showToast(`Switched to Table ${num}`, 'info');
+      updateTableIndicators();
+      closeTablePickerModal();
+      showToast(`Switched to Table ${tableNum}`, 'info');
     }
 
-    // ── Category Nav ──
-    function initCategoryNav() {
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeCategory = btn.dataset.cat;
-          document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          renderMenu();
-          // Scroll to section
-          const section = document.getElementById('section-' + activeCategory);
-          if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
+    function updateTableIndicators() {
+      const ids = ['current-table-display', 'banner-table-num', 'sidebar-table-tag', 'checkout-table-num', 'service-modal-table-num'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = tableNum;
       });
     }
 
-    // ── Search ──
-    function initSearch() {
-      document.getElementById('menu-search-input').addEventListener('input', e => {
-        searchQuery = e.target.value.toLowerCase();
+    function renderTablePickerGrid() {
+      const grid = document.getElementById('table-picker-grid');
+      if (!grid) return;
+      let html = '';
+      for (let i = 1; i <= 20; i++) {
+        const isCurrent = String(i) === String(tableNum);
+        html += `
+          <button onclick="setTable(${i})" class="p-3 rounded-xl border text-sm font-mono font-bold transition-all ${
+            isCurrent 
+              ? 'bg-emerald-500 text-black border-emerald-400 shadow-md scale-105' 
+              : 'bg-white/[0.04] text-slate-300 border-white/10 hover:border-emerald-500/50 hover:bg-white/[0.08]'
+          }">
+            ${i}
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function openTablePickerModal() { document.getElementById('table-picker-modal').classList.add('active'); }
+    function closeTablePickerModal() { document.getElementById('table-picker-modal').classList.remove('active'); }
+
+    // ── Waiter / Service Calls ──
+    function openServiceModal() { document.getElementById('service-modal').classList.add('active'); }
+    function closeServiceModal() { document.getElementById('service-modal').classList.remove('active'); }
+
+    async function sendServiceRequest(type) {
+      const restId = SaasManager.getRestaurantId();
+      try {
+        await fetch('/api/service-call', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            restaurant: restId,
+            table: tableNum,
+            type: type
+          })
+        });
+      } catch (e) {
+        console.warn('Offline service call:', e);
+      }
+      closeServiceModal();
+      showToast(`Request sent for Table ${tableNum}! Staff notified.`, 'success');
+    }
+
+    // ── Category Tabs ──
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs-container');
+      if (!container) return;
+      
+      let html = `
+        <button class="cat-tab-btn ${currentCategory === 'all' ? 'active' : ''}" onclick="selectCategory('all')">
+          <span>🍽️</span> All Categories
+        </button>
+      `;
+
+      Object.keys(MENU_DATA).forEach(catKey => {
+        const cat = MENU_DATA[catKey];
+        html += `
+          <button class="cat-tab-btn ${currentCategory === catKey ? 'active' : ''}" onclick="selectCategory('${catKey}')">
+            <span>${cat.icon}</span> ${cat.label}
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function selectCategory(catKey) {
+      currentCategory = catKey;
+      renderCategoryTabs();
+      renderMenu();
+      if (catKey !== 'all') {
+        const target = document.getElementById(`cat-section-${catKey}`);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }
+
+    // ── Dietary Filters ──
+    function setDietFilter(filter) {
+      currentDietFilter = filter;
+      document.querySelectorAll('#diet-filters-row .diet-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      renderMenu();
+    }
+
+    // ── Search Input ──
+    function initSearchInput() {
+      const input = document.getElementById('menu-search-input');
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (!input) return;
+
+      input.addEventListener('input', e => {
+        currentSearch = e.target.value.trim().toLowerCase();
+        if (clearBtn) clearBtn.style.display = currentSearch ? 'block' : 'none';
         renderMenu();
       });
     }
 
-    // ── Render Menu ──
+    function clearSearch() {
+      const input = document.getElementById('menu-search-input');
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.style.display = 'none';
+      currentSearch = '';
+      renderMenu();
+    }
+
+    function getBadges(item) {
+      if (!item || !item.badges) return [];
+      if (Array.isArray(item.badges)) return item.badges;
+      if (typeof item.badges === 'string') return item.badges.split(/\s+/).filter(Boolean);
+      return [];
+    }
+
+    // ── Render Menu Dishes ──
     function renderMenu() {
-      const container = document.getElementById('menu-content');
-      const cats = activeCategory === 'all' ? Object.keys(MENU_DATA) : [activeCategory];
+      const container = document.getElementById('menu-content-area');
+      if (!container) return;
+
+      const categories = currentCategory === 'all' ? Object.keys(MENU_DATA) : [currentCategory];
+      let totalVisible = 0;
       let html = '';
-      cats.forEach(catKey => {
+
+      categories.forEach(catKey => {
         const cat = MENU_DATA[catKey];
-        const filtered = cat.items.filter(item =>
-          !searchQuery || item.name.toLowerCase().includes(searchQuery) || item.desc.toLowerCase().includes(searchQuery)
-        );
-        if (filtered.length === 0) return;
+        if (!cat || !cat.items) return;
+        
+        // Filter items
+        const filteredItems = cat.items.filter(item => {
+          const itemBadges = getBadges(item);
+
+          // 1. Search Query
+          if (currentSearch) {
+            const matchName = item.name.toLowerCase().includes(currentSearch);
+            const matchDesc = item.desc ? item.desc.toLowerCase().includes(currentSearch) : false;
+            const matchAllergen = (item.allergens || []).some(a => a.toLowerCase().includes(currentSearch));
+            if (!matchName && !matchDesc && !matchAllergen) return false;
+          }
+
+          // 2. Dietary Filter
+          if (currentDietFilter === 'veg' && !itemBadges.includes('veg')) return false;
+          if (currentDietFilter === 'nonveg' && !itemBadges.includes('nonveg')) return false;
+          if (currentDietFilter === 'popular' && !itemBadges.includes('popular')) return false;
+          if (currentDietFilter === 'chef' && !itemBadges.includes('chef')) return false;
+          if (currentDietFilter === 'spicy' && !itemBadges.includes('spicy')) return false;
+
+          return true;
+        });
+
+        if (filteredItems.length === 0) return;
+        totalVisible += filteredItems.length;
+
         html += `
-          <div class="menu-section" id="section-${catKey}">
-            <div class="menu-section-header">
-              <h3><span class="icon">${cat.icon}</span> ${cat.label}</h3>
+          <section class="category-section" id="cat-section-${catKey}">
+            <div class="category-header">
+              <h3><span>${cat.icon || '🍽️'}</span> ${cat.label}</h3>
+              <span class="category-count">${filteredItems.length} dish${filteredItems.length !== 1 ? 'es' : ''}</span>
             </div>
-            <div class="menu-items-grid">
-              ${filtered.map(item => renderMenuItem(item)).join('')}
+            <div class="dishes-grid">
+              ${filteredItems.map(item => renderDishCard(item, catKey)).join('')}
             </div>
-          </div>`;
+          </section>
+        `;
       });
-      if (!html) {
-        html = `<div style="text-align:center;padding:80px 0;color:var(--text-faint)">
-          <div style="font-size:3rem;margin-bottom:16px">🔍</div>
-          <p>No items found for "${searchQuery}"</p>
-        </div>`;
+
+      if (totalVisible === 0) {
+        html = `
+          <div class="text-center py-20 px-4">
+            <div class="text-5xl mb-4">🔍</div>
+            <h3 class="text-xl font-bold text-white mb-2">No matching dishes found</h3>
+            <p class="text-sm text-slate-400 mb-6">Try searching for different ingredients or clearing your dietary filters.</p>
+            <button onclick="clearSearch(); setDietFilter('all'); selectCategory('all');" class="btn btn-primary btn-sm">
+              Reset Filters
+            </button>
+          </div>
+        `;
       }
+
       container.innerHTML = html;
     }
 
-    function renderMenuItem(item) {
+    function renderDishCard(item, catKey) {
       const qty = Cart.getQty(item.id);
-      const inCart = qty > 0;
-      const badges = (item.badges || []).map(b => {
+      const itemBadges = getBadges(item);
+      const isVeg = itemBadges.includes('veg');
+      const isNonVeg = itemBadges.includes('nonveg');
+
+      // Badges HTML
+      const badgesHtml = itemBadges.map(b => {
         const def = BADGE_DEFS[b];
-        return def ? `<span class="menu-item-badge ${def.class}">${def.label}</span>` : '';
+        return def ? `<span class="badge ${def.class}">${def.label}</span>` : '';
       }).join('');
+
       return `
-        <div class="menu-item ${inCart ? 'in-cart' : ''}" id="item-${item.id}">
-          <div class="menu-item-img-wrap">
-            <img class="menu-item-img" src="${item.image}" alt="${item.name}" onerror="this.style.background='var(--bg-elevated)';this.src=''">
-            ${badges}
+        <article class="dish-card" id="dish-card-${item.id}">
+          <div class="dish-img-wrap" onclick="openDishDetailModal('${item.id}', '${catKey}')">
+            <!-- Official Veg / Non-Veg Mark -->
+            <div class="food-mark ${isNonVeg ? 'nonveg' : 'veg'}" title="${isNonVeg ? 'Non-Vegetarian' : 'Vegetarian'}"></div>
+            
+            <!-- Badges -->
+            <div class="dish-badge-row">
+              ${badgesHtml}
+            </div>
+
+            <!-- Image with graceful fallback -->
+            <img src="${item.image || item.fallback}" alt="${item.name}" class="dish-img" loading="lazy" onerror="this.src='${item.fallback || 'assets/food-spread.png'}'"/>
           </div>
-          <div class="menu-item-body">
-            <div class="menu-item-name">${item.name}</div>
-            <div class="menu-item-desc">${item.desc}</div>
-            <div class="menu-item-footer">
-              <div class="menu-item-price">₹${item.price.toLocaleString('en-IN')}</div>
-              ${qty > 0 ? `
-                <div class="qty-control">
-                  <button class="qty-btn" onclick="changeItemQty('${item.id}',-1,event)">−</button>
-                  <span class="qty-value">${qty}</span>
-                  <button class="qty-btn" onclick="changeItemQty('${item.id}',1,event)">+</button>
-                </div>
-              ` : `
-                <button class="add-to-cart-btn" onclick="addItem('${item.id}', event)">
-                  + Add
-                </button>
-              `}
+
+          <div class="dish-body">
+            <h4 class="dish-title" onclick="openDishDetailModal('${item.id}', '${catKey}')">${item.name}</h4>
+            <p class="dish-desc">${item.desc}</p>
+            
+            <div class="dish-meta-row">
+              ${item.calories ? `<span>🔥 ${item.calories}</span>` : ''}
+              ${item.prepTime ? `<span>⏱️ ${item.prepTime}</span>` : ''}
+            </div>
+
+            <div class="dish-footer">
+              <div class="dish-price">${formatPrice(item.price)}</div>
+              
+              <div>
+                ${qty > 0 ? `
+                  <div class="stepper-control">
+                    <button class="stepper-btn" onclick="updateItemQuantity('${item.id}', -1, event)">−</button>
+                    <span class="stepper-val">${qty}</span>
+                    <button class="stepper-btn" onclick="updateItemQuantity('${item.id}', 1, event)">+</button>
+                  </div>
+                ` : `
+                  <button class="add-btn" onclick="addItemToCart('${item.id}', event)">
+                    <span>+</span> Add
+                  </button>
+                `}
+              </div>
             </div>
           </div>
-        </div>`;
+        </article>
+      `;
     }
 
-    // ── Cart Actions ──
-    function addItem(itemId, e) {
+    // ── Cart Interactions ──
+    function addItemToCart(itemId, e) {
       if (e) e.stopPropagation();
-      const item = findItem(itemId);
+      const item = findDish(itemId);
       if (!item) return;
-      Cart.add(item);
+
+      Cart.add(item, 1);
       renderMenu();
-      renderCartSidebar();
-      showToast(`${item.name} added to cart 🛒`, 'success', 2000);
+      renderCartUI();
+      showToast(`${item.name} added to cart`, 'success', 2000);
     }
 
-    function changeItemQty(itemId, delta, e) {
+    function updateItemQuantity(itemId, delta, e) {
       if (e) e.stopPropagation();
       Cart.updateQty(itemId, delta);
       renderMenu();
-      renderCartSidebar();
+      renderCartUI();
     }
 
-    function findItem(id) {
+    function findDish(id) {
       for (const cat of Object.values(MENU_DATA)) {
         const found = cat.items.find(i => i.id === id);
         if (found) return found;
@@ -402,210 +725,234 @@
       return null;
     }
 
-    function clearCart() {
-      if (!confirm('Clear all items from cart?')) return;
+    function clearCartConfirm() {
+      if (!confirm('Clear all items from your order?')) return;
       Cart.clear();
       renderMenu();
-      renderCartSidebar();
+      renderCartUI();
     }
 
-    // ── Cart Sidebar Render ──
-    function renderCartSidebar() {
+    // ── Cart UI Sync ──
+    function renderCartUI() {
       const count = Cart.getCount();
-      const counterEl = document.getElementById('cart-count-sidebar');
-      if (counterEl) counterEl.textContent = count;
+      const total = Cart.getTotal();
+      const subtotal = Cart.getSubtotal();
+      const tax = Cart.getTax();
+      const service = Cart.getService();
 
-      // Mobile bar
+      // Navbar badges
+      const navCount = document.getElementById('nav-cart-count');
+      const navTotal = document.getElementById('nav-cart-total');
+      if (navCount) navCount.textContent = count;
+      if (navTotal) navTotal.textContent = formatPrice(total);
+
+      // Mobile floating bar
       const mobileBar = document.getElementById('mobile-cart-bar');
-      if (mobileBar) mobileBar.style.display = count > 0 ? 'block' : 'none';
       const mobileCount = document.getElementById('mobile-cart-count');
       const mobileTotal = document.getElementById('mobile-cart-total');
-      if (mobileCount) mobileCount.textContent = `${count} item${count !== 1 ? 's' : ''}`;
-      if (mobileTotal) mobileTotal.textContent = formatPrice(Cart.getTotal());
+      if (mobileBar) mobileBar.style.display = count > 0 ? 'flex' : 'none';
+      if (mobileCount) mobileCount.textContent = `${count} dish${count !== 1 ? 'es' : ''}`;
+      if (mobileTotal) mobileTotal.textContent = formatPrice(total);
 
-      const body = document.getElementById('cart-body-sidebar');
-      const summary = document.getElementById('cart-summary-sidebar');
-      if (!body) return;
+      // Desktop Cart Sidebar List
+      const desktopList = document.getElementById('cart-items-list-desktop');
+      const desktopSummary = document.getElementById('cart-summary-desktop');
+      if (desktopList) {
+        if (Cart.isEmpty()) {
+          desktopList.innerHTML = `
+            <div class="cart-empty-box">
+              <div class="cart-empty-icon">🍽️</div>
+              <p class="font-bold text-white text-sm mb-1">Your order is empty</p>
+              <p class="text-xs text-slate-400">Add dishes from the menu to start your order</p>
+            </div>
+          `;
+          if (desktopSummary) desktopSummary.style.display = 'none';
+        } else {
+          desktopList.innerHTML = Cart.items.map(item => `
+            <div class="cart-item-row">
+              <img src="${item.image || 'assets/food-spread.png'}" alt="${item.name}" class="cart-item-thumb" onerror="this.src='assets/food-spread.png'"/>
+              <div class="cart-item-details">
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-price">${formatPrice(item.price * item.qty)}</div>
+              </div>
+              <div class="cart-item-stepper">
+                <button onclick="updateItemQuantity('${item.id}', -1)">−</button>
+                <span>${item.qty}</span>
+                <button onclick="updateItemQuantity('${item.id}', 1)">+</button>
+              </div>
+            </div>
+          `).join('');
 
+          if (desktopSummary) {
+            desktopSummary.style.display = 'block';
+            document.getElementById('dt-cart-subtotal').textContent = formatPrice(subtotal);
+            document.getElementById('dt-cart-tax').textContent = formatPrice(tax);
+            document.getElementById('dt-cart-service').textContent = formatPrice(service);
+            document.getElementById('dt-cart-total').textContent = formatPrice(total);
+          }
+        }
+      }
+    }
+
+    // ── Checkout Modal ──
+    function openCheckoutModal() {
       if (Cart.isEmpty()) {
-        body.innerHTML = `
-          <div class="cart-empty">
-            <div class="empty-icon">🍽</div>
-            <p style="font-size:0.88rem">Your cart is empty</p>
-            <p style="font-size:0.78rem;color:var(--text-faint)">Add items from the menu</p>
-          </div>`;
-        if (summary) summary.style.display = 'none';
+        showToast('Please add items to your cart first!', 'warning');
         return;
       }
 
-      body.innerHTML = `<div class="cart-items">${
-        Cart.items.map(item => `
-          <div class="cart-item">
-            <img class="cart-item-img" src="${item.image || 'assets/food-spread.png'}" alt="${item.name}" onerror="this.style.background='var(--bg-elevated)';this.src=''">
-            <div class="cart-item-info">
-              <div class="cart-item-name">${item.name}</div>
-              <div class="cart-item-price">₹${(item.price * item.qty).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
-              <div class="cart-item-controls">
-                <div class="cart-item-qty">
-                  <button class="cart-item-qty-btn" onclick="changeItemQty('${item.id}',-1)">−</button>
-                  <span class="cart-item-qty-val">${item.qty}</span>
-                  <button class="cart-item-qty-btn" onclick="changeItemQty('${item.id}',1)">+</button>
-                </div>
-                <button class="cart-item-remove" onclick="changeItemQty('${item.id}',-${item.qty})">Remove</button>
-              </div>
-            </div>
+      const summaryList = document.getElementById('checkout-items-summary');
+      if (summaryList) {
+        summaryList.innerHTML = Cart.items.map(item => `
+          <div class="flex justify-between items-center text-xs py-1.5 border-b border-white/5">
+            <span class="text-slate-300">${item.qty}× ${item.name}</span>
+            <span class="font-mono font-bold text-brand-400">${formatPrice(item.price * item.qty)}</span>
           </div>
-        `).join('')
-      }</div>`;
-
-      if (summary) {
-        summary.style.display = 'block';
-        document.getElementById('cart-subtotal').textContent = formatPrice(Cart.getSubtotal());
-        document.getElementById('cart-tax').textContent = formatPrice(Cart.getTax());
-        document.getElementById('cart-service').textContent = formatPrice(Cart.getService());
-        document.getElementById('cart-total').textContent = formatPrice(Cart.getTotal());
+        `).join('');
       }
-    }
 
-    // ── Checkout ──
-    function openCheckout() {
-      if (Cart.isEmpty()) { showToast('Add items to your cart first!', 'error'); return; }
-      // Populate modal
-      const items = Cart.items;
-      document.getElementById('checkout-items').innerHTML = items.map(i => `
-        <div class="order-item-row">
-          <span>${i.qty}× ${i.name}</span>
-          <span style="color:var(--green);font-family:'Playfair Display',serif">₹${(i.price * i.qty).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
-        </div>
-      `).join('');
       document.getElementById('co-subtotal').textContent = formatPrice(Cart.getSubtotal());
       document.getElementById('co-tax').textContent = formatPrice(Cart.getTax());
       document.getElementById('co-service').textContent = formatPrice(Cart.getService());
       document.getElementById('co-total').textContent = formatPrice(Cart.getTotal());
+
       document.getElementById('checkout-modal').classList.add('active');
     }
 
-    function closeCheckout() {
+    function closeCheckoutModal() {
       document.getElementById('checkout-modal').classList.remove('active');
     }
 
-    async function placeOrder() {
-      const name = document.getElementById('co-name').value.trim() || 'Guest';
-      const paymentMethod = document.getElementById('co-payment').value;
-      const notes = document.getElementById('co-notes').value.trim();
-      
-      if (paymentMethod === 'razorpay') {
-        const amount = Cart.getTotal();
-        try {
-          const configRes = await fetch('/api/config');
-          const config = await configRes.json();
-          
-          const response = await fetch('/api/create-order', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ amount })
-          });
-          
-          if (!response.ok) {
-            const err = await response.json();
-            showToast('Failed to start payment: ' + (err.error || 'Unknown error'), 'error');
-            return;
-          }
-          
-          const orderData = await response.json();
-          
-          const options = {
-            key: config.key_id,
-            amount: orderData.amount,
-            currency: orderData.currency,
-            name: 'Scan2Serve',
-            description: 'Order Payment',
-            order_id: orderData.id,
-            handler: function (response) {
-              finalizeOrder(name, notes, paymentMethod, response.razorpay_payment_id);
-            },
-            prefill: { name: name },
-            theme: { color: '#78b62b' }
-          };
-          
-          const rzp = new Razorpay(options);
-          rzp.on('payment.failed', function (response){
-            showToast('Payment Failed: ' + response.error.description, 'error');
-          });
-          rzp.open();
-        } catch (err) {
-          showToast('Payment gateway error. Is the backend running?', 'error');
-          console.error(err);
-        }
-      } else {
-        finalizeOrder(name, notes, paymentMethod, null);
-      }
+    function openCartDrawer() {
+      openCheckoutModal();
     }
 
-    async function finalizeOrder(name, notes, paymentMethod, transactionId) {
-      const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
+    function selectPaymentMethod(card, method) {
+      document.querySelectorAll('.payment-option-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedPayment = method;
+    }
+
+    // ── Submit Order ──
+    async function submitOrderToKitchen() {
+      if (Cart.isEmpty()) return;
       
-      const payload = {
+      const submitBtn = document.getElementById('send-order-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>⏳ Sending Ticket to Kitchen...</span>';
+
+      const guestName = document.getElementById('co-guest-name').value.trim() || `Table ${tableNum} Guest`;
+      const guestNotes = document.getElementById('co-guest-notes').value.trim();
+      const restId = SaasManager.getRestaurantId();
+
+      const orderPayload = {
         restaurant: restId,
         table: tableNum,
-        customer: name,
+        customer: guestName,
         items: Cart.items.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
-        notes,
+        notes: guestNotes,
+        paymentMethod: selectedPayment,
         subtotal: Cart.getSubtotal(),
         tax: Cart.getTax(),
         service: Cart.getService(),
         total: Cart.getTotal()
       };
-      
+
       try {
         const response = await fetch('/api/orders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(orderPayload)
         });
-        
+
         if (!response.ok) {
-          throw new Error('Failed to send order to server');
-        }
-        
-        const order = await response.json();
-        if (transactionId) {
-          order.transactionId = transactionId;
+          throw new Error('Server returned order error');
         }
 
-        // Save order to client-side localStorage history
-        let localOrders = [];
+        const placedOrder = await response.json();
+        
+        // Save local backup in client orders history
         try {
-          localOrders = JSON.parse(localStorage.getItem('velvetTable_orders') || '[]');
+          const clientOrders = JSON.parse(localStorage.getItem('scan2serve_orders') || '[]');
+          clientOrders.unshift(placedOrder);
+          localStorage.setItem('scan2serve_orders', JSON.stringify(clientOrders));
         } catch(e) {}
-        localOrders.unshift(order);
-        localStorage.setItem('velvetTable_orders', JSON.stringify(localOrders));
-        
+
+        // Clear cart
         Cart.clear();
-        closeCheckout();
-        renderMenu();
-        renderCartSidebar();
-        
-        // Show success modal
-        document.getElementById('order-id-display').textContent = `Order ${order.id}`;
-        document.getElementById('track-order-link').href = `order-status.html?restaurant=${restId}&order=${order.id}`;
-        document.getElementById('success-modal').classList.add('active');
+        closeCheckoutModal();
+
+        // Redirect to live order tracking page
+        showToast('Order received by kitchen! Redirecting to tracker...', 'success');
+        setTimeout(() => {
+          window.location.href = `order-status.html?order=${placedOrder.id}&restaurant=${restId}&table=${tableNum}`;
+        }, 800);
+
       } catch (err) {
-        showToast('Error sending order to kitchen. Please retry.', 'error');
-        console.error(err);
+        console.error('Order submission error:', err);
+        // Offline Fallback simulation
+        const fakeId = `ord_${Date.now()}_local`;
+        const offlineOrder = { ...orderPayload, id: fakeId, status: 'pending', timestamp: new Date().toISOString() };
+        try {
+          const clientOrders = JSON.parse(localStorage.getItem('scan2serve_orders') || '[]');
+          clientOrders.unshift(offlineOrder);
+          localStorage.setItem('scan2serve_orders', JSON.stringify(clientOrders));
+        } catch(e) {}
+
+        Cart.clear();
+        closeCheckoutModal();
+        window.location.href = `order-status.html?order=${fakeId}&restaurant=${restId}&table=${tableNum}`;
       }
     }
 
-    function closeSuccess() {
-      document.getElementById('success-modal').classList.remove('active');
+    // ── Dish Detail Modal ──
+    function openDishDetailModal(itemId, catKey) {
+      const item = findDish(itemId);
+      if (!item) return;
+
+      document.getElementById('dish-modal-category').textContent = MENU_DATA[catKey]?.label || 'Chef Specialty';
+      document.getElementById('dish-modal-img').src = item.image || item.fallback;
+      document.getElementById('dish-modal-title').textContent = item.name;
+      document.getElementById('dish-modal-price').textContent = formatPrice(item.price);
+      document.getElementById('dish-modal-desc').textContent = item.desc;
+
+      // Badges
+      const badgesContainer = document.getElementById('dish-modal-badges');
+      badgesContainer.innerHTML = (item.badges || []).map(b => {
+        const def = BADGE_DEFS[b];
+        return def ? `<span class="badge ${def.class}">${def.label}</span>` : '';
+      }).join('');
+
+      // Allergens & Meta
+      const metaContainer = document.getElementById('dish-modal-meta');
+      metaContainer.innerHTML = `
+        <div class="flex justify-between text-xs text-slate-300 mb-1">
+          <span>Est. Preparation Time:</span>
+          <span class="font-bold text-white">${item.prepTime || '10-12 mins'}</span>
+        </div>
+        <div class="flex justify-between text-xs text-slate-300 mb-1">
+          <span>Calories:</span>
+          <span class="font-bold text-white">${item.calories || 'N/A'}</span>
+        </div>
+        <div class="flex justify-between text-xs text-slate-300">
+          <span>Allergens:</span>
+          <span class="font-bold text-amber-300">${(item.allergens && item.allergens.length) ? item.allergens.join(', ') : 'None known'}</span>
+        </div>
+      `;
+
+      // Add Button in Modal
+      const modalAddBtn = document.getElementById('dish-modal-add-btn');
+      modalAddBtn.onclick = () => {
+        addItemToCart(item.id);
+        closeDishDetailModal();
+      };
+
+      document.getElementById('dish-detail-modal').classList.add('active');
     }
 
-    // Close modals on overlay click
-    document.querySelectorAll('.modal-overlay').forEach(overlay => {
-      overlay.addEventListener('click', e => {
-        if (e.target === overlay) overlay.classList.remove('active');
-      });
-    });
+    function closeDishDetailModal() {
+      document.getElementById('dish-detail-modal').classList.remove('active');
+    }
   </script>
 </body>
 </html>

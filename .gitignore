@@ -12,9 +12,12 @@ desktop.ini
 *.sln
 *.sw?
 
-# Node (just in case)
+# Node
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .env
+
+# Local runtime data
+data/

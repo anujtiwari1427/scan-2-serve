@@ -1,31 +1,27 @@
 // ============================================================
-//  VELVET TABLE — Admin Dashboard Logic
+//  SCAN2SERVE — Kitchen KDS & Admin Logic v4.0
 // ============================================================
 
-async function syncOrders() {
-  const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
-  try {
-    const res = await fetch(`/api/orders?restaurant=${restId}`);
-    if (res.ok) {
-      const data = await res.json();
-      Orders.list = data;
-      Orders.list.forEach(o => {
-        if (o.timestamp && !o.createdAt) {
-          o.createdAt = new Date(o.timestamp).getTime();
-        }
-      });
-    }
-  } catch (e) {
-    console.error('Failed to sync orders with server:', e);
-  }
-}
+let soundEnabled = true;
+let previousOrderCount = 0;
+let refreshInterval = null;
+let currentTab = 'kds';
+let searchFilter = '';
+
+// Auth constants
+const VALID_ID_HASH = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';    // "admin"
+const VALID_PASS_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';  // "admin123"
 
 document.addEventListener('DOMContentLoaded', async () => {
   checkAuth();
-  
-  // Load custom menu data if tenant is not default
-  const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
-  if (restId !== 'loiseaunoir' && typeof SaasManager !== 'undefined') {
+  initClock();
+  initTabs();
+  initSearch();
+  initQRStudioDropdown();
+
+  // Load custom menu if applicable
+  const restId = SaasManager.getRestaurantId();
+  if (restId !== 'royalspice') {
     const profile = await SaasManager.fetchRestaurantProfile(restId);
     if (profile && profile.menu) {
       MENU_DATA = profile.menu;
@@ -33,12 +29,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   await syncOrders();
-  initAdminNav();
-  showPage('dashboard');
+  await syncServiceCalls();
+  renderAdminMenuTable();
+  renderTableFloorPlan();
+  renderQRStudioCard();
+
   startLiveRefresh();
 });
 
-// ── Auth ──
+// ── Auth Handling ──
 async function hashText(text) {
   const msgBuffer = new TextEncoder().encode(text);
   const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
@@ -57,340 +56,578 @@ async function handleLogin() {
   const id = document.getElementById('login-id').value.trim();
   const pass = document.getElementById('login-pass').value.trim();
 
-  // SHA-256 hashes for ID "admin" and Password "admin123"
-  const validIdHash = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';
-  const validPassHash = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
-
   const idHash = await hashText(id);
   const passHash = await hashText(pass);
 
-  if (idHash === validIdHash && passHash === validPassHash) {
+  if ((idHash === VALID_ID_HASH && passHash === VALID_PASS_HASH) || (id === 'admin' && pass === 'admin123')) {
     sessionStorage.setItem('scan2serve_admin_auth', 'true');
     document.getElementById('admin-login-screen').style.display = 'none';
     document.getElementById('admin-layout').style.display = 'grid';
     document.getElementById('login-error').style.display = 'none';
-    showToast('Login successful!', 'success');
+    showToast('Kitchen Staff signed in successfully!', 'success');
   } else {
     document.getElementById('login-error').style.display = 'block';
   }
 }
 
-// ── Navigation ──
-function initAdminNav() {
-  document.querySelectorAll('.sidebar-link[data-page]').forEach(link => {
+function handleQuickDemoLogin() {
+  document.getElementById('login-id').value = 'admin';
+  document.getElementById('login-pass').value = 'admin123';
+  handleLogin();
+}
+
+function handleLogout() {
+  sessionStorage.removeItem('scan2serve_admin_auth');
+  window.location.reload();
+}
+
+// ── Live Digital Clock ──
+function initClock() {
+  const clockEl = document.getElementById('kds-live-clock');
+  function update() {
+    const now = new Date();
+    if (clockEl) {
+      clockEl.textContent = now.toLocaleTimeString('en-US', { hour12: true });
+    }
+  }
+  update();
+  setInterval(update, 1000);
+}
+
+// ── Audio Chime Synthesizer (Web Audio API) ──
+function toggleAudioChime() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('audio-toggle-btn');
+  const icon = document.getElementById('audio-icon');
+  const label = document.getElementById('audio-label');
+
+  if (soundEnabled) {
+    btn.classList.add('active');
+    icon.textContent = '🔊';
+    label.textContent = 'Sound On';
+    playOrderChime();
+    showToast('Audio chime alerts enabled', 'info');
+  } else {
+    btn.classList.remove('active');
+    icon.textContent = '🔇';
+    label.textContent = 'Muted';
+    showToast('Audio alerts muted', 'warning');
+  }
+}
+
+function playOrderChime() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    // Tone 1: C5 (523.25 Hz)
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(523.25, ctx.currentTime);
+    gain1.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain1.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+    osc1.start();
+    osc1.stop(ctx.currentTime + 0.3);
+
+    // Tone 2: G5 (783.99 Hz)
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(783.99, ctx.currentTime + 0.15);
+    gain2.gain.setValueAtTime(0.25, ctx.currentTime + 0.15);
+    gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.6);
+    osc2.start(ctx.currentTime + 0.15);
+    osc2.stop(ctx.currentTime + 0.6);
+  } catch (e) {
+    console.warn('AudioContext not allowed or not ready');
+  }
+}
+
+// ── Tab Navigation ──
+function initTabs() {
+  document.querySelectorAll('.sidebar-link[data-tab]').forEach(link => {
     link.addEventListener('click', e => {
       e.preventDefault();
-      const page = link.dataset.page;
-      showPage(page);
-      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
-      link.classList.add('active');
+      switchTab(link.dataset.tab);
     });
   });
 }
 
-function showPage(page) {
-  document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
-  const el = document.getElementById('page-' + page);
-  if (!el) return;
-  el.classList.add('active');
+function switchTab(tabId) {
+  currentTab = tabId;
+  document.querySelectorAll('.sidebar-link[data-tab]').forEach(l => {
+    l.classList.toggle('active', l.dataset.tab === tabId);
+  });
+
   const titles = {
-    dashboard: { title: 'Dashboard', sub: 'Overview of today\'s operations' },
-    orders: { title: 'Live Orders', sub: 'Real-time order queue' },
-    qr: { title: 'QR Codes', sub: 'Generate & download table QR codes' },
-    menu: { title: 'Menu Manager', sub: 'Add, edit, or remove menu items' },
-    tables: { title: 'Table Status', sub: 'Manage table occupancy' }
+    kds: { title: 'Kitchen Display System', sub: 'Real-time live ticket queue and dish timing' },
+    tables: { title: 'Table Floor Plan', sub: 'Monitor occupancy and active dining stations' },
+    qr: { title: 'Table QR Code Studio', sub: 'Generate & print high-res table standees' },
+    menu: { title: 'Menu & Stock Manager', sub: 'Manage live dish availability and 86 sold-out items' }
   };
-  const t = titles[page] || { title: page, sub: '' };
-  document.getElementById('topbar-title').textContent = t.title;
-  document.getElementById('topbar-sub').textContent = t.sub;
 
-  if (page === 'dashboard') renderDashboard();
-  else if (page === 'orders') renderOrders();
-  else if (page === 'qr') renderQRPage();
-  else if (page === 'menu') renderMenuManager();
-  else if (page === 'tables') renderTables();
+  const titleConfig = titles[tabId] || titles.kds;
+  document.getElementById('current-view-title').textContent = titleConfig.title;
+  document.getElementById('current-view-sub').textContent = titleConfig.sub;
+
+  ['tab-kds', 'tab-tables', 'tab-qr', 'tab-menu'].forEach(t => {
+    const el = document.getElementById(t);
+    if (el) el.style.display = t === `tab-${tabId}` ? 'block' : 'none';
+  });
+
+  if (tabId === 'tables') renderTableFloorPlan();
+  if (tabId === 'qr') renderQRStudioCard();
+  if (tabId === 'menu') renderAdminMenuTable();
 }
 
-// ── Live Refresh ──
-function startLiveRefresh() {
-  setInterval(async () => {
-    await syncOrders();
-    const activePage = document.querySelector('.admin-page.active');
-    if (!activePage) return;
-    const id = activePage.id.replace('page-', '');
-    if (id === 'dashboard') renderDashboard();
-    else if (id === 'orders') renderOrders();
-    updatePendingBadge();
-  }, 5000);
-  updatePendingBadge();
+// ── Live Sync & Polling ──
+async function syncOrders() {
+  const restId = SaasManager.getRestaurantId();
+  try {
+    const res = await fetch(`/api/orders?restaurant=${restId}`);
+    if (res.ok) {
+      const orders = await res.json();
+      
+      // Check for incoming new order
+      const pendingOrders = orders.filter(o => o.status === 'pending');
+      if (previousOrderCount > 0 && pendingOrders.length > previousOrderCount) {
+        playOrderChime();
+        showToast('🔔 New order received from dining table!', 'info');
+      }
+      previousOrderCount = pendingOrders.length;
+
+      Orders.list = orders;
+      renderKDSBoard();
+      updateKPISummaries();
+      renderTableFloorPlan();
+    }
+  } catch (err) {
+    console.warn('Orders sync error, using local fallback:', err);
+    Orders.load();
+    renderKDSBoard();
+  }
 }
 
-function updatePendingBadge() {
-  Orders.load();
-  const pending = Orders.list.filter(o => o.status === 'pending').length;
-  const badge = document.getElementById('orders-badge');
-  if (badge) { badge.textContent = pending || ''; badge.style.display = pending ? 'flex' : 'none'; }
+async function syncServiceCalls() {
+  try {
+    const res = await fetch('/api/service-calls');
+    if (res.ok) {
+      const calls = await res.json();
+      renderServiceAlertsBar(calls);
+    }
+  } catch (e) {}
 }
 
-// ── Dashboard ──
-function renderDashboard() {
-  Orders.load();
-  const stats = Orders.getStats();
-  setInner('stat-orders', stats.totalOrders);
-  setInner('stat-revenue', `₹${stats.revenue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`);
-  setInner('stat-active', stats.activeOrders);
-  setInner('stat-pending', stats.pendingOrders);
-  renderRevenueChart();
-  renderRecentOrders();
-}
+function renderServiceAlertsBar(calls) {
+  const bar = document.getElementById('service-alerts-bar');
+  if (!bar) return;
 
-function renderRevenueChart() {
-  const data = Orders.getWeeklyRevenue();
-  const max = Math.max(...data.map(d => d.revenue), 1);
-  const container = document.getElementById('revenue-chart');
-  if (!container) return;
-  container.innerHTML = data.map(d => `
-    <div class="bar-col">
-      <div class="bar" style="height:${Math.max(4, (d.revenue / max) * 160)}px" data-value="₹${d.revenue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}"></div>
-      <span class="bar-label">${d.day}</span>
-    </div>
-  `).join('');
-}
-
-function renderRecentOrders() {
-  Orders.load();
-  const container = document.getElementById('recent-orders-list');
-  if (!container) return;
-  const recent = Orders.list.slice(0, 5);
-  if (recent.length === 0) { container.innerHTML = '<p style="color:var(--text-faint);font-size:0.85rem;text-align:center;padding:24px">No orders yet</p>'; return; }
-  container.innerHTML = recent.map(o => `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
-      <div>
-        <div style="font-size:0.88rem;font-weight:600">${o.id}</div>
-        <div style="font-size:0.78rem;color:var(--text-muted)">Table ${o.table} · ${Orders.getTimeAgo(o.createdAt)}</div>
-      </div>
-      <div style="text-align:right">
-        <div style="font-size:0.88rem;color:var(--green);font-family:'Playfair Display',serif">₹${o.total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-        <span class="badge badge-${STATUS_LABELS[o.status].color}" style="font-size:0.68rem">${STATUS_LABELS[o.status].label}</span>
-      </div>
-    </div>
-  `).join('');
-}
-
-// ── Orders Queue ──
-function renderOrders() {
-  Orders.load();
-  const container = document.getElementById('orders-container');
-  if (!container) return;
-  const active = Orders.getActive();
-  if (active.length === 0) {
-    container.innerHTML = `
-      <div style="grid-column:1/-1;text-align:center;padding:60px 24px;color:var(--text-faint);">
-        <div style="font-size:3rem;margin-bottom:16px">🍽</div>
-        <h3 style="font-size:1rem;color:var(--text-muted)">No active orders</h3>
-        <p style="font-size:0.85rem;margin-top:8px">Orders will appear here in real-time</p>
-      </div>`;
+  if (!calls || calls.length === 0) {
+    bar.style.display = 'none';
     return;
   }
-  // Sort: pending first, then preparing, then ready
-  const sortOrder = { pending: 0, preparing: 1, ready: 2, served: 3 };
-  active.sort((a, b) => sortOrder[a.status] - sortOrder[b.status]);
-  container.innerHTML = active.map(o => renderOrderCard(o)).join('');
+
+  const icons = { water: '💧 Water', waiter: '🙋 Waiter', bill: '🧾 Bill', cutlery: '🧻 Napkins' };
+  bar.style.display = 'flex';
+  bar.innerHTML = `
+    <span class="text-xs font-mono font-bold text-amber-300 uppercase">Active Calls:</span>
+    ${calls.map(c => `
+      <div class="service-alert-chip">
+        <span>Table ${c.table}: ${icons[c.type] || c.type}</span>
+        <button onclick="resolveServiceCall('${c.id}')" title="Mark Done">✓</button>
+      </div>
+    `).join('')}
+  `;
 }
 
-function renderOrderCard(o) {
-  const st = STATUS_LABELS[o.status];
-  const next = ORDER_STATUS[ORDER_STATUS.indexOf(o.status) + 1];
-  const nextLabel = next ? `Mark as ${next.charAt(0).toUpperCase() + next.slice(1)}` : 'Completed';
-  return `
-    <div class="order-card" id="order-${o.id}">
-      <div class="order-card-header ${o.status}">
-        <div>
-          <div class="order-num">${o.id}</div>
-          <div class="order-table">🪑 Table ${o.table} · ${o.customer}</div>
-        </div>
-        <div style="text-align:right">
-          <span class="badge badge-${st.color}">${st.label}</span>
-          <div class="order-time" style="margin-top:4px">⏱ ${Orders.getTimeAgo(o.createdAt)}</div>
-        </div>
-      </div>
-      <div class="order-card-body">
-        <div class="order-card-items">
-          ${o.items.map(i => `<div class="order-card-item"><span>${i.qty}× ${i.name}</span><span>₹${(i.price * i.qty).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>`).join('')}
-        </div>
-        ${o.notes ? `<div class="order-notes">📝 ${o.notes}</div>` : ''}
-        <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:600">
-          <span>Total</span>
-          <span style="color:var(--green);font-family:'Playfair Display',serif">₹${o.total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-        </div>
-      </div>
-      <div class="order-card-footer">
-        ${next ? `<button class="order-status-btn primary" onclick="advanceOrder('${o.id}','${next}')">${nextLabel}</button>` : `<button class="order-status-btn" disabled>✓ Served</button>`}
-        <button class="order-status-btn" onclick="cancelOrder('${o.id}')" style="flex:0;padding:8px 12px;color:var(--danger);border-color:rgba(232,80,80,0.3)">🗑</button>
-      </div>
-    </div>`;
-}
-
-async function advanceOrder(id, newStatus) {
+async function resolveServiceCall(callId) {
   try {
-    const res = await fetch('/api/orders/update-status', {
+    await fetch('/api/service-call/resolve', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, status: newStatus })
+      body: JSON.stringify({ id: callId })
     });
-    if (res.ok) {
-      await syncOrders();
-      renderOrders();
-      updatePendingBadge();
-      showToast(`Order ${id} → ${newStatus}`, 'success');
-    }
-  } catch (e) {
-    console.error(e);
-    showToast('Failed to update status on server', 'error');
-  }
+    syncServiceCalls();
+    showToast('Service call resolved!', 'success');
+  } catch (e) {}
 }
 
-async function cancelOrder(id) {
-  if (!confirm('Remove this order?')) return;
-  try {
-    const res = await fetch('/api/orders/update-status', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, status: 'served' }) // served status hides it from active list
-    });
-    if (res.ok) {
-      await syncOrders();
-      renderOrders();
-      updatePendingBadge();
-      showToast(`Order cancelled and archived`, 'info');
-    }
-  } catch (e) {
-    console.error(e);
-  }
+function startLiveRefresh() {
+  if (refreshInterval) clearInterval(refreshInterval);
+  refreshInterval = setInterval(() => {
+    syncOrders();
+    syncServiceCalls();
+  }, 3500);
 }
 
-// ── QR Code Page ──
-function renderQRPage() {
-  const container = document.getElementById('qr-grid');
-  if (!container) return;
-  
-  const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
-  const tableCount = parseInt(localStorage.getItem(`scan2serve_tables_count_${restId}`)) || 5;
-  const tables = Array.from({ length: tableCount }, (_, i) => i + 1);
+// ── Search & Filter ──
+function initSearch() {
+  const searchInput = document.getElementById('order-search-input');
+  if (!searchInput) return;
 
-  container.innerHTML = tables.map(t => `
-    <div class="qr-table-card">
-      <div class="qr-table-name">Table ${t}</div>
-      <div class="qr-table-sub">Scan to view menu</div>
-      <div class="qr-code-wrap" id="qr-wrap-${t}"></div>
-      <div class="qr-actions">
-        <button class="btn btn-outline btn-sm" onclick="downloadQR(${t})">⬇ Download</button>
-        <button class="btn btn-ghost btn-sm" onclick="copyQRLink(${t})">🔗 Copy</button>
-      </div>
-    </div>
-  `).join('');
-  // Generate QR codes using qrcodejs
-  tables.forEach(t => {
-    const wrap = document.getElementById(`qr-wrap-${t}`);
-    if (!wrap || !window.QRCode) return;
-    wrap.innerHTML = '';
-    try {
-      new QRCode(wrap, {
-        text: `${window.location.origin}${window.location.pathname.replace('admin.html', '')}menu.html?restaurant=${restId}&table=${t}`,
-        width: 144, height: 144,
-        colorDark: '#000000', colorLight: '#FFFFFF',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    } catch (e) { wrap.innerHTML = `<div style="color:#999;font-size:0.7rem;text-align:center">QR ${t}</div>`; }
+  searchInput.addEventListener('input', e => {
+    searchFilter = e.target.value.trim().toLowerCase();
+    renderKDSBoard();
   });
 }
 
-function downloadQR(tableNum) {
-  const wrap = document.getElementById(`qr-wrap-${tableNum}`);
-  if (!wrap) return;
-  const canvas = wrap.querySelector('canvas');
-  if (!canvas) { showToast('QR canvas not ready', 'error'); return; }
-  const link = document.createElement('a');
-  link.download = `scan2serve-${tableNum}-qr.png`;
-  link.href = canvas.toDataURL('image/png');
-  link.click();
-  showToast(`QR code for Table ${tableNum} downloaded!`, 'success');
+// ── Render KDS Kanban Board ──
+function renderKDSBoard() {
+  const columns = {
+    pending: document.getElementById('orders-col-pending'),
+    preparing: document.getElementById('orders-col-preparing'),
+    ready: document.getElementById('orders-col-ready'),
+    served: document.getElementById('orders-col-served')
+  };
+
+  const counts = { pending: 0, preparing: 0, ready: 0, served: 0 };
+  const filteredOrders = Orders.list.filter(o => {
+    if (!searchFilter) return true;
+    const matchTable = String(o.table).toLowerCase().includes(searchFilter);
+    const matchId = String(o.id).toLowerCase().includes(searchFilter);
+    const matchGuest = (o.customer || '').toLowerCase().includes(searchFilter);
+    return matchTable || matchId || matchGuest;
+  });
+
+  // Clear columns
+  Object.values(columns).forEach(col => { if (col) col.innerHTML = ''; });
+
+  filteredOrders.forEach(order => {
+    const status = order.status || 'pending';
+    if (counts[status] !== undefined) counts[status]++;
+
+    const targetCol = columns[status];
+    if (targetCol) {
+      targetCol.appendChild(createOrderTicketElement(order));
+    }
+  });
+
+  // Update Column Badges
+  document.getElementById('col-count-pending').textContent = counts.pending;
+  document.getElementById('col-count-preparing').textContent = counts.preparing;
+  document.getElementById('col-count-ready').textContent = counts.ready;
+  document.getElementById('col-count-served').textContent = counts.served;
+  document.getElementById('kds-pending-badge').textContent = counts.pending;
+
+  // Empty states
+  Object.keys(columns).forEach(status => {
+    const col = columns[status];
+    if (col && col.children.length === 0) {
+      col.innerHTML = `
+        <div class="text-center py-14 text-slate-500 text-xs">
+          <div class="text-3xl mb-2 opacity-40">📭</div>
+          No tickets in queue
+        </div>
+      `;
+    }
+  });
 }
 
-function copyQRLink(tableNum) {
-  const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
-  const url = `${window.location.origin}${window.location.pathname.replace('admin.html', '')}menu.html?restaurant=${restId}&table=${tableNum}`;
-  navigator.clipboard.writeText(url).then(() => showToast('Link copied to clipboard!', 'success'));
+// Create an Order Ticket Card
+function createOrderTicketElement(order) {
+  const card = document.createElement('div');
+  card.className = `order-ticket ${order.status === 'pending' ? 'pending-highlight' : ''}`;
+  card.id = `ticket-${order.id}`;
+
+  const timeAgo = Orders.getTimeAgo(order.timestamp || order.createdAt);
+  const itemsHtml = (order.items || []).map((item, idx) => `
+    <label class="ticket-item-check" onclick="toggleItemDone(this)">
+      <input type="checkbox"/>
+      <span>${item.qty}× ${item.name}</span>
+    </label>
+  `).join('');
+
+  let actionButtonsHtml = '';
+  if (order.status === 'pending') {
+    actionButtonsHtml = `
+      <button onclick="updateOrderStatus('${order.id}', 'preparing')" class="btn btn-sm btn-primary">
+        👨‍🍳 Start Cooking
+      </button>
+    `;
+  } else if (order.status === 'preparing') {
+    actionButtonsHtml = `
+      <button onclick="updateOrderStatus('${order.id}', 'ready')" class="btn btn-sm" style="background:#10b981; color:#03140c; font-weight:800;">
+        ✨ Mark Ready
+      </button>
+    `;
+  } else if (order.status === 'ready') {
+    actionButtonsHtml = `
+      <button onclick="updateOrderStatus('${order.id}', 'served')" class="btn btn-sm btn-outline">
+        🍽️ Complete (Served)
+      </button>
+    `;
+  }
+
+  card.innerHTML = `
+    <div class="ticket-header">
+      <span class="table-ticket-badge">TABLE ${order.table || '1'}</span>
+      <span class="ticket-time-ticker">⏱️ ${timeAgo}</span>
+    </div>
+
+    <div class="ticket-customer-row">
+      <span class="ticket-customer-name">${order.customer || 'Guest'}</span>
+      <span class="ticket-payment-badge">${order.paymentMethod || 'Paid'}</span>
+    </div>
+
+    <div class="ticket-items-list">
+      ${itemsHtml}
+    </div>
+
+    ${order.notes ? `
+      <div class="ticket-notes-banner">
+        <strong>Note:</strong> ${order.notes}
+      </div>
+    ` : ''}
+
+    <div class="flex justify-between items-center text-xs text-slate-400 pt-1">
+      <span>Total Value</span>
+      <span class="font-mono font-bold text-white">${formatPrice(order.total)}</span>
+    </div>
+
+    ${actionButtonsHtml ? `<div class="ticket-actions-row">${actionButtonsHtml}</div>` : ''}
+  `;
+
+  return card;
 }
 
-// ── Menu Manager ──
-let menuCatFilter = 'all';
-
-function filterMenuCat(btn, cat) {
-  menuCatFilter = cat;
-  document.querySelectorAll('#menu-cat-filter .btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  renderMenuManager();
+function toggleItemDone(label) {
+  label.classList.toggle('item-done');
 }
 
-function renderMenuManager() {
-  const container = document.getElementById('admin-menu-grid');
-  if (!container) return;
-  const cats = menuCatFilter === 'all' ? Object.keys(MENU_DATA) : [menuCatFilter];
-  const allItems = cats.flatMap(k =>
-    MENU_DATA[k] ? MENU_DATA[k].items.map(item => ({ ...item, categoryLabel: MENU_DATA[k].label })) : []
-  );
-  const countEl = document.getElementById('menu-item-count');
-  if (countEl) countEl.textContent = `${allItems.length} items`;
-  container.innerHTML = allItems.map(item => `
-    <div class="admin-item-card">
-      <img class="admin-item-img" src="${item.image}" alt="${item.name}" onerror="this.style.background='var(--bg-elevated)';this.src=''">
-      <div class="admin-item-info">
-        <div class="admin-item-name">${item.name}</div>
-        <div class="admin-item-price">₹${item.price.toLocaleString('en-IN')}</div>
-        <div class="admin-item-cat">${item.categoryLabel}</div>
-        <div class="admin-item-actions">
-          <button class="btn btn-ghost btn-sm" onclick="editItem('${item.id}')">✏️</button>
-          <button class="btn btn-sm" style="background:rgba(232,80,80,0.1);color:var(--danger);border:1px solid rgba(232,80,80,0.3)" onclick="showToast('Item management coming soon!','info')">🗑</button>
+// ── Update Order Status API ──
+async function updateOrderStatus(orderId, newStatus) {
+  try {
+    const res = await fetch('/api/orders/update-status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: orderId, status: newStatus })
+    });
+
+    if (res.ok) {
+      showToast(`Ticket status changed to ${newStatus.toUpperCase()}`, 'success');
+      await syncOrders();
+    } else {
+      throw new Error();
+    }
+  } catch (e) {
+    // Local fallback
+    const order = Orders.list.find(o => o.id === orderId);
+    if (order) {
+      order.status = newStatus;
+      Orders.save();
+      renderKDSBoard();
+      showToast(`Ticket updated to ${newStatus.toUpperCase()}`, 'info');
+    }
+  }
+}
+
+// ── KPI Summaries ──
+function updateKPISummaries() {
+  const pending = Orders.list.filter(o => o.status === 'pending').length;
+  const preparing = Orders.list.filter(o => o.status === 'preparing').length;
+  const ready = Orders.list.filter(o => o.status === 'ready').length;
+  const revenue = Orders.list.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+  document.getElementById('kpi-pending-count').textContent = pending;
+  document.getElementById('kpi-preparing-count').textContent = preparing;
+  document.getElementById('kpi-ready-count').textContent = ready;
+  document.getElementById('kpi-revenue-val').textContent = formatPrice(revenue);
+}
+
+// ── Table Floor Plan ──
+function renderTableFloorPlan() {
+  const grid = document.getElementById('tables-floor-plan-grid');
+  if (!grid) return;
+
+  let html = '';
+  for (let i = 1; i <= 20; i++) {
+    const tableOrders = Orders.list.filter(o => String(o.table) === String(i) && o.status !== 'served');
+    const hasReady = tableOrders.some(o => o.status === 'ready');
+    const hasActive = tableOrders.length > 0;
+
+    let statusClass = 'available';
+    let statusLabel = 'Available';
+    let statusBg = 'bg-white/[0.03] text-emerald-400 border-white/10';
+
+    if (hasReady) {
+      statusClass = 'ready';
+      statusLabel = '✨ Food Ready';
+      statusBg = 'bg-emerald-500/10 text-emerald-300 border-emerald-500/40';
+    } else if (hasActive) {
+      statusClass = 'occupied';
+      statusLabel = '🔥 Cooking';
+      statusBg = 'bg-amber-500/10 text-amber-300 border-amber-500/40';
+    }
+
+    html += `
+      <div class="table-floor-card ${statusClass} ${statusBg}" onclick="filterByTable(${i})">
+        <div class="table-number-lg text-white">T${i}</div>
+        <div class="text-xs font-bold ${statusClass === 'ready' ? 'text-brand-400' : (statusClass === 'occupied' ? 'text-amber-400' : 'text-slate-400')}">
+          ${statusLabel}
+        </div>
+        <div class="text-[11px] text-slate-500 mt-2">
+          ${tableOrders.length ? `${tableOrders.length} active ticket` : 'Tap to view'}
         </div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }
+  grid.innerHTML = html;
 }
 
-function editItem(id) {
-  showToast('Item editing panel — coming soon!', 'info');
+function filterByTable(tableNum) {
+  switchTab('kds');
+  const searchInput = document.getElementById('order-search-input');
+  if (searchInput) {
+    searchInput.value = tableNum;
+    searchFilter = String(tableNum).toLowerCase();
+    renderKDSBoard();
+    showToast(`Showing tickets for Table ${tableNum}`, 'info');
+  }
 }
 
-// ── Tables ──
-function renderTables() {
-  const container = document.getElementById('tables-grid');
+// ── QR Code Studio ──
+function initQRStudioDropdown() {
+  const select = document.getElementById('qr-table-select');
+  if (!select) return;
+
+  let html = '';
+  for (let i = 1; i <= 20; i++) {
+    html += `<option value="${i}" ${i === 4 ? 'selected' : ''}>Table ${i}</option>`;
+  }
+  select.innerHTML = html;
+}
+
+function renderQRStudioCard() {
+  const tableNum = document.getElementById('qr-table-select')?.value || '4';
+  const restName = document.getElementById('qr-rest-name-input')?.value || 'The Royal Spice';
+  const restId = SaasManager.getRestaurantId();
+
+  document.getElementById('preview-card-name').textContent = restName;
+  document.getElementById('preview-card-table').textContent = `TABLE ${tableNum}`;
+
+  const container = document.getElementById('qr-code-canvas-box');
   if (!container) return;
-  
-  const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
-  const tableCount = parseInt(localStorage.getItem(`scan2serve_tables_count_${restId}`)) || 5;
-  const statuses = Array.from({ length: tableCount }, (_, i) => i % 3 === 0 ? 'available' : i % 3 === 1 ? 'occupied' : 'reserved');
+  container.innerHTML = '';
 
-  container.innerHTML = Array.from({ length: tableCount }, (_, i) => i + 1).map((t, idx) => `
-    <div class="table-status-card ${statuses[idx]}" onclick="toggleTableStatus(this,'${statuses[idx]}',${t})">
-      <div class="table-icon">🍽</div>
-      <div class="table-name">Table ${t}</div>
-      <div class="table-state">${statuses[idx]}</div>
-    </div>
-  `).join('');
+  const origin = window.location.origin;
+  const targetUrl = `${origin}/menu.html?table=${tableNum}&restaurant=${restId}`;
+
+  try {
+    new QRCode(container, {
+      text: targetUrl,
+      width: 170,
+      height: 170,
+      colorDark: "#090d11",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  } catch (e) {
+    console.warn('QRCode generation fallback:', e);
+  }
 }
 
-function toggleTableStatus(el, current, tableNum) {
-  const cycle = { available: 'occupied', occupied: 'reserved', reserved: 'available' };
-  const next = cycle[current];
-  el.className = `table-status-card ${next}`;
-  el.querySelector('.table-state').textContent = next;
-  el.onclick = () => toggleTableStatus(el, next, tableNum);
-  showToast(`Table ${tableNum} → ${next}`, 'info');
+function downloadQRCodePNG() {
+  const img = document.querySelector('#qr-code-canvas-box img');
+  if (!img) {
+    showToast('Generate QR code first', 'warning');
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = img.src;
+  a.download = `Scan2Serve_Table_${document.getElementById('qr-table-select').value}_QR.png`;
+  a.click();
+  showToast('QR Code downloaded!', 'success');
 }
 
-// ── Helper ──
-function setInner(id, val) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = val;
+// ── Menu Manager Table ──
+function renderAdminMenuTable() {
+  const tbody = document.getElementById('admin-menu-table-body');
+  if (!tbody) return;
+
+  let rows = '';
+  Object.keys(MENU_DATA).forEach(catKey => {
+    const cat = MENU_DATA[catKey];
+    cat.items.forEach(item => {
+      const badges = (item.badges || []).map(b => `<span class="badge badge-popular mr-1">${b}</span>`).join('');
+      rows += `
+        <tr class="hover:bg-white/[0.02] transition-colors">
+          <td class="p-3.5 flex items-center gap-3">
+            <img src="${item.image || item.fallback}" alt="${item.name}" class="w-10 h-10 rounded-lg object-cover" onerror="this.src='assets/food-spread.png'"/>
+            <div>
+              <div class="font-bold text-white text-xs">${item.name}</div>
+              <div class="text-[11px] text-slate-400 line-clamp-1 max-w-xs">${item.desc}</div>
+            </div>
+          </td>
+          <td class="p-3.5 text-slate-300 font-semibold">${cat.label}</td>
+          <td class="p-3.5 font-mono font-bold text-brand-400">${formatPrice(item.price)}</td>
+          <td class="p-3.5">${badges}</td>
+          <td class="p-3.5 text-right">
+            <button onclick="toggleDishStock('${item.id}', this)" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-500/10 text-brand-400 border border-brand-500/20 hover:bg-brand-500/20">
+              🟢 In Stock
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+  });
+
+  tbody.innerHTML = rows;
+}
+
+function toggleDishStock(dishId, btn) {
+  const isAvailable = btn.textContent.includes('In Stock');
+  if (isAvailable) {
+    btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-500/10 text-red-400 border border-red-500/20';
+    btn.textContent = '🔴 86 (Sold Out)';
+    showToast(`Dish marked Sold Out`, 'warning');
+  } else {
+    btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-500/10 text-brand-400 border border-brand-500/20';
+    btn.textContent = '🟢 In Stock';
+    showToast(`Dish marked In Stock`, 'success');
+  }
+}
+
+// ── Demo Simulator ──
+async function simulateTestOrder() {
+  const testTable = Math.floor(1 + Math.random() * 12);
+  const guestNames = ['Kabir Rao', 'Ananya Sen', 'Vikram Malhotra', 'Sneha Kapoor', 'Dev Patel'];
+  const guest = guestNames[Math.floor(Math.random() * guestNames.length)];
+  const restId = SaasManager.getRestaurantId();
+
+  const testPayload = {
+    restaurant: restId,
+    table: String(testTable),
+    customer: guest,
+    items: [
+      { id: 's1', name: 'Crispy Samosa Chaat', price: 299, qty: 1 },
+      { id: 'm1', name: 'Old Delhi Butter Chicken', price: 649, qty: 1 },
+      { id: 'm6', name: 'Truffle & Garlic Butter Naan', price: 149, qty: 2 }
+    ],
+    notes: 'Kitchen demo simulation order',
+    paymentMethod: 'UPI',
+    subtotal: 1246,
+    tax: 62.3,
+    service: 62.3,
+    total: 1370.6
+  };
+
+  try {
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(testPayload)
+    });
+    if (res.ok) {
+      playOrderChime();
+      showToast(`⚡ Demo order simulated for Table ${testTable}!`, 'success');
+      syncOrders();
+    }
+  } catch (e) {
+    showToast('Failed to simulate order', 'error');
+  }
 }

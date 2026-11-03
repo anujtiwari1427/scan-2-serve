@@ -1,344 +1,363 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description"
-    content="Scan2Serve Admin Dashboard — Manage orders, generate QR codes, and track table status.">
-  <title>Admin Dashboard — Scan2Serve</title>
+  <meta name="description" content="Scan2Serve Kitchen Display System & Operations Dashboard">
+  <title>Kitchen KDS & Operations — Scan2Serve</title>
+
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/admin.css">
-  <!-- QR Code Library -->
+
+  <!-- QRCode.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
+<body class="bg-mesh">
 
-<body>
-
-  <!-- ═══ LOGIN SCREEN ═══ -->
+  <!-- ═════════ LOGIN SCREEN ═════════ -->
   <div id="admin-login-screen" class="admin-login-screen">
     <div class="admin-login-box">
       <div class="admin-login-logo">
-        <img src="assets/logo.png" alt="Scan2Serve" style="height:80px;width:auto;margin:0 auto 8px;display:block;">
+        <img src="assets/logo.png" alt="Scan2Serve" class="w-10 h-10 object-contain" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'">
       </div>
-      <div class="admin-login-title">Admin Access</div>
-      <div id="login-error" class="admin-login-error">Invalid ID or Password</div>
-      <div class="form-group" style="text-align:left">
-        <label class="form-label">Admin ID</label>
-        <input type="text" id="login-id" class="form-input" placeholder="Enter ID">
+      <h2 class="admin-login-title">Kitchen Operations</h2>
+      <p class="admin-login-sub">Sign in to manage live orders, tables, and KDS tickets.</p>
+
+      <div id="login-error" class="admin-login-error">
+        Invalid Admin credentials. Please check ID and password.
       </div>
-      <div class="form-group" style="text-align:left;margin-top:16px;margin-bottom:24px">
-        <label class="form-label">Password</label>
-        <input type="password" id="login-pass" class="form-input" placeholder="Enter password">
+
+      <div class="form-group text-left">
+        <label class="form-label">Staff / Admin ID</label>
+        <input type="text" id="login-id" class="form-input" placeholder="e.g. admin" value="admin">
       </div>
-      <button class="btn btn-primary w-full" style="justify-content:center" onclick="handleLogin()">Secure Login</button>
+
+      <div class="form-group text-left" style="margin-top:12px; margin-bottom:20px;">
+        <label class="form-label">Security Password</label>
+        <input type="password" id="login-pass" class="form-input" placeholder="Enter password" value="admin123">
+      </div>
+
+      <button class="btn btn-primary w-full" onclick="handleLogin()">
+        Secure Staff Login →
+      </button>
+
+      <!-- Instant Demo Login Button -->
+      <div class="demo-credentials-box">
+        <div class="flex justify-between items-center text-xs text-slate-300">
+          <span>Demo Staff Access:</span>
+          <span class="font-mono text-brand-400 font-bold">admin / admin123</span>
+        </div>
+        <button onclick="handleQuickDemoLogin()" class="mt-2 w-full text-xs font-bold py-2 rounded bg-brand-500/10 border border-brand-500/30 text-brand-400 hover:bg-brand-500/20 transition-all">
+          ⚡ 1-Click Demo Login
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Sidebar backdrop (mobile) -->
-  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+  <!-- ═════════ ADMIN DASHBOARD LAYOUT ═════════ -->
+  <div class="admin-layout" id="admin-layout" style="display:none;">
 
-  <div class="admin-layout" id="admin-layout" style="display:none">
-
-    <!-- ═══ SIDEBAR ═══ -->
+    <!-- ── SIDEBAR ── -->
     <aside class="admin-sidebar" id="admin-sidebar">
-      <div class="sidebar-logo">
-        <img src="assets/logo.png" alt="Scan2Serve" style="height:52px;width:auto;margin-bottom:6px;">
-        <div class="logo-sub" style="font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;">Kitchen Dashboard</div>
+      <div class="sidebar-header">
+        <img src="assets/logo.png" alt="Logo" class="sidebar-logo-img restaurant-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'">
+        <div>
+          <h3 class="sidebar-brand-name restaurant-name">The Royal Spice</h3>
+          <span class="sidebar-brand-tag">👨‍🍳 KDS Live</span>
+        </div>
       </div>
+
       <nav class="sidebar-nav">
-        <div class="sidebar-section-label">Overview</div>
-        <a href="#" class="sidebar-link active" data-page="dashboard">
-          <span class="link-icon">📊</span> Dashboard
+        <div class="sidebar-section-title">Kitchen Ops</div>
+        <a href="#" class="sidebar-link active" data-tab="kds">
+          <span>📊</span> KDS Kanban Board
+          <span class="link-badge" id="kds-pending-badge">0</span>
+        </a>
+        <a href="#" class="sidebar-link" data-tab="tables">
+          <span>🪑</span> Table Floor Plan
         </a>
 
-        <div class="sidebar-section-label" style="margin-top:8px">Operations</div>
-        <a href="#" class="sidebar-link" data-page="orders">
-          <span class="link-icon">🧾</span> Live Orders
-          <span class="link-badge" id="orders-badge" style="display:none">0</span>
+        <div class="sidebar-section-title">Management</div>
+        <a href="#" class="sidebar-link" data-tab="qr">
+          <span>📱</span> Table QR Studio
         </a>
-        <a href="#" class="sidebar-link" data-page="tables">
-          <span class="link-icon">🪑</span> Tables
-        </a>
-
-        <div class="sidebar-section-label" style="margin-top:8px">Management</div>
-        <a href="#" class="sidebar-link" data-page="qr">
-          <span class="link-icon">📱</span> QR Codes
-        </a>
-        <a href="#" class="sidebar-link" data-page="menu">
-          <span class="link-icon">📋</span> Menu Manager
+        <a href="#" class="sidebar-link" data-tab="menu">
+          <span>📋</span> Menu &amp; 86 Editor
         </a>
 
-        <div class="sidebar-section-label" style="margin-top:8px">Navigate</div>
+        <div class="sidebar-section-title">Navigation</div>
+        <a href="menu.html?table=4" target="_blank" class="sidebar-link">
+          <span>🍽️</span> Customer Menu (T4)
+        </a>
         <a href="index.html" class="sidebar-link">
-          <span class="link-icon">🏠</span> Homepage
-        </a>
-        <a href="menu.html?table=1" class="sidebar-link">
-          <span class="link-icon">🍽</span> Customer Menu
+          <span>🏠</span> SaaS Homepage
         </a>
       </nav>
+
       <div class="sidebar-footer">
-        <div class="admin-user">
-          <div class="admin-avatar">A</div>
-          <div>
-            <div class="admin-name">Admin</div>
-            <div class="admin-role">Kitchen Manager</div>
-          </div>
+        <div class="text-xs text-slate-400">
+          Logged in as <strong class="text-white">Admin Staff</strong>
         </div>
+        <button onclick="handleLogout()" class="text-xs text-red-400 hover:underline">
+          Logout
+        </button>
       </div>
     </aside>
 
-    <!-- ═══ MAIN CONTENT ═══ -->
-    <main class="admin-main">
-
+    <!-- ── MAIN VIEW CONTAINER ── -->
+    <div class="admin-main">
+      
       <!-- Topbar -->
-      <div class="admin-topbar">
-        <!-- Mobile sidebar toggle -->
-        <button class="sidebar-toggle" id="sidebarToggle" style="display:none;" onclick="toggleSidebar()" aria-label="Open sidebar">☰</button>
-        <div class="admin-topbar-title">
-          <h2 id="topbar-title">Dashboard</h2>
-          <p id="topbar-sub">Overview of today's operations</p>
-        </div>
-        <div class="topbar-actions">
-          <div class="topbar-badge">
-            <span class="live-dot"></span> Live Updates
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <div class="topbar-title">
+            <h2 id="current-view-title">Kitchen Display System</h2>
+            <p id="current-view-sub">Real-time live ticket queue and dish timing</p>
           </div>
-          <span id="topbar-time" class="topbar-time" style="font-size:0.8rem;color:var(--text-muted)"></span>
-          <a href="menu.html?table=1" class="btn btn-primary btn-sm">🍽 View Menu</a>
         </div>
+
+        <div class="topbar-controls">
+          <!-- Live Clock -->
+          <div class="live-clock" id="kds-live-clock">10:00:00 PM</div>
+
+          <!-- Audio Chime Toggle -->
+          <button class="audio-toggle-btn active" id="audio-toggle-btn" onclick="toggleAudioChime()">
+            <span id="audio-icon">🔊</span>
+            <span class="hidden sm:inline" id="audio-label">Sound On</span>
+          </button>
+
+          <!-- Search / Filter by Table -->
+          <input type="text" id="order-search-input" placeholder="Filter Table / ID..." class="form-input text-xs py-1.5 px-3 w-36 sm:w-48"/>
+
+          <!-- Simulate Order button -->
+          <button onclick="simulateTestOrder()" class="btn btn-sm btn-primary hidden sm:inline-flex">
+            + Demo Order
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Service Call Alerts Bar (Water, Waiter, Bill) -->
+      <div class="service-alerts-bar" id="service-alerts-bar">
+        <!-- Rendered by JS -->
       </div>
 
-      <!-- ── PAGE: DASHBOARD ── -->
-      <div class="admin-page active" id="page-dashboard">
+      <div class="admin-content-pad flex-1">
+        
+        <!-- ═════════ TAB 1: KDS KANBAN BOARD ═════════ -->
+        <section id="tab-kds" class="admin-tab-view">
+          
+          <!-- KPI Stats Banner -->
+          <div class="stats-banner-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon-wrap amber">⏳</div>
+              <div>
+                <div class="kpi-info-val text-amber-400" id="kpi-pending-count">0</div>
+                <div class="kpi-info-label">New / Pending</div>
+              </div>
+            </div>
 
-        <!-- Stats -->
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-header">
-              <div class="stat-icon gold">📦</div>
-              <span class="stat-change up">+12%</span>
+            <div class="kpi-card">
+              <div class="kpi-icon-wrap blue">👨‍🍳</div>
+              <div>
+                <div class="kpi-info-val text-cyan-400" id="kpi-preparing-count">0</div>
+                <div class="kpi-info-label">Cooking in Kitchen</div>
+              </div>
             </div>
-            <div class="stat-value" id="stat-orders">—</div>
-            <div class="stat-label">Today's Orders</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-header">
-              <div class="stat-icon success">💰</div>
-              <span class="stat-change up">+8%</span>
-            </div>
-            <div class="stat-value" id="stat-revenue">—</div>
-            <div class="stat-label">Today's Revenue</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-header">
-              <div class="stat-icon warning">👨‍🍳</div>
-              <span class="stat-change up" id="stat-change-active">Live</span>
-            </div>
-            <div class="stat-value" id="stat-active">—</div>
-            <div class="stat-label">Preparing Now</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-header">
-              <div class="stat-icon danger">⏳</div>
-              <span class="stat-change" id="stat-change-pending"
-                style="background:rgba(232,168,56,0.12);color:var(--warning)">Urgent</span>
-            </div>
-            <div class="stat-value" id="stat-pending">—</div>
-            <div class="stat-label">Pending Orders</div>
-          </div>
-        </div>
 
-        <!-- Dashboard Grid -->
-        <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px">
-
-          <!-- Revenue Chart -->
-          <div class="card" style="padding:28px">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-              <h4>Weekly Revenue</h4>
-              <span class="badge badge-green">This Week</span>
+            <div class="kpi-card">
+              <div class="kpi-icon-wrap green">✨</div>
+              <div>
+                <div class="kpi-info-val text-emerald-400" id="kpi-ready-count">0</div>
+                <div class="kpi-info-label">Ready for Table</div>
+              </div>
             </div>
-            <div class="chart-container">
-              <div class="bar-chart" id="revenue-chart">
-                <!-- populated by JS -->
+
+            <div class="kpi-card">
+              <div class="kpi-icon-wrap gold">💰</div>
+              <div>
+                <div class="kpi-info-val text-yellow-400" id="kpi-revenue-val">₹0</div>
+                <div class="kpi-info-label">Today's Revenue</div>
               </div>
             </div>
           </div>
 
-          <!-- Recent Orders -->
-          <div class="card" style="padding:28px">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-              <h4>Recent Orders</h4>
-              <button class="btn btn-ghost btn-sm"
-                onclick="showPage('orders');document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));document.querySelector('[data-page=orders]').classList.add('active')">View
-                All</button>
+          <!-- 4-Column Kanban Board -->
+          <div class="kds-kanban-board">
+            
+            <!-- Column 1: Pending -->
+            <div class="kanban-col">
+              <div class="kanban-col-header">
+                <span class="kanban-col-title text-amber-400">
+                  <span>⏳</span> New Orders
+                </span>
+                <span class="kanban-col-badge text-amber-400" id="col-count-pending">0</span>
+              </div>
+              <div class="kanban-col-orders" id="orders-col-pending">
+                <!-- Dynamically rendered -->
+              </div>
             </div>
-            <div id="recent-orders-list"></div>
-          </div>
-        </div>
 
-      </div>
+            <!-- Column 2: In Kitchen / Preparing -->
+            <div class="kanban-col">
+              <div class="kanban-col-header">
+                <span class="kanban-col-title text-cyan-400">
+                  <span>🔥</span> In Kitchen
+                </span>
+                <span class="kanban-col-badge text-cyan-400" id="col-count-preparing">0</span>
+              </div>
+              <div class="kanban-col-orders" id="orders-col-preparing">
+                <!-- Dynamically rendered -->
+              </div>
+            </div>
 
-      <!-- ── PAGE: ORDERS ── -->
-      <div class="admin-page" id="page-orders">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
-          <div>
-            <h3 style="font-size:1.2rem">Live Order Queue</h3>
-            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px">Refreshes automatically every 10 seconds
-            </p>
-          </div>
-          <div style="display:flex;gap:10px">
-            <button class="btn btn-ghost btn-sm" onclick="Orders.load();renderOrders()">🔄 Refresh</button>
-            <button class="btn btn-ghost btn-sm"
-              onclick="if(confirm('Clear all served orders?')){Orders.list=Orders.list.filter(o=>o.status!=='served');Orders.save();renderOrders()}">🧹
-              Clear Served</button>
-          </div>
-        </div>
-        <!-- Status Filter -->
-        <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
-          <button class="btn btn-ghost btn-sm order-filter active" data-filter="all"
-            onclick="filterOrders(this,'all')">All</button>
-          <button class="btn btn-ghost btn-sm order-filter" data-filter="pending"
-            onclick="filterOrders(this,'pending')">⏳ Pending</button>
-          <button class="btn btn-ghost btn-sm order-filter" data-filter="preparing"
-            onclick="filterOrders(this,'preparing')">👨‍🍳 Preparing</button>
-          <button class="btn btn-ghost btn-sm order-filter" data-filter="ready" onclick="filterOrders(this,'ready')">✅
-            Ready</button>
-          <button class="btn btn-ghost btn-sm order-filter" data-filter="served"
-            onclick="filterOrders(this,'served')">🍽 Served</button>
-        </div>
-        <div class="orders-grid" id="orders-container"></div>
-      </div>
+            <!-- Column 3: Ready for Serving -->
+            <div class="kanban-col">
+              <div class="kanban-col-header">
+                <span class="kanban-col-title text-emerald-400">
+                  <span>✨</span> Ready to Serve
+                </span>
+                <span class="kanban-col-badge text-emerald-400" id="col-count-ready">0</span>
+              </div>
+              <div class="kanban-col-orders" id="orders-col-ready">
+                <!-- Dynamically rendered -->
+              </div>
+            </div>
 
-      <!-- ── PAGE: QR CODES ── -->
-      <div class="admin-page" id="page-qr">
-        <div style="margin-bottom:28px">
-          <div
-            style="background:rgba(16,185,129,0.08);border:1px solid var(--border-green);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:flex-start;gap:12px;margin-bottom:24px">
-            <span style="font-size:1.2rem">💡</span>
+            <!-- Column 4: Completed / Served -->
+            <div class="kanban-col">
+              <div class="kanban-col-header">
+                <span class="kanban-col-title text-slate-400">
+                  <span>🍽️</span> Served
+                </span>
+                <span class="kanban-col-badge text-slate-400" id="col-count-served">0</span>
+              </div>
+              <div class="kanban-col-orders" id="orders-col-served">
+                <!-- Dynamically rendered -->
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ═════════ TAB 2: TABLE FLOOR PLAN ═════════ -->
+        <section id="tab-tables" class="admin-tab-view" style="display:none;">
+          <div class="flex justify-between items-center mb-6">
             <div>
-              <div style="font-weight:600;font-size:0.88rem;margin-bottom:4px">How to use QR codes</div>
-              <p style="font-size:0.8rem;color:var(--text-muted);line-height:1.6">Print each QR code and place it on the
-                corresponding table. When customers scan it, they'll be taken directly to the menu pre-loaded with their
-                table number.</p>
+              <h3 class="font-heading font-bold text-xl text-white">Restaurant Seating Floor Plan</h3>
+              <p class="text-xs text-slate-400">Monitor table dining status and active tickets across 20 dining stations.</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Available</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Active Dining</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span> Food Ready</span>
             </div>
           </div>
-        </div>
-        <div class="qr-generator-grid" id="qr-grid"></div>
-      </div>
 
-      <!-- ── PAGE: MENU MANAGER ── -->
-      <div class="admin-page" id="page-menu">
-        <div class="menu-manager-header">
-          <div>
-            <h3 style="font-size:1.2rem">Menu Items</h3>
-            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px" id="menu-item-count"></p>
+          <div class="tables-floor-grid" id="tables-floor-plan-grid">
+            <!-- 20 Tables dynamically rendered -->
           </div>
-          <button class="btn btn-primary btn-sm" onclick="showToast('Add item form — coming soon!','info')">
-            + Add New Item
-          </button>
-        </div>
-        <!-- Category filter -->
-        <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap" id="menu-cat-filter">
-          <button class="btn btn-ghost btn-sm" onclick="filterMenuCat(this,'all')">All</button>
-          <button class="btn btn-ghost btn-sm" onclick="filterMenuCat(this,'starters')">🥗 Starters</button>
-          <button class="btn btn-ghost btn-sm" onclick="filterMenuCat(this,'mains')">🥩 Mains</button>
-          <button class="btn btn-ghost btn-sm" onclick="filterMenuCat(this,'desserts')">🍮 Desserts</button>
-          <button class="btn btn-ghost btn-sm" onclick="filterMenuCat(this,'drinks')">🥂 Drinks</button>
-        </div>
-        <div class="admin-items-grid" id="admin-menu-grid"></div>
-      </div>
+        </section>
 
-      <!-- ── PAGE: TABLES ── -->
-      <div class="admin-page" id="page-tables">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
-          <div>
-            <h3 style="font-size:1.2rem">Table Overview</h3>
-            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px">Click a table to cycle its status</p>
+        <!-- ═════════ TAB 3: TABLE QR STUDIO ═════════ -->
+        <section id="tab-qr" class="admin-tab-view" style="display:none;">
+          <div class="mb-6">
+            <h3 class="font-heading font-bold text-xl text-white">Table QR Code Studio</h3>
+            <p class="text-xs text-slate-400">Generate high-resolution printable table standee cards for any dining table.</p>
           </div>
-          <div style="display:flex;gap:16px">
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem"><span
-                style="width:10px;height:10px;border-radius:50%;background:var(--success);display:inline-block"></span>Available
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem"><span
-                style="width:10px;height:10px;border-radius:50%;background:var(--danger);display:inline-block"></span>Occupied
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem"><span
-                style="width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block"></span>Reserved
-            </div>
-          </div>
-        </div>
-        <div class="table-status-grid" id="tables-grid"></div>
-      </div>
 
-    </main>
+          <div class="qr-studio-wrap">
+            
+            <!-- Left: Config Controls -->
+            <div class="glass-panel p-6 space-y-4">
+              <div class="form-group">
+                <label class="form-label">Select Table Number</label>
+                <select id="qr-table-select" class="form-input" onchange="renderQRStudioCard()">
+                  <!-- 1 to 20 -->
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Restaurant Display Name</label>
+                <input type="text" id="qr-rest-name-input" class="form-input" value="The Royal Spice" oninput="renderQRStudioCard()"/>
+              </div>
+
+              <div class="space-y-2 pt-2">
+                <button onclick="window.print()" class="w-full btn btn-primary flex items-center justify-center gap-2">
+                  <span>🖨️ Print Standee Card</span>
+                </button>
+                <button onclick="downloadQRCodePNG()" class="w-full btn btn-outline flex items-center justify-center gap-2">
+                  <span>⬇️ Download QR Image</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Printable Standee Card Preview -->
+            <div>
+              <div class="qr-preview-card" id="qr-preview-card">
+                <img src="assets/logo.png" alt="Logo" class="qr-card-logo restaurant-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'">
+                <h3 class="qr-card-rest-name" id="preview-card-name">The Royal Spice</h3>
+                <p class="qr-card-tag">Touchless Table Ordering</p>
+                
+                <div class="qr-code-canvas-container" id="qr-code-canvas-box"></div>
+                
+                <div>
+                  <div class="qr-card-table-badge" id="preview-card-table">TABLE 4</div>
+                </div>
+                <p class="qr-card-instructions">
+                  Scan with your phone camera to view our digital menu and order directly to the kitchen.
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ═════════ TAB 4: MENU & 86 EDITOR ═════════ -->
+        <section id="tab-menu" class="admin-tab-view" style="display:none;">
+          <div class="flex justify-between items-center mb-6">
+            <div>
+              <h3 class="font-heading font-bold text-xl text-white">Live Menu &amp; Stock Availability</h3>
+              <p class="text-xs text-slate-400">Toggle dish availability (86 item) and view active pricing.</p>
+            </div>
+          </div>
+
+          <div class="glass-panel overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-white/[0.04] text-slate-400 uppercase font-mono border-b border-white/10">
+                  <tr>
+                    <th class="p-3.5">Dish</th>
+                    <th class="p-3.5">Category</th>
+                    <th class="p-3.5">Price</th>
+                    <th class="p-3.5">Tags</th>
+                    <th class="p-3.5 text-right">Stock Status</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-menu-table-body" class="divide-y divide-white/5">
+                  <!-- Dynamically rendered -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
   </div>
 
   <div class="toast-container"></div>
 
-  <script src="js/saas.js"></script>
+  <!-- ═════════ SCRIPTS ═════════ -->
   <script src="js/data.js"></script>
+  <script src="js/saas.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/orders.js"></script>
   <script src="js/admin.js"></script>
-  <script>
-    // Mobile sidebar toggle
-    function toggleSidebar() {
-      const sidebar = document.getElementById('admin-sidebar');
-      const backdrop = document.getElementById('sidebarBackdrop');
-      sidebar.classList.toggle('open');
-      backdrop.classList.toggle('show');
-    }
-    function closeSidebar() {
-      document.getElementById('admin-sidebar').classList.remove('open');
-      document.getElementById('sidebarBackdrop').classList.remove('show');
-    }
-
-    // Show/hide sidebar toggle based on screen width
-    function handleResize() {
-      const toggle = document.getElementById('sidebarToggle');
-      if (toggle) toggle.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
-    }
-    window.addEventListener('resize', handleResize);
-    handleResize();
-
-    // Close sidebar when a link is clicked on mobile
-    document.querySelectorAll('.sidebar-link').forEach(link => {
-      link.addEventListener('click', () => {
-        if (window.innerWidth <= 768) closeSidebar();
-      });
-    });
-
-    // Live clock
-    function updateClock() {
-      const el = document.getElementById('topbar-time');
-      if (el) el.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    }
-    updateClock();
-    setInterval(updateClock, 30000);
-
-    // Order status filter (uses local state)
-    let activeFilter = 'all';
-    function filterOrders(btn, filter) {
-      activeFilter = filter;
-      document.querySelectorAll('.order-filter').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      Orders.load();
-      const container = document.getElementById('orders-container');
-      if (!container) return;
-      const items = filter === 'all' ? Orders.list : Orders.list.filter(o => o.status === filter);
-      if (items.length === 0) {
-        container.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 24px;color:var(--text-faint)">
-        <div style="font-size:3rem;margin-bottom:16px">📭</div>
-        <p>No ${filter === 'all' ? '' : filter} orders</p>
-      </div>`;
-        return;
-      }
-      container.innerHTML = items.map(o => renderOrderCard(o)).join('');
-    }
-  </script>
 </body>
-
 </html>

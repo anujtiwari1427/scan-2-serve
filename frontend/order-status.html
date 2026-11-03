@@ -3,299 +3,602 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Track your order status at Scan2Serve in real-time.">
-  <title>Order Status — Scan2Serve</title>
-  <script src="js/saas.js"></script>
+  <meta name="description" content="Live Real-Time Order Tracking — Scan2Serve">
+  <title>Live Order Tracking — Scan2Serve</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  
   <link rel="stylesheet" href="css/main.css">
+
   <style>
-    body { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-primary); }
-    .status-page { flex: 1; display: flex; align-items: center; justify-content: center; padding: 60px 24px; }
-    .status-card {
+    .status-page-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tracker-card {
       background: var(--bg-card);
-      border: 1px solid var(--border-green);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-xl);
-      padding: 48px;
-      max-width: 560px; width: 100%;
-      box-shadow: var(--shadow-green), var(--shadow);
+      padding: 40px 32px;
+      max-width: 620px;
+      width: 100%;
+      margin: 40px auto;
+      box-shadow: var(--shadow-lg), 0 0 50px rgba(16, 185, 129, 0.08);
+      position: relative;
+    }
+
+    /* ── Progress Track ── */
+    .timeline-track-wrap {
+      position: relative;
+      margin: 44px 0 36px;
+    }
+
+    .timeline-line-bg {
+      position: absolute;
+      top: 22px;
+      left: 30px;
+      right: 30px;
+      height: 4px;
+      background: var(--bg-elevated);
+      border-radius: 4px;
+      z-index: 0;
+    }
+
+    .timeline-line-fill {
+      position: absolute;
+      top: 22px;
+      left: 30px;
+      height: 4px;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      border-radius: 4px;
+      z-index: 1;
+      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+    }
+
+    .timeline-steps {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+    }
+
+    .timeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 70px;
       text-align: center;
     }
-    .status-restaurant { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--green); margin-bottom: 8px; }
-    .order-id-badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 8px 20px; border-radius: 100px;
-      background: rgba(16,185,129,0.08); border: 1px solid var(--border-green);
-      font-size: 0.88rem; font-weight: 600; color: var(--green); margin-bottom: 32px;
-    }
-    .table-info { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
-    .customer-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 32px; }
 
-    /* ── Status Progress ── */
-    .progress-track {
-      display: flex; align-items: flex-start; justify-content: space-between;
-      position: relative; margin-bottom: 48px;
+    .step-node {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      transition: all 0.4s var(--ease);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
     }
-    .progress-track::before {
-      content: ''; position: absolute;
-      top: 22px; left: 22px; right: 22px; height: 2px;
-      background: var(--border); z-index: 0;
-    }
-    .progress-fill {
-      content: ''; position: absolute;
-      top: 22px; left: 22px; height: 2px;
-      background: linear-gradient(90deg, var(--green-dark), var(--green));
-      z-index: 1; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .status-step { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 1; position: relative; z-index: 2; }
-    .step-circle {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: var(--bg-elevated); border: 2px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-size: 1rem;
-      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .step-circle.done { background: rgba(16,185,129,0.15); border-color: var(--green); }
-    .step-circle.active {
-      background: var(--green); border-color: var(--green);
-      box-shadow: 0 0 20px rgba(16,185,129,0.4);
-      animation: pulse 2s infinite;
-    }
-    .step-label { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); text-align: center; letter-spacing: 0.04em; line-height: 1.3; }
-    .step-label.done, .step-label.active { color: var(--text-primary); }
 
-    /* ── Ordered Items ── */
-    .ordered-items { text-align: left; }
-    .ordered-items h4 { font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; }
-    .ordered-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .ordered-item:last-child { border-bottom: none; }
-    .ordered-item .item-name { color: var(--text-muted); }
-    .ordered-item .item-total { color: var(--green); font-family: 'Playfair Display', serif; }
-
-    /* ── Total ── */
-    .order-total-row { display: flex; justify-content: space-between; margin-top: 16px; padding: 16px; background: var(--bg-elevated); border-radius: var(--radius); }
-    .order-total-val { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--green); font-weight: 700; }
-
-    /* ── Estimated time ── */
-    .eta-card {
-      background: rgba(16,185,129,0.06); border: 1px solid var(--border-green);
-      border-radius: var(--radius); padding: 16px 20px; margin: 24px 0;
-      display: flex; align-items: center; gap: 12px;
+    .step-node.active {
+      background: var(--primary);
+      border-color: var(--primary-light);
+      color: #03140c;
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.6);
+      transform: scale(1.15);
     }
-    .eta-icon { font-size: 1.5rem; }
-    .eta-label { font-size: 0.78rem; color: var(--text-muted); }
-    .eta-time { font-size: 1.1rem; font-weight: 700; color: var(--green); }
 
-    /* ── Not Found ── */
-    .not-found { text-align: center; padding: 60px 0; }
-    .not-found .icon { font-size: 3rem; margin-bottom: 16px; }
+    .step-node.completed {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--primary);
+      color: var(--primary-light);
+    }
+
+    .step-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+    }
+
+    .step-title.active {
+      color: var(--primary-light);
+    }
+    .step-title.completed {
+      color: var(--text-primary);
+    }
+
+    /* ETA Callout Box */
+    .eta-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(13, 18, 23, 0.9) 100%);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      box-shadow: 0 0 30px var(--primary-subtle);
+    }
+
+    .eta-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #03140c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Quick Service Bar */
+    .service-shortcuts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 28px 0;
+    }
 
     @media (max-width: 480px) {
-      .status-card { padding: 28px 20px; }
-      .step-label { font-size: 0.65rem; }
+      .service-shortcuts {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .tracker-card {
+        padding: 28px 20px;
+      }
+    }
+
+    .service-shortcut-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: center;
+    }
+
+    .service-shortcut-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--primary-border);
+      transform: translateY(-2px);
+    }
+
+    .service-shortcut-btn span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Printable Receipt */
+    @media print {
+      body * { visibility: hidden; }
+      #printable-receipt-card, #printable-receipt-card * { visibility: visible; }
+      #printable-receipt-card {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff;
+        color: #000;
+        padding: 20px;
+      }
     }
   </style>
 </head>
-<body>
+<body class="bg-mesh status-page-wrap">
 
-  <!-- ─ Minimal Navbar ─ -->
-  <nav class="navbar scrolled" style="position:relative;padding:14px 0">
-    <div class="container flex-between">
-      <a href="restaurant.html" class="navbar-logo logo-link restaurant-name"><span>🕯</span> Scan2Serve</a>
-      <a href="menu.html?table=1" class="btn btn-ghost btn-sm">🍽 Order More</a>
-    </div>
-  </nav>
-
-  <div class="status-page">
-    <!-- Not found state -->
-    <div class="status-card" id="not-found-state" style="display:none">
-      <div class="not-found">
-        <div class="icon">🔍</div>
-        <h2 style="font-size:1.5rem;margin-bottom:8px">Order Not Found</h2>
-        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:28px">
-          We couldn't find that order. Please check your order ID.
-        </p>
-        <a href="menu.html?table=1" class="btn btn-green">Browse Menu</a>
-      </div>
-    </div>
-
-    <!-- Order status state -->
-    <div class="status-card" id="order-status-state" style="display:none">
-      <div class="status-restaurant">🕯 Scan2Serve</div>
-      <div class="order-id-badge" id="display-order-id">ORD-XXXXXX</div>
-      <div class="table-info" id="display-table">Table —</div>
-      <div class="customer-name" id="display-customer">—</div>
-
-      <!-- Progress -->
-      <div class="progress-track" id="progress-track">
-        <div class="progress-fill" id="progress-fill" style="width:0"></div>
-        <div class="status-step">
-          <div class="step-circle" id="step-pending"><span>📋</span></div>
-          <div class="step-label" id="label-pending">Order<br>Received</div>
+  <!-- ═════════ MINIMAL NAVBAR ═════════ -->
+  <header class="menu-nav">
+    <div class="menu-nav-container">
+      <a href="restaurant.html" class="brand-badge">
+        <img src="assets/logo.png" alt="Logo" class="brand-badge-img restaurant-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'">
+        <div class="brand-badge-text">
+          <h1 class="restaurant-name">The Royal Spice</h1>
+          <p>Live Order Status</p>
         </div>
-        <div class="status-step">
-          <div class="step-circle" id="step-preparing"><span>👨‍🍳</span></div>
-          <div class="step-label" id="label-preparing">Being<br>Prepared</div>
-        </div>
-        <div class="status-step">
-          <div class="step-circle" id="step-ready"><span>✅</span></div>
-          <div class="step-label" id="label-ready">Ready to<br>Serve</div>
-        </div>
-        <div class="status-step">
-          <div class="step-circle" id="step-served"><span>🍽</span></div>
-          <div class="step-label" id="label-served">Enjoy<br>Your Meal</div>
-        </div>
-      </div>
+      </a>
 
-      <!-- ETA -->
-      <div class="eta-card" id="eta-card">
-        <span class="eta-icon">⏱</span>
-        <div>
-          <div class="eta-label">Estimated Wait Time</div>
-          <div class="eta-time" id="eta-display">20–30 minutes</div>
+      <div class="nav-actions">
+        <div class="table-pill">
+          <span>🪑</span>
+          <span id="nav-table-num">Table 1</span>
         </div>
-      </div>
-
-      <!-- Ordered items -->
-      <div class="ordered-items" id="items-section">
-        <h4>Your Order</h4>
-        <div id="ordered-items-list"></div>
-        <div class="order-total-row">
-          <span style="font-weight:600;font-size:0.9rem">Total Paid</span>
-          <span class="order-total-val" id="display-total">₹0.00</span>
-        </div>
-      </div>
-
-      <!-- Notes -->
-      <div id="notes-section" style="display:none;text-align:left;margin-top:20px">
-        <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;">
-          <div style="font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:4px">📝 Special Instructions</div>
-          <div style="font-size:0.85rem" id="display-notes"></div>
-        </div>
-      </div>
-
-      <!-- Actions -->
-      <div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap">
-        <a href="menu.html" id="order-more-link" class="btn btn-outline" style="flex:1;justify-content:center">
+        <a href="menu.html" id="order-more-nav-btn" class="btn btn-sm btn-outline">
           + Order More
         </a>
-        <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="location.reload()">
-          🔄 Refresh Status
-        </button>
       </div>
     </div>
+  </header>
 
-    <!-- Loading state -->
-    <div id="loading-state" style="text-align:center;padding:60px">
-      <div class="spinner" style="margin:0 auto 20px"></div>
-      <p style="color:var(--text-muted);font-size:0.9rem">Loading your order...</p>
+  <!-- ═════════ MAIN STATUS TRACKER CONTAINER ═════════ -->
+  <main class="container flex-1 flex items-center justify-center py-10">
+    
+    <!-- Loading State -->
+    <div id="loading-state" class="text-center py-20">
+      <div class="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-slate-400 font-semibold text-sm">Synchronizing live status with kitchen...</p>
     </div>
-  </div>
+
+    <!-- Not Found State -->
+    <div id="not-found-state" class="tracker-card text-center" style="display:none;">
+      <div class="text-5xl mb-4">🔍</div>
+      <h2 class="font-heading font-extrabold text-2xl text-white mb-2">Order Not Located</h2>
+      <p class="text-slate-400 text-sm mb-6">We couldn't find an active ticket with this order ID. It may have been completed or cleared.</p>
+      <a href="menu.html" class="btn btn-primary">Browse Digital Menu</a>
+    </div>
+
+    <!-- Live Active Order State -->
+    <div id="order-active-state" class="tracker-card" style="display:none;">
+      
+      <!-- Card Top: Order ID & Table -->
+      <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
+        <div>
+          <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">Order Ticket ID</span>
+          <div class="font-mono font-extrabold text-base text-brand-400" id="display-order-id">ORD-XXXXX</div>
+        </div>
+        <div class="text-right">
+          <span class="inline-block px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-400 font-mono font-bold text-xs" id="display-table-pill">
+            Table 1
+          </span>
+          <div class="text-[11px] text-slate-400 mt-1" id="display-order-time">Just now</div>
+        </div>
+      </div>
+
+      <!-- ETA Notification Box -->
+      <div class="eta-banner">
+        <div class="eta-icon-wrap" id="eta-icon-element">
+          👨‍🍳
+        </div>
+        <div class="flex-1">
+          <div class="text-xs uppercase font-mono font-bold tracking-wider text-brand-400" id="eta-status-label">Cooking in Progress</div>
+          <div class="font-heading font-extrabold text-lg text-white mt-0.5" id="eta-headline">Chefs are preparing your dishes</div>
+          <div class="text-xs text-slate-400 mt-0.5" id="eta-subtext">Estimated time remaining: <strong class="text-white" id="eta-time-estimate">12–15 mins</strong></div>
+        </div>
+      </div>
+
+      <!-- 4-Stage Animated Timeline Track -->
+      <div class="timeline-track-wrap">
+        <div class="timeline-line-bg"></div>
+        <div class="timeline-line-fill" id="timeline-progress-fill" style="width: 33%;"></div>
+        
+        <div class="timeline-steps">
+          
+          <!-- Step 1: Received -->
+          <div class="timeline-step">
+            <div class="step-node completed" id="node-pending">📋</div>
+            <div class="step-title completed" id="title-pending">Order<br>Received</div>
+          </div>
+
+          <!-- Step 2: Preparing -->
+          <div class="timeline-step">
+            <div class="step-node active" id="node-preparing">👨‍🍳</div>
+            <div class="step-title active" id="title-preparing">In<br>Kitchen</div>
+          </div>
+
+          <!-- Step 3: Ready -->
+          <div class="timeline-step">
+            <div class="step-node" id="node-ready">✨</div>
+            <div class="step-title" id="title-ready">Plated &amp;<br>Ready</div>
+          </div>
+
+          <!-- Step 4: Served -->
+          <div class="timeline-step">
+            <div class="step-node" id="node-served">🍽️</div>
+            <div class="step-title" id="title-served">Served to<br>Table</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Quick Waiter Request Shortcuts -->
+      <div class="border-t border-white/10 pt-4">
+        <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-2">Need Table Service?</div>
+        <div class="service-shortcuts">
+          <button class="service-shortcut-btn" onclick="triggerServiceCall('water')">
+            <span class="text-lg">💧</span>
+            <span>Water</span>
+          </button>
+          <button class="service-shortcut-btn" onclick="triggerServiceCall('waiter')">
+            <span class="text-lg">🙋</span>
+            <span>Call Waiter</span>
+          </button>
+          <button class="service-shortcut-btn" onclick="triggerServiceCall('cutlery')">
+            <span class="text-lg">🧻</span>
+            <span>Napkins</span>
+          </button>
+          <button class="service-shortcut-btn" onclick="triggerServiceCall('bill')">
+            <span class="text-lg">🧾</span>
+            <span>Ask for Bill</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Itemized Receipt Card -->
+      <div class="bg-[#0e141a] border border-white/10 rounded-2xl p-5 mt-6" id="printable-receipt-card">
+        <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/5">
+          <h4 class="font-heading font-bold text-sm text-white">Itemized Order Summary</h4>
+          <span class="text-xs text-brand-400 font-mono font-bold" id="receipt-payment-badge">Cash at Counter</span>
+        </div>
+
+        <div class="space-y-2 mb-4" id="receipt-items-list">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Special Notes if present -->
+        <div id="receipt-notes-box" class="bg-amber-500/10 border-l-2 border-amber-500 p-2.5 rounded text-xs text-amber-200 mb-3" style="display:none;">
+          <strong>Notes:</strong> <span id="receipt-notes-text"></span>
+        </div>
+
+        <!-- Financial Totals -->
+        <div class="border-t border-white/10 pt-3 space-y-1.5 text-xs text-slate-400">
+          <div class="flex justify-between">
+            <span>Subtotal</span>
+            <span id="receipt-subtotal" class="font-mono text-slate-200">₹0.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span>GST (5%)</span>
+            <span id="receipt-tax" class="font-mono text-slate-200">₹0.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Service Charge (5%)</span>
+            <span id="receipt-service" class="font-mono text-slate-200">₹0.00</span>
+          </div>
+          <div class="flex justify-between font-bold text-sm text-white pt-2 border-t border-white/10">
+            <span>Total Amount</span>
+            <span id="receipt-total" class="font-mono text-brand-400 text-base">₹0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Row -->
+      <div class="flex flex-col sm:flex-row gap-3 mt-6">
+        <a href="menu.html" id="bottom-order-more-btn" class="flex-1 btn btn-outline flex items-center justify-center gap-2">
+          <span>+ Add More Items</span>
+        </a>
+        <button onclick="window.print()" class="btn btn-secondary flex items-center justify-center gap-2">
+          <span>🖨️ Print Receipt</span>
+        </button>
+      </div>
+
+    </div>
+
+  </main>
 
   <div class="toast-container"></div>
 
+  <!-- ═════════ SCRIPTS ═════════ -->
+  <script src="js/saas.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/orders.js"></script>
+
   <script>
     const params = new URLSearchParams(window.location.search);
     const orderId = params.get('order');
-    const STATUS_PROGRESS = { pending: 0, preparing: 1, ready: 2, served: 3 };
-    const ETA = {
-      pending:   '25–35 minutes',
-      preparing: '15–20 minutes',
-      ready:     'Being brought to you!',
-      served:    'Enjoy your meal! 🍽'
+    const tableParam = params.get('table') || '1';
+    let pollInterval = null;
+    let lastKnownStatus = '';
+
+    const STATUS_MAP = {
+      pending: {
+        progress: '15%',
+        icon: '📋',
+        statusLabel: 'Order Confirmed',
+        headline: 'Kitchen has received your ticket',
+        subtext: 'Our chef is reviewing and queuing your items.',
+        eta: '20–25 mins'
+      },
+      preparing: {
+        progress: '50%',
+        icon: '👨‍🍳',
+        statusLabel: 'Cooking in Progress',
+        headline: 'Chefs are firing up your dishes',
+        subtext: 'Your food is sizzling in the clay oven and curries.',
+        eta: '10–15 mins'
+      },
+      ready: {
+        progress: '85%',
+        icon: '✨',
+        statusLabel: 'Plated & Hot',
+        headline: 'Your order is ready to serve',
+        subtext: 'Staff is carrying the dishes to your table right now!',
+        eta: '1–2 mins'
+      },
+      served: {
+        progress: '100%',
+        icon: '🍽️',
+        statusLabel: 'Served & Enjoy!',
+        headline: 'Delivered to your table',
+        subtext: 'Enjoy your delicious feast! Bon appétit.',
+        eta: 'Complete'
+      }
     };
 
-    let pollInterval = null;
-
-    async function fetchOrderDetails() {
-      const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
-      try {
-        const response = await fetch(`/api/orders?restaurant=${restId}`);
-        if (!response.ok) throw new Error();
-        const orders = await response.json();
-        const order = orders.find(o => o.id === orderId);
-        if (!order) {
-          show('not-found-state');
-          clearInterval(pollInterval);
-          return;
-        }
-        renderOrder(order);
-      } catch (err) {
-        console.error('Failed to fetch order from server:', err);
-        // Fallback to local storage
-        const order = Orders.getById(orderId);
-        if (order) renderOrder(order);
-      }
-    }
-
-    function init() {
+    document.addEventListener('DOMContentLoaded', () => {
       Orders.load();
+      
+      const navTable = document.getElementById('nav-table-num');
+      if (navTable) navTable.textContent = `Table ${tableParam}`;
+
+      const orderMoreLinks = [document.getElementById('order-more-nav-btn'), document.getElementById('bottom-order-more-btn')];
+      orderMoreLinks.forEach(link => {
+        if (link) link.href = `menu.html?table=${tableParam}&restaurant=${SaasManager.getRestaurantId()}`;
+      });
+
       if (!orderId) {
-        show('not-found-state');
+        showView('not-found-state');
         return;
       }
-      fetchOrderDetails();
-      pollInterval = setInterval(fetchOrderDetails, 5000);
+
+      fetchOrder();
+      pollInterval = setInterval(fetchOrder, 3000);
+    });
+
+    async function fetchOrder() {
+      const restId = SaasManager.getRestaurantId();
+      try {
+        const res = await fetch(`/api/orders?restaurant=${restId}`);
+        if (!res.ok) throw new Error('API error');
+        const orders = await res.json();
+        const order = orders.find(o => o.id === orderId);
+        
+        if (order) {
+          renderOrder(order);
+        } else {
+          // Check local client fallback
+          const localOrder = Orders.getById(orderId);
+          if (localOrder) {
+            renderOrder(localOrder);
+          } else {
+            showView('not-found-state');
+            clearInterval(pollInterval);
+          }
+        }
+      } catch (err) {
+        // Fallback to local
+        const localOrder = Orders.getById(orderId);
+        if (localOrder) {
+          renderOrder(localOrder);
+        }
+      }
     }
 
-    function show(id) {
-      ['loading-state','not-found-state','order-status-state'].forEach(s => {
-        document.getElementById(s).style.display = s === id ? (id === 'order-status-state' ? 'block' : 'flex') : 'none';
+    function showView(id) {
+      ['loading-state', 'not-found-state', 'order-active-state'].forEach(s => {
+        const el = document.getElementById(s);
+        if (el) el.style.display = s === id ? 'block' : 'none';
       });
-      if (id === 'order-status-state') document.getElementById(id).style.display = 'block';
     }
 
     function renderOrder(order) {
-      show('order-status-state');
+      showView('order-active-state');
+
+      // Detect status change for sound/toast
+      if (lastKnownStatus && lastKnownStatus !== order.status) {
+        playStatusChime();
+        showToast(`Order status updated: ${order.status.toUpperCase()}!`, 'success');
+      }
+      lastKnownStatus = order.status;
+
+      // Populate Header details
       document.getElementById('display-order-id').textContent = order.id;
-      document.getElementById('display-table').textContent = `🪑 Table ${order.table}`;
-      document.getElementById('display-customer').textContent = `Hello, ${order.customer} 👋`;
-      document.getElementById('display-total').textContent = '₹' + order.total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const restId = typeof SaasManager !== 'undefined' ? SaasManager.getRestaurantId() : 'loiseaunoir';
-      document.getElementById('eta-display').textContent = ETA[order.status] || '20–30 minutes';
-      document.getElementById('order-more-link').href = `menu.html?restaurant=${restId}&table=${order.table}`;
+      document.getElementById('display-table-pill').textContent = `Table ${order.table || tableParam}`;
+      document.getElementById('display-order-time').textContent = Orders.getTimeAgo(order.timestamp || order.createdAt);
 
-      // Progress
-      const step = STATUS_PROGRESS[order.status];
-      const steps = ['pending','preparing','ready','served'];
-      const widths = ['0%', '33%', '66%', '100%'];
-      document.getElementById('progress-fill').style.width = widths[step];
+      // Populate ETA Banner & Progress
+      const config = STATUS_MAP[order.status] || STATUS_MAP.pending;
+      document.getElementById('timeline-progress-fill').style.width = config.progress;
+      document.getElementById('eta-icon-element').textContent = config.icon;
+      document.getElementById('eta-status-label').textContent = config.statusLabel;
+      document.getElementById('eta-headline').textContent = config.headline;
+      document.getElementById('eta-time-estimate').textContent = config.eta;
 
-      steps.forEach((s, i) => {
-        const circle = document.getElementById('step-' + s);
-        const label = document.getElementById('label-' + s);
-        if (i < step) { circle.className = 'step-circle done'; label.className = 'step-label done'; }
-        else if (i === step) { circle.className = 'step-circle active'; label.className = 'step-label active'; }
-        else { circle.className = 'step-circle'; label.className = 'step-label'; }
+      // Update Step Nodes
+      const steps = ['pending', 'preparing', 'ready', 'served'];
+      const currentIdx = steps.indexOf(order.status);
+
+      steps.forEach((s, idx) => {
+        const node = document.getElementById(`node-${s}`);
+        const title = document.getElementById(`title-${s}`);
+        if (!node || !title) return;
+
+        node.className = 'step-node';
+        title.className = 'step-title';
+
+        if (idx < currentIdx) {
+          node.classList.add('completed');
+          title.classList.add('completed');
+        } else if (idx === currentIdx) {
+          node.classList.add('active');
+          title.classList.add('active');
+        }
       });
 
-      // Hide ETA if served
-      if (order.status === 'served') {
-        document.getElementById('eta-card').style.background = 'rgba(76,175,130,0.06)';
-        document.getElementById('eta-card').style.borderColor = 'rgba(76,175,130,0.3)';
+      // Populate Receipt Items
+      const itemsList = document.getElementById('receipt-items-list');
+      if (itemsList && order.items) {
+        itemsList.innerHTML = order.items.map(item => `
+          <div class="flex justify-between items-center text-xs py-1 border-b border-white/5">
+            <span class="text-slate-300">${item.qty}× ${item.name}</span>
+            <span class="font-mono text-slate-200">${formatPrice(item.price * item.qty)}</span>
+          </div>
+        `).join('');
       }
-
-      // Items
-      document.getElementById('ordered-items-list').innerHTML = order.items.map(i => `
-        <div class="ordered-item">
-          <span class="item-name">${i.qty}× ${i.name}</span>
-          <span class="item-total">₹${(i.price * i.qty).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
-        </div>
-      `).join('');
 
       // Notes
+      const notesBox = document.getElementById('receipt-notes-box');
+      const notesText = document.getElementById('receipt-notes-text');
       if (order.notes) {
-        document.getElementById('notes-section').style.display = 'block';
-        document.getElementById('display-notes').textContent = order.notes;
+        notesBox.style.display = 'block';
+        notesText.textContent = order.notes;
+      } else {
+        notesBox.style.display = 'none';
       }
 
-      // Auto refresh if not served
-      if (order.status !== 'served') {
-        setTimeout(() => { Orders.load(); renderOrder(Orders.getById(orderId) || order); }, 15000);
-      }
+      // Totals
+      document.getElementById('receipt-payment-badge').textContent = order.paymentMethod || 'Cash at Counter';
+      document.getElementById('receipt-subtotal').textContent = formatPrice(order.subtotal);
+      document.getElementById('receipt-tax').textContent = formatPrice(order.tax);
+      document.getElementById('receipt-service').textContent = formatPrice(order.service);
+      document.getElementById('receipt-total').textContent = formatPrice(order.total);
     }
 
-    // Start
-    setTimeout(() => init(), 600);
+    // Audio chime using Web Audio API Synth (no missing external audio files!)
+    function playStatusChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15); // A5
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    async function triggerServiceCall(type) {
+      const restId = SaasManager.getRestaurantId();
+      try {
+        await fetch('/api/service-call', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            restaurant: restId,
+            table: tableParam,
+            type: type
+          })
+        });
+      } catch (e) {}
+      showToast(`Request sent for Table ${tableParam}! Waiter notified.`, 'success');
+    }
   </script>
 </body>
 </html>
