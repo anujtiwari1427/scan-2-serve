@@ -123,7 +123,7 @@ const SaasManager = {
       });
 
       document.querySelectorAll('.restaurant-logo').forEach(img => {
-        if (profile.logo) {
+        if (profile.logo && profile.logo !== 'assets/logo.png') {
           img.src = profile.logo;
           img.alt = profile.name;
         }

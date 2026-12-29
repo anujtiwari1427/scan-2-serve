@@ -34,27 +34,26 @@
       #menuCategoriesWrap .justify-between{flex-wrap:wrap;gap:10px}
     }
   </style>
+<link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="css/brand.css">
+  <link rel="stylesheet" href="css/workspace.css">
 </head>
 <body class="bg-mesh font-body text-slate-200 antialiased selection:bg-brand-500 selection:text-black">
 
   <!-- Top bar -->
   <header class="fixed top-0 w-full z-40 bg-[#080b0e]/85 backdrop-blur-xl border-b border-white/10">
     <div class="flex justify-between items-center h-16 px-6 max-w-7xl mx-auto">
-      <a href="index.html" class="flex items-center gap-3">
-        <img alt="Scan2Serve Logo" class="h-8 w-8 object-contain rounded-full border border-brand-500/30" src="assets/logo.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'"/>
-        <span class="font-heading font-extrabold text-lg text-white">Scan2Serve <span class="text-xs font-mono font-bold text-brand-400 px-2 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/20 ml-1">Owner Console</span></span>
-      </a>
-      <div class="flex items-center gap-4">
-        <a href="index.html" class="text-xs font-semibold text-slate-400 hover:text-white transition-colors">Back to Home</a>
-        <button id="logoutBtn" style="display:none;" onclick="ownerLogout()" class="text-xs bg-red-950/40 text-red-400 border border-red-500/20 px-3 py-1 rounded-md hover:bg-red-950/60 transition-all font-semibold">Logout</button>
+<a class="wordmark" href="index.html">Scan2Serve</a><div class="flex items-center gap-4">
+  <button id="logoutBtn" style="display:none;" onclick="ownerLogout()" class="text-xs bg-red-950/40 text-red-400 border border-red-500/20 px-3 py-1 rounded-md hover:bg-red-950/60 transition-all font-semibold">Logout</button>
       </div>
     </div>
   </header>
 
   <!-- Login/Register Card -->
   <div id="authSection" class="min-h-screen pt-24 pb-12 flex justify-center items-center px-4">
+    <div class="signin-art"><h2>Your restaurant,<br>your way.</h2><p>Manage your menu, update your details and print QR codes for every table.</p></div>
     <div class="w-full max-w-md glass-panel rounded-3xl p-8 shadow-2xl">
-      <div class="flex justify-between border-b border-white/10 mb-6">
+      <h1 class="signin-title">Owner console</h1><div class="flex justify-between border-b border-white/10 mb-6">
         <button onclick="switchAuthTab('login')" id="loginTabBtn" class="flex-1 pb-3 text-center border-b-2 border-brand-500 text-brand-400 font-heading font-bold text-base">Sign In</button>
         <button onclick="switchAuthTab('register')" id="registerTabBtn" class="flex-1 pb-3 text-center border-b-2 border-transparent text-slate-400 hover:text-white font-heading font-bold text-base">Register Restaurant</button>
       </div>
@@ -63,7 +62,7 @@
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="space-y-4">
           <div>
-            <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant Slug (ID)</label>
+            <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant ID</label>
             <input type="text" id="loginSlug"  placeholder="e.g. royalspice" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
           <div>
@@ -73,10 +72,10 @@
           <button type="submit" class="w-full btn btn-primary flex items-center justify-center font-bold mt-2">Sign In to Console →</button>
         </div>
 
-        <div class="mt-4 p-3 bg-white/[0.03] border border-white/5 rounded-xl text-center">
+        <div class="demo-credentials-box mt-4 p-3 bg-white/[0.03] border border-white/5 rounded-xl text-center">
           <div class="text-[11px] text-slate-400 mb-1">Demo Access: <strong class="text-white">royalspice / owner123</strong></div>
           <button type="button" onclick="handleQuickDemoOwnerLogin()" class="w-full text-xs font-mono font-bold py-1.5 rounded bg-brand-500/10 text-brand-400 border border-brand-500/20 hover:bg-brand-500/20">
-            ⚡ 1-Click Demo Owner Login
+             Explore demo restaurant
           </button>
         </div>
       </form>
@@ -85,7 +84,7 @@
       <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;">
         <div class="space-y-4">
           <div>
-            <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant Slug (ID)</label>
+            <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant ID</label>
             <input type="text" id="regSlug" placeholder="e.g. spicebazaar (letters/numbers only)" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
           <div>
@@ -100,13 +99,13 @@
             <div>
               <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Theme Accent Color</label>
               <div class="flex items-center gap-2">
-                <input type="color" id="regColor" value="#10b981" class="w-10 h-10 border border-white/10 rounded cursor-pointer bg-transparent"/>
+                <input type="color" id="regColor" value="#ff713d" class="w-10 h-10 border border-white/10 rounded cursor-pointer bg-transparent"/>
                 <span class="text-xs text-slate-400 select-none">Accent</span>
               </div>
             </div>
             <div>
               <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Password</label>
-              <input type="password" id="regPassword" minlength="8" placeholder="••••••••" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
+              <input type="password" id="regPassword" minlength="8" placeholder="At least 8 characters" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
             </div>
           </div>
           <button type="submit" class="w-full btn btn-primary flex items-center justify-center font-bold mt-2">Create Restaurant Profile</button>
@@ -127,28 +126,28 @@
 
       <nav class="space-y-1">
         <button onclick="showDashTab('branding')" id="sidebar-branding" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl border-l-4 border-transparent hover:bg-white/5 transition-all text-xs font-semibold">
-          <span>🎨</span> Branding &amp; Logo
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h6m4 0h8M3 18h10m4 0h4M9 3h4v6H9zM13 15h4v6h-4z"/></svg> Profile
         </button>
         <button onclick="showDashTab('menu')" id="sidebar-menu" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl border-l-4 border-transparent hover:bg-white/5 transition-all text-xs font-semibold">
-          <span>🍽️</span> Menu Catalog
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 17h20M4 17a8 8 0 1 1 16 0M12 9V6m-2 0h4M4 21h16"/></svg> Menu catalog
         </button>
         <button onclick="showDashTab('tables')" id="sidebar-tables" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl border-l-4 border-transparent hover:bg-white/5 transition-all text-xs font-semibold">
-          <span>🪑</span> Table QR Studio
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Table codes
         </button>
         <button onclick="showDashTab('billing')" id="sidebar-billing" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl border-l-4 border-transparent hover:bg-white/5 transition-all text-xs font-semibold">
-          <span>💳</span> Subscription Plan
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5h20v14H2zM2 10h20M6 15h4"/></svg> Plans
         </button>
       </nav>
 
       <div class="mt-8 border-t border-white/10 pt-4 space-y-2">
         <a id="previewBtn" target="_blank" href="restaurant.html" class="w-full flex items-center justify-center gap-2 text-center text-xs bg-emerald-950/20 text-emerald-400 border border-emerald-500/20 px-3 py-2 rounded-xl hover:bg-emerald-950/40 transition-all font-semibold">
-          <span>↗️</span> Public Restaurant
+           Restaurant
         </a>
         <a id="menuBtn" target="_blank" href="menu.html?table=1" class="w-full flex items-center justify-center gap-2 text-center text-xs bg-brand-500/10 text-brand-400 border border-brand-500/20 px-3 py-2 rounded-xl hover:bg-brand-500/20 transition-all font-semibold">
-          <span>📱</span> Diner QR Menu
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 21h2M21 14v1"/></svg> Menu
         </a>
         <a id="dashboardBtn" target="_blank" href="admin.html" class="w-full flex items-center justify-center gap-2 text-center text-xs bg-white/5 text-slate-300 border border-white/10 px-3 py-2 rounded-xl hover:bg-white/10 transition-all font-semibold">
-          <span>👨‍🍳</span> Kitchen KDS Screen
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 15a5 5 0 0 1 1-10 6 6 0 0 1 10 0 5 5 0 0 1 1 10v6H6zM6 17h12"/></svg> Kitchen
         </a>
       </div>
     </aside>
@@ -159,7 +158,7 @@
       <!-- TAB 1: Branding -->
       <section id="tab-branding" class="space-y-6" style="display:none;">
         <div>
-          <h2 class="font-heading text-2xl font-bold text-white">Restaurant Presentation &amp; Theme</h2>
+          <h2 class="font-heading text-2xl font-bold text-white">Restaurant profile</h2>
           <p class="text-xs text-slate-400">Update how your brand and colors appear to guests on their smartphones.</p>
         </div>
 
@@ -186,7 +185,7 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Logo Asset Path</label>
+              <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Logo URL</label>
               <input type="text" id="brandLogo" placeholder="assets/logo.png" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
             </div>
           </div>
@@ -197,11 +196,11 @@
         </div>
       </section>
 
-      <!-- TAB 2: Menu Catalog -->
+      <!-- TAB 2: Menu catalog -->
       <section id="tab-menu" class="space-y-6" style="display:none;">
         <div class="flex justify-between items-center flex-wrap gap-4">
           <div>
-            <h2 class="font-heading text-2xl font-bold text-white">Menu Catalog</h2>
+            <h2 class="font-heading text-2xl font-bold text-white">Menu catalog</h2>
             <p class="text-xs text-slate-400">Manage categories, dishes, descriptions, and pricing.</p>
           </div>
           <button onclick="openAddItemModal()" class="btn btn-sm btn-primary">
@@ -281,19 +280,19 @@
           <div class="flex gap-4 flex-wrap mt-1">
             <label class="flex items-center gap-1.5 text-xs cursor-pointer text-slate-300">
               <input type="checkbox" id="badgeVeg" class="rounded border-white/10 bg-white/5 text-emerald-500"/>
-              🟢 Veg
+               Veg
             </label>
             <label class="flex items-center gap-1.5 text-xs cursor-pointer text-slate-300">
               <input type="checkbox" id="badgeNonVeg" class="rounded border-white/10 bg-white/5 text-red-500"/>
-              🔴 Non-Veg
+               Non-Veg
             </label>
             <label class="flex items-center gap-1.5 text-xs cursor-pointer text-slate-300">
               <input type="checkbox" id="badgeSpicy" class="rounded border-white/10 bg-white/5 text-orange-500"/>
-              🌶️ Spicy
+               Spicy
             </label>
             <label class="flex items-center gap-1.5 text-xs cursor-pointer text-slate-300">
               <input type="checkbox" id="badgePopular" class="rounded border-white/10 bg-white/5 text-yellow-500"/>
-              ⭐ Bestseller
+               Bestseller
             </label>
           </div>
         </div>
@@ -427,8 +426,8 @@
       document.getElementById('brandName').value = profile.name;
       document.getElementById('brandDesc').value = profile.description || '';
       for(const key of ['phone','hours','address'])document.getElementById(key).value=profile[key]||''
-      document.getElementById('brandColor').value = profile.themeColor || '#10b981';
-      document.getElementById('brandColorHex').textContent = (profile.themeColor || '#10b981').toUpperCase();
+      document.getElementById('brandColor').value = profile.themeColor || '#ff713d';
+      document.getElementById('brandColorHex').textContent = (profile.themeColor || '#ff713d').toUpperCase();
       document.getElementById('brandLogo').value = profile.logo || 'assets/logo.png';
 
       // Links
@@ -453,6 +452,7 @@
         if (section) section.style.display = t === tabId ? 'block' : 'none';
         if (btn) btn.classList.toggle('active', t === tabId);
       });
+      document.querySelectorAll('#dashboardSection nav button').forEach(b=>b.setAttribute('aria-pressed',b.id==='sidebar-'+tabId))
       if (tabId === 'tables') renderOwnerTablesGrid();
     }
 
@@ -490,7 +490,7 @@
         html += `
           <div class="glass-panel p-6 rounded-2xl">
             <h3 class="font-heading font-bold text-lg text-white mb-4 flex items-center gap-2">
-              <span>${cat.icon || '🍽️'}</span> ${escapeText(cat.label)}
+               ${escapeText(cat.label)}
             </h3>
             <div class="space-y-3">
               ${cat.items.map(item => `

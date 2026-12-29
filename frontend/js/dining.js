@@ -47,8 +47,8 @@ const image = (i) =>
   i.image
     ? '<img loading="lazy" alt="" src="' +
       esc(i.image) +
-      "\" onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{className:'placeholder',textContent:'S2S'}))\">"
-    : '<span class="placeholder">S2S</span>';
+      "\" onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{className:'placeholder',textContent:''}))\">"
+    : '<span class="placeholder"></span>';
 async function api(path, body) {
   const res = await fetch("/api/" + path, {
     signal: AbortSignal.timeout(12000),
@@ -109,7 +109,7 @@ function tools() {
       ? '<button id="table">' +
         (table ? "Table " + table : "Select table") +
         " ▾</button>"
-      : "") + '<button id="service">Service</button>';
+      : "") + '<button id="service">Get help</button>';
   if ($("#table")) $("#table").onclick = () => selectTable();
   $("#service").onclick = () => (table ? service() : selectTable(service));
   if ($("#last"))
@@ -121,7 +121,7 @@ function service() {
   sheet(
     "<small>Table " +
       table +
-      '</small><h2>Request service</h2><div class="requests">' +
+      '</small><h2>How can we help?</h2><div class="requests">' +
       Object.entries({
         waiter: "Call waiter",
         water: "Water",
@@ -178,8 +178,8 @@ function openMenu() {
   cart = (read(cartKey()) || []).filter(
     (i) => dish(i.id) && !dish(i.id).outOfStock,
   );
-  content.innerHTML = `<div class="cover"><small>Dine in</small><h1>${esc(profile.name)}</h1><div id="last"></div></div>
- <div class="filters"><div class="row"><input id="search" aria-label="Search dishes" placeholder="Search dishes or ingredients" type="search">
+  content.innerHTML = `<div class="cover"><small>Table menu</small><h1>${esc(profile.name)}</h1><div id="last"></div></div>
+ <div class="filters"><div class="row"><input id="search" aria-label="Search dishes" placeholder="Search the menu" type="search">
  <select id="filter" aria-label="Filter dishes"><option value="">All dishes</option><option value="veg">Vegetarian</option><option value="nonveg">Non-veg</option><option value="popular">Popular</option><option value="chef">Chef’s picks</option><option value="spicy">Spicy</option></select></div>
  <div id="cats"><button data-key="" aria-pressed="true">All</button>${Object.entries(
    menu,
@@ -191,8 +191,12 @@ function openMenu() {
    .join("")}</div></div>
  <section id="results"></section><button class="btn" id="basket" hidden></button>`;
   tools();
-  $("#search").oninput = render;
-  $("#filter").onchange = render;
+  $("#search").oninput = () => {
+    render();
+    if ($(".filters").getBoundingClientRect().top < 1)
+      $(".filters").scrollIntoView();
+  };
+  $("#filter").onchange = $("#search").oninput;
   $("#cats").onclick = (e) => {
     if (!e.target.matches("button")) return;
     category = e.target.dataset.key;
@@ -237,7 +241,7 @@ function render() {
     if (!matches.length) continue;
     html += `<h2>${esc(c.label)}</h2><div class="grid">${matches
       .map(
-        (i) => `<article class="dish">
+        (i) => `<article class="dish" data-sold="${!!i.outOfStock}">
  <button class="detail" data-detail="${esc(i.id)}">${image(i)}<div><small>${labels(i)}</small><h3>${esc(i.name)}</h3><p>${esc(i.desc)}</p></div></button>
  <div class="row"><b>${money(i.price)}</b>${stepper(i)}</div></article>`,
       )
@@ -256,8 +260,8 @@ function render() {
 function basket() {
   const count = cart.reduce((a, i) => a + i.qty, 0);
   $("#basket").hidden = !count;
-  $("#basket").textContent =
-    "Review order (" + count + ")   ·   " + money(totals().total) + "   →";
+  $("#basket").innerHTML =
+    `<span>${count} ${count === 1 ? "item" : "items"} · ${money(totals().total)}</span> <b>Review order →</b>`;
 }
 function totals() {
   const subtotal =
@@ -274,7 +278,7 @@ document.addEventListener("click", (e) => {
   if (detail) {
     const i = dish(detail.dataset.detail);
     sheet(
-      `<small>${labels(i)}</small><h2>${esc(i.name)}</h2><p>${esc(i.desc)}</p><p>${esc([i.prepTime, i.calories].filter(Boolean).join(" · "))}</p><p>Allergens — ${esc(i.allergens?.join(", ") || "Ask the staff for details")}</p><div class="row">${money(i.price)}${stepper(i)}</div>`,
+      `${image(i)}<small>${labels(i)}</small><h2>${esc(i.name)}</h2><p>${esc(i.desc)}</p><p>${esc([i.prepTime, i.calories].filter(Boolean).join(" · "))}</p><p>Allergens — ${esc(i.allergens?.join(", ") || "Ask the staff for details")}</p><div class="row">${money(i.price)}${stepper(i)}</div>`,
     );
   }
   const change = e.target.dataset.change;
@@ -370,7 +374,17 @@ async function track() {
           ready: "Ready to serve",
           served: "Served",
         };
-        content.innerHTML = `<article class="receipt"><small>Table ${esc(table)} · ${esc(profile.name)}</small><h1 aria-live="polite">${stages[order.status]}</h1><progress max="4" value="${Object.keys(stages).indexOf(order.status) + 1}"></progress>
+        content.innerHTML = `<article class="receipt"><small>Table ${esc(table)} · ${esc(profile.name)}</small><h1 aria-live="polite">${stages[order.status]}</h1><ol class="timeline" aria-label="Order progress">${[
+          "Received",
+          "Cooking",
+          "Ready",
+          "Served",
+        ]
+          .map((label, index) => {
+            const current = Object.keys(stages).indexOf(order.status);
+            return `<li class="${index <= current ? "reached" : ""}" ${index === current ? 'aria-current="step"' : ""}>${label}</li>`;
+          })
+          .join("")}</ol>
  <p>Order #${esc(order.id.slice(-6))} · ${new Date(order.timestamp).toLocaleTimeString()}</p>
  ${order.items.map((i) => '<div class="row"><span>' + i.qty + " × " + esc(i.name) + "</span>" + money(i.qty * i.price) + "</div>").join("")}
  <p>${esc(order.notes)}</p>${summary(order)}<p>${esc(order.paymentMethod)}</p>
@@ -400,6 +414,9 @@ async function start() {
     if (profile.logo && profile.logo !== "assets/logo.png") {
       const logo = new Image(38, 38);
       logo.src = profile.logo;
+      logo.className = "restaurant-icon";
+      logo.alt = "";
+      logo.onerror = () => logo.remove();
       $(".brand").prepend(logo);
     }
     if (profile.themeColor)
