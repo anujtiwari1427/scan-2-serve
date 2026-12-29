@@ -12,8 +12,17 @@ let currentMenuFilter = "all";
 let searchFilter = "";
 
 const tenant = new URLSearchParams(location.search).get("restaurant");
+const role =
+  new URLSearchParams(location.search).get("role") === "owner"
+    ? "owner"
+    : "kitchen";
 const staffUrl = (path) =>
-  "/api/" + path + "?restaurant=" + encodeURIComponent(tenant || "");
+  "/api/" +
+  path +
+  "?restaurant=" +
+  encodeURIComponent(tenant || "") +
+  "&role=" +
+  role;
 let catalog = {};
 document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("login-id").value = tenant || "";
@@ -26,6 +35,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
     catalog = profile.menu;
+    document.getElementById("signed-user").textContent =
+      profile.username || "Owner";
+    document.querySelector(".restaurant-name").textContent = profile.name;
     document.getElementById("admin-login-screen").style.display = "none";
     document.getElementById("admin-layout").style.display = "flex";
     initClock();
@@ -50,7 +62,15 @@ async function handleLogin() {
     const res = await fetch("/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, password }),
+      body: JSON.stringify({
+        id,
+        password,
+        role: "kitchen",
+        username: document
+          .getElementById("login-user")
+          .value.trim()
+          .toLowerCase(),
+      }),
     });
     if (res.ok) {
       location.replace("admin.html?restaurant=" + encodeURIComponent(id));
@@ -61,11 +81,12 @@ async function handleLogin() {
 }
 function handleQuickDemoLogin() {
   document.getElementById("login-id").value = "royalspice";
+  document.getElementById("login-user").value = "demo";
   document.getElementById("login-pass").value = "admin123";
   handleLogin();
 }
 async function handleLogout() {
-  await fetch("/api/logout", {
+  await fetch(staffUrl("logout"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: "{}",
@@ -212,26 +233,12 @@ function switchTab(tabId) {
 async function syncOrders() {
   const restId = tenant;
   try {
-    const res = await fetch(`/api/orders?restaurant=${restId}`);
+    const res = await fetch(staffUrl("orders"));
     if (res.ok) {
       document.getElementById("connection").textContent = "";
       const orders = await res.json();
 
-      // Check for incoming new order
-      const pendingOrders = orders.filter((o) => o.status === "pending");
-      if (
-        previousOrderCount !== null &&
-        pendingOrders.length > previousOrderCount
-      ) {
-        playOrderChime();
-        showToast(" New order received from dining table!", "info");
-      }
-      previousOrderCount = pendingOrders.length;
-
-      Orders.list = orders;
-      renderKDSBoard();
-      updateKPISummaries();
-      renderTableFloorPlan();
+      applyTickets(orders);
     } else if (res.status === 401 || res.status === 403) location.reload();
     else throw Error();
   } catch (err) {
@@ -295,14 +302,71 @@ async function resolveServiceCall(callId) {
   }
 }
 
-function startLiveRefresh() {
-  if (refreshInterval) clearInterval(refreshInterval);
-  refreshInterval = setInterval(() => {
-    syncOrders();
-    syncServiceCalls();
-  }, 3500);
-}
+function applyTickets(orders) {
+  // Check for incoming new order
+  const pendingOrders = orders.filter((o) => o.status === "pending");
+  if (
+    previousOrderCount !== null &&
+    pendingOrders.length > previousOrderCount
+  ) {
+    playOrderChime();
+    showToast(" New order received from dining table!", "info");
+  }
+  previousOrderCount = pendingOrders.length;
 
+  Orders.list = orders;
+  renderKDSBoard();
+  updateKPISummaries();
+  renderTableFloorPlan();
+}
+function startLiveRefresh() {
+  let stream;
+  const status = document.getElementById("connection");
+  function connect() {
+    if (document.hidden || stream) return;
+    if (!window.EventSource) {
+      fallback();
+      return;
+    }
+    stream = new EventSource(staffUrl("live"));
+    stream.onmessage = (e) => {
+      clearInterval(refreshInterval);
+      refreshInterval = null;
+      status.textContent = "";
+      const state = JSON.parse(e.data);
+      applyTickets(state.orders);
+      renderServiceAlertsBar(state.calls);
+      if (JSON.stringify(catalog) !== JSON.stringify(state.menu)) {
+        catalog = state.menu;
+        renderAdminMenuTable();
+      }
+    };
+    stream.onerror = fallback;
+  }
+  function fallback() {
+    if (refreshInterval || document.hidden) return;
+    status.textContent = "Reconnecting…";
+    refreshInterval = setInterval(() => {
+      syncOrders();
+      syncServiceCalls();
+    }, 5000);
+  }
+  function close() {
+    stream?.close();
+    stream = null;
+    clearInterval(refreshInterval);
+    refreshInterval = null;
+  }
+  document.addEventListener("visibilitychange", () =>
+    document.hidden ? close() : connect(),
+  );
+  window.addEventListener("pagehide", close);
+  window.addEventListener("pageshow", connect);
+  setInterval(() => {
+    if (!document.hidden) renderKDSBoard();
+  }, 60000);
+  connect();
+}
 // ── Search & Filter ──
 function initSearch() {
   const searchInput = document.getElementById("order-search-input");

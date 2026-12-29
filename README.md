@@ -1,24 +1,30 @@
 # Scan2Serve
 
-Scan2Serve connects a table QR menu to an Express kitchen board. Guests can order without accounts, request service, and follow a ticket from receipt through service.
+QR menus, kitchen tickets, table service and optional Razorpay Checkout.
 
-## Run locally
+## Restaurant setup
 
-Use Node.js 22 or newer. Run `npm ci`, then `npm start`. Open [the home page](http://localhost:3000/). Run `npm test` for API tests using a temporary directory.
+1. [Create a restaurant](https://scan-2-serve.vercel.app/owner.html?action=register). The owner uses a restaurant ID and password. Replace the starter menu and check pricing, GST, photos and dietary information before service.
+2. Open **Staff & payments**. Give each kitchen worker an individual staff ID and password. Share the restaurant ID and [kitchen login](https://scan-2-serve.vercel.app/admin.html). Staff can update stock, service calls and order stages. Owners can reset credentials or revoke access. Both actions expire that user’s kitchen sessions. Owner and kitchen sessions use separate cookies.
+3. Open **Table codes** on the production domain and print the QR codes. A code links to a restaurant and table. It does not prove physical presence.
+4. Orders placed for counter payment appear immediately. Guests should keep receipt links private. Server-sent events update the kitchen and receipts, with periodic revalidation across instances and polling if the connection drops.
 
-- [Restaurant setup](http://localhost:3000/owner.html?action=register) creates a restaurant ID and password. Use these credentials for both the owner console and kitchen. Creating a restaurant starts it with the sample catalog. Review dishes, dietary labels, prices, allergens and photos before use.
-- [Owner console](http://localhost:3000/owner.html) manages branding, contact details, the menu and printable QR codes for tables 1–50. Open it on the address guests will use before printing. A localhost QR code only works on the host device.
-- [Sample guest menu](http://localhost:3000/menu.html?restaurant=royalspice&table=4) opens table 4. [Kitchen](http://localhost:3000/admin.html?restaurant=royalspice) offers a demo login. The built-in restaurant IDs royalspice and loiseaunoir have public demo access. Never use them for private orders.
-- The kitchen polls every 3.5 seconds. The guest receipt polls every 4 seconds until served. Keep the receipt link private. Anyone with the full link can view that order.
+Public samples royalspice and loiseaunoir use shared demo access. They cannot connect merchant accounts or add staff. Never enter private data in the demo.
 
-## Operating limits
+## Razorpay
 
-Use a single Node process with a persistent, writable volume. The default data directory is `data/`. Set `SCAN_DATA_DIR` to override it. Back up existing data before upgrading. On startup, existing restaurant passwords are migrated to salted hashes. Sessions expire after 12 hours or on process restart. Old predictable receipt links are no longer supported.
+Use a separate account for each restaurant. Set automatic payment capture in Razorpay. In the owner console, open **Staff & payments → Connect or update Razorpay**. Copy the webhook URL into the corresponding Razorpay dashboard mode and enable payment.captured and order.paid. Set a long random webhook secret. Enter the same secret, key ID and key secret in the owner form. Keys are checked against the Orders API. The webhook must be configured separately.
 
-The Vercel configuration uses temporary storage. Separate instances do not share orders or sessions. Use a shared database and session store before operating across instances. For public use, add staff roles, rate limits, table authorization, HTTPS, backups and retention controls. The demo accounts and public order endpoints are intended for evaluation.
+Use test credentials first and verify a full order and webhook delivery. Test tickets are marked as test payments. For real payments, enable an activated live account and live webhook, disable test checkout and connect the live keys. Avoid changing credentials with payments outstanding. The server creates INR orders in paise and checks callback signatures and captured payment details or signed webhook events. Unconfirmed payments never appear as kitchen tickets. Reconcile any provider disputes, refunds or missing callbacks in Razorpay. The app assumes 5% GST and adds no service fee. Confirm local tax settings before use.
 
-Checkout uses pay at counter. The displayed 5% GST is an application default. Verify tax settings before accepting real orders. There is no automatic service charge, payment collection, subscription billing, reservation database or SMS confirmation. A restaurant can publish a telephone number for reservations. Plan prices and the sales calculator are illustrative.
+## Run and test
 
-## Frontend
+Use Node 24, npm ci, npm test and npm start. Open http://localhost:3000. Tests use temporary SQLite files and mock provider responses. Local databases in data/ are unencrypted. Use test credentials locally. On first access the local adapter imports prior hashed restaurant records, orders and calls from the old JSON files. Back up your files first. Temporary records from older Vercel instances cannot be recovered automatically.
 
-The public pages use local CSS and JavaScript. Dish photos can use external URLs and have a text fallback. QRCode.js is bundled under its MIT license in `frontend/js/qr.js`. Staff utility styles are compiled from Tailwind CSS 3. Additional kitchen styles are in `frontend/css/admin.css`.
+## Hosting
+
+Vercel requires a private Blob store connected via BLOB_READ_WRITE_TOKEN and a sensitive SCAN_DATABASE_KEY containing 32 random bytes encoded as 64 hex characters. Use different keys for preview and production. Keep a secure recovery copy when provisioning keys. Never replace an active key without first migrating the encrypted snapshots. Without the key, existing data cannot be decrypted.
+
+Each restaurant has a SQLite database. Serverless workers open an isolated temporary copy and commit compressed, authenticated encrypted snapshots to private storage before acknowledging a write. Reads bypass CDN caching. Conditional writes check the previous ETag and retry a conflicting transaction. Sessions are stored as token hashes and expire after 12 hours. No shared-storage fallback to temporary files is enabled.
+
+This design is for small deployments. Each commit replaces a restaurant snapshot. Monitor storage operations, transfer, snapshot size and contention. Set up independent backups and migrate to a managed transactional database before heavy traffic. Restrict public access to trusted table locations, add rate limits and review account recovery, retention and operational monitoring before broader rollout.

@@ -134,6 +134,10 @@
         <button onclick="showDashTab('tables')" id="sidebar-tables" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl border-l-4 border-transparent hover:bg-white/5 transition-all text-xs font-semibold">
           <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Table codes
         </button>
+        <button onclick="showDashTab('manage')" id="sidebar-manage" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5">
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="7" r="4"/><path d="M2 21v-2a8 6 0 0116 0v2M19 5v6m-3-3h6"/></svg>
+          Staff &amp; payments
+        </button>
         <button onclick="showDashTab('billing')" id="sidebar-billing" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl border-l-4 border-transparent hover:bg-white/5 transition-all text-xs font-semibold">
           <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5h20v14H2zM2 10h20M6 15h4"/></svg> Plans
         </button>
@@ -232,6 +236,37 @@
         </div>
       </section>
 
+      <section id="tab-manage" class="space-y-6" style="display:none">
+        <h2 class="font-heading font-bold">Staff &amp; payments</h2>
+        <p id="manage-result" role="status">Loading settings…</p>
+        <div class="glass-panel p-6" id="staff-panel" hidden>
+          <h3>Kitchen access</h3>
+          <p>Staff can manage tickets, service calls and stock. Give each person their own ID and password. Resetting a password signs them out.</p>
+          <a id="staff-url" target="_blank" rel="noopener">Open staff sign in →</a>
+          <div id="staff-list"></div>
+          <form id="staff-form">
+            <label>Staff ID<input name="username" placeholder="e.g. cook-1" pattern="[a-z0-9_\-]{1,64}" required autocomplete="off"></label>
+            <label>New password<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+            <button class="btn btn-primary" type="submit">Create staff account</button>
+          </form>
+        </div>
+        <div class="glass-panel p-6" id="pay-panel" hidden>
+          <h3>Online payments</h3>
+          <p id="payment-state"></p>
+          <button id="payment-toggle" class="btn btn-outline" hidden></button>
+          <details><summary>Connect or update Razorpay</summary>
+            <p>Use this restaurant’s Razorpay account. Enable automatic capture. Add the webhook URL below for payment.captured and order.paid. Use the same webhook secret here and in Razorpay.</p>
+            <input id="webhook-url" aria-label="Webhook URL" readonly onclick="this.select()">
+            <a href="https://dashboard.razorpay.com/" target="_blank" rel="noopener noreferrer">Open Razorpay dashboard →</a>
+            <form id="payment-form" autocomplete="off">
+              <label>Key ID<input name="keyId" required placeholder="rzp_live_… or rzp_test_…"></label>
+              <label>Key secret<input name="secret" type="password" required autocomplete="new-password"></label>
+              <label>Webhook secret<input name="webhook" type="password" required minlength="16" autocomplete="new-password"></label>
+              <button class="btn btn-primary">Verify keys and enable payments</button>
+            </form>
+          </details>
+        </div>
+      </section>
       <!-- TAB 4: Billing -->
       <section id="tab-billing" class="space-y-6" style="display:none;">
         <h2 class="text-2xl text-white">Plans</h2>
@@ -433,7 +468,7 @@
       // Links
       document.getElementById('previewBtn').href = `restaurant.html?restaurant=${profile.id}`;
       document.getElementById('menuBtn').href = `menu.html?table=1&restaurant=${profile.id}`;
-      document.getElementById('dashboardBtn').href = `admin.html?restaurant=${profile.id}`;
+      document.getElementById('dashboardBtn').href = `admin.html?role=owner&restaurant=${profile.id}`;
 
       showDashTab('branding');
       renderMenuCatalog();
@@ -446,7 +481,7 @@
     }
 
     function showDashTab(tabId) {
-      ['branding', 'menu', 'tables', 'billing'].forEach(t => {
+      ['branding', 'menu', 'tables', 'billing','manage'].forEach(t => {
         const section = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`sidebar-${t}`);
         if (section) section.style.display = t === tabId ? 'block' : 'none';
@@ -454,6 +489,7 @@
       });
       document.querySelectorAll('#dashboardSection nav button').forEach(b=>b.setAttribute('aria-pressed',b.id==='sidebar-'+tabId))
       if (tabId === 'tables') renderOwnerTablesGrid();
+      if(tabId==='manage')loadSettings('manage')
     }
 
     async function saveBranding() {
@@ -623,5 +659,6 @@
       showToast('Table count updated!', 'success');
     }
   </script>
+<script src="js/manage.js"></script>
 </body>
 </html>

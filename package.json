@@ -1,5 +1,5 @@
 {
-  "name": "new-folder-(3)",
+  "name": "scan2serve",
   "version": "1.0.0",
   "description": "Restaurant QR ordering, service requests and kitchen ticket management.",
   "main": "index.js",
@@ -21,6 +21,7 @@
   },
   "homepage": "https://github.com/anujtiwari1427/scan-2-serve#readme",
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",

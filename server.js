@@ -1,30 +1,41 @@
 require("dotenv").config();
 const express = require("express");
-
-const path = require("path");
-const fs = require("fs");
-
+const path = require("node:path");
+const {
+  randomUUID,
+  randomBytes,
+  createHash,
+  scryptSync,
+  timingSafeEqual,
+} = require("node:crypto");
+const { setTimeout: delay } = require("node:timers/promises");
+const { transaction, valid, cloud } = require("./database");
+const payments = require("./payments");
 const app = express();
-
-app.use(express.json());
-
-// Serve static frontend files
+app.disable("x-powered-by");
 app.use(express.static(path.join(__dirname, "frontend")));
-
-// Ensure data directory and files exist
-const isVercel = process.env.VERCEL === "1";
-const DATA_DIR =
-  process.env.SCAN_DATA_DIR ||
-  (isVercel ? path.join("/tmp", "data") : path.join(__dirname, "data"));
-const RESTAURANTS_FILE = path.join(DATA_DIR, "restaurants.json");
-const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
-const SERVICE_CALLS_FILE = path.join(DATA_DIR, "service_calls.json");
-
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
-
-// Load default menu data to populate initial tenant
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  if (
+    req.method === "POST" &&
+    (!req.is("json") || req.get("sec-fetch-site") === "cross-site")
+  )
+    return res.status(400).json({ error: "Invalid request" });
+  next();
+});
+app.use(
+  express.json({
+    limit: "250kb",
+    verify(req, res, buf) {
+      if (req.path.startsWith("/api/webhook/")) req.raw = buf;
+    },
+  }),
+);
+app.use("/api", (req, res, next) => {
+  if (req.method === "POST" && !req.body)
+    return res.status(400).json({ error: "JSON body required" });
+  next();
+});
 const { MENU_DATA } = require("./frontend/js/data.js");
 
 const defaultRestaurant = {
@@ -47,34 +58,6 @@ const bistroRestaurant = {
   menu: MENU_DATA,
 };
 
-function readJSON(file, fallback = []) {
-  return fs.existsSync(file)
-    ? JSON.parse(fs.readFileSync(file, "utf8"))
-    : fallback;
-}
-function writeJSON(file, data) {
-  fs.writeFileSync(file + ".tmp", JSON.stringify(data), { mode: 0o600 });
-  fs.renameSync(file + ".tmp", file);
-}
-const { randomUUID, randomBytes, scryptSync } = require("node:crypto");
-const sessions = new Map();
-const demos = new Set(["royalspice", "loiseaunoir"]);
-const restaurants = readJSON(RESTAURANTS_FILE, {});
-restaurants.royalspice ??= defaultRestaurant;
-restaurants.loiseaunoir ??= bistroRestaurant;
-
-function passwordHash(password, salt = randomBytes(16).toString("hex")) {
-  return salt + ":" + scryptSync(password, salt, 64).toString("hex");
-}
-for (const r of Object.values(restaurants)) {
-  if (r.password) r.hash = passwordHash(r.password);
-  delete r.password;
-}
-writeJSON(RESTAURANTS_FILE, restaurants);
-const lookup = (id) =>
-  typeof id === "string" && Object.hasOwn(restaurants, id)
-    ? restaurants[id]
-    : null;
 const profile = ({
   id,
   name,
@@ -96,82 +79,6 @@ const profile = ({
   hours,
   address,
 });
-const fail = (res, error, status = 400) => res.status(status).json({ error });
-app.use("/api", (req, res, next) => {
-  res.set("Cache-Control", "no-store");
-  if (
-    req.method === "POST" &&
-    (!req.is("json") || !req.body || req.get("sec-fetch-site") === "cross-site")
-  )
-    return fail(res, "Invalid request");
-  next();
-});
-function sessionId(req) {
-  return req.headers.cookie?.match(/(?:^|; *)staff=([a-f0-9]+)/)?.[1];
-}
-function signIn(req, res, r) {
-  const token = randomBytes(32).toString("hex");
-  const maxAge = 12 * 3600000;
-  sessions.delete(sessionId(req));
-  for (const [key, value] of sessions)
-    if (value.until < Date.now()) sessions.delete(key);
-  sessions.set(token, { id: r.id, until: Date.now() + maxAge });
-  res.cookie("staff", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: req.secure || !!process.env.VERCEL,
-    maxAge,
-  });
-  res.json(profile(r));
-}
-function staff(req, res, next) {
-  const session = sessions.get(sessionId(req));
-  if (!session || session.until <= Date.now())
-    return fail(res, "Sign in again", 401);
-  req.shop = lookup(session.id);
-  if (req.query.restaurant && req.query.restaurant !== session.id)
-    return fail(res, "Wrong restaurant", 403);
-  next();
-}
-app.post("/api/login", (req, res) => {
-  const { id, password } = req.body;
-  const r = lookup(id);
-  if (
-    !r ||
-    typeof password !== "string" ||
-    !(r.hash
-      ? passwordHash(password, r.hash.split(":")[0]) === r.hash
-      : demos.has(id) && ["admin123", "owner123"].includes(password))
-  )
-    return fail(res, "Check restaurant ID and password", 401);
-  signIn(req, res, r);
-});
-app.get("/api/session", staff, (req, res) => res.json(profile(req.shop)));
-app.post("/api/logout", (req, res) => {
-  sessions.delete(sessionId(req));
-  res.clearCookie("staff").json({ success: true });
-});
-app.get("/api/restaurants", (req, res) =>
-  res.json(
-    Object.values(restaurants).map(
-      ({ id, name, description, themeColor, logo }) => ({
-        id,
-        name,
-        description,
-        themeColor,
-        logo,
-      }),
-    ),
-  ),
-);
-app.get("/api/restaurants/:id", (req, res) => {
-  const r = lookup(req.params.id);
-  return r ? res.json(profile(r)) : fail(res, "Restaurant not found", 404);
-});
-function saveRestaurant(r) {
-  writeJSON(RESTAURANTS_FILE, { ...restaurants, [r.id]: r });
-  restaurants[r.id] = r;
-}
 const validId = (id) =>
   typeof id === "string" &&
   /^[a-z0-9_-]{1,64}$/.test(id) &&
@@ -211,7 +118,200 @@ function validMenu(menu) {
       }),
   );
 }
-app.post("/api/restaurants", (req, res, next) => {
+const demos = new Map([
+  [defaultRestaurant.id, defaultRestaurant],
+  [bistroRestaurant.id, bistroRestaurant],
+]);
+const reject = (status, message) => {
+  throw Object.assign(Error(message), { status });
+};
+const fail = (_, message, status = 400) => reject(status, message);
+const run = async (id, fn) => (await transaction(id, fn)).result;
+const setting = (db, key) =>
+  JSON.parse(
+    db.prepare("SELECT value FROM settings WHERE key=?").get(key)?.value ||
+      "null",
+  );
+const save = (db, key, value) =>
+  db
+    .prepare("INSERT OR REPLACE INTO settings VALUES(?,?)")
+    .run(key, JSON.stringify(value));
+const shop = (db, id) =>
+  setting(db, "profile") || structuredClone(demos.get(id));
+const publicInfo = (db, r) => ({
+  ...profile(r),
+  online: !!setting(db, "payments")?.enabled,
+});
+const hashToken = (t) => createHash("sha256").update(t).digest("hex");
+const validPassword = (p) => validText(p, 256) && p.length >= 8;
+function passwordHash(password, salt = randomBytes(16).toString("hex")) {
+  return salt + ":" + scryptSync(password, salt, 64).toString("hex");
+}
+function matches(password, hash) {
+  if (!hash || !validText(password, 256)) return false;
+  return timingSafeEqual(
+    Buffer.from(hash),
+    Buffer.from(passwordHash(password, hash.split(":")[0])),
+  );
+}
+const lifetime = 12 * 3600000;
+function signIn(db, r, username) {
+  const token = randomBytes(32).toString("hex");
+  db.prepare("DELETE FROM sessions WHERE expires<=?").run(Date.now());
+  db.prepare("INSERT INTO sessions VALUES (?,?,?)").run(
+    hashToken(token),
+    username,
+    Date.now() + lifetime,
+  );
+  return {
+    token,
+    role: username ? "kitchen" : "owner",
+    data: { ...publicInfo(db, r), username },
+  };
+}
+function respond(req, res, login) {
+  res.cookie(login.role, login.data.id + "." + login.token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: req.secure || cloud,
+    maxAge: lifetime,
+  });
+  res.json({ ...login.data, role: login.role });
+}
+function credentials(req, owner = false) {
+  const role = owner || req.query.role !== "kitchen" ? "owner" : "kitchen";
+  const value =
+    req.headers.cookie
+      ?.split(/; */)
+      .find((c) => c.startsWith(role + "="))
+      ?.slice(role.length + 1) || "";
+  const [id, token] = value.split(".");
+  if (!valid(id) || !token) reject(401, "Sign in again");
+  if (req.query.restaurant && id !== req.query.restaurant)
+    reject(403, "Wrong restaurant");
+  return { id, role, token: hashToken(token) };
+}
+function authorize(db, auth) {
+  const session = db
+    .prepare("SELECT * FROM sessions WHERE token=? AND expires>?")
+    .get(auth.token, Date.now());
+  if (!session) reject(401, "Sign in again");
+  if ((session.username ? "kitchen" : "owner") !== auth.role)
+    reject(403, "Wrong role");
+  return { ...auth, ...session };
+}
+function staff(req, fn, owner = false) {
+  const auth = credentials(req, owner);
+  return run(auth.id, (db) => fn(db, authorize(db, auth)));
+}
+app.post("/api/login", async (req, res) => {
+  const { id, password, role = "owner", username } = req.body;
+  const kitchen = role === "kitchen";
+  const result = await run(id, (db) => {
+    const r = shop(db, id);
+    const user =
+      kitchen && valid(username)
+        ? db.prepare("SELECT hash FROM staff WHERE username=?").get(username)
+        : null;
+    const ok = demos.has(id)
+      ? kitchen
+        ? username === "demo" && password === "admin123"
+        : password === "owner123"
+      : matches(password, kitchen ? user?.hash : r?.hash);
+    if (!r || !ok) reject(401, "Check your restaurant ID and credentials");
+    return signIn(db, r, kitchen ? username : null);
+  });
+  respond(req, res, result);
+});
+app.get("/api/session", async (req, res) =>
+  res.json(
+    await staff(req, (db, s) => ({
+      ...publicInfo(db, shop(db, s.id)),
+      role: s.role,
+      username: s.username,
+    })),
+  ),
+);
+app.post("/api/logout", async (req, res) => {
+  const a = credentials(req);
+  await run(a.id, (db) =>
+    db.prepare("DELETE FROM sessions WHERE token=?").run(a.token),
+  );
+  res.clearCookie(a.role).json({ success: true });
+});
+function privateOnly(id) {
+  if (demos.has(id))
+    reject(403, "Create your own restaurant to manage staff and payments.");
+}
+function settings(db, s) {
+  const keys = setting(db, "payments");
+  return {
+    demo: demos.has(s.id),
+    staff: db
+      .prepare("SELECT username FROM staff ORDER BY username")
+      .all()
+      .map((x) => x.username),
+    payment: keys
+      ? {
+          mode: keys.keyId.startsWith("rzp_live_") ? "live" : "test",
+          enabled: keys.enabled,
+        }
+      : null,
+  };
+}
+app.get("/api/manage", async (req, res) =>
+  res.json(await staff(req, settings, true)),
+);
+app.post("/api/staff", async (req, res) =>
+  res.json(
+    await staff(
+      req,
+      (db, s) => {
+        privateOnly(s.id);
+        const { username, password, remove } = req.body;
+        if (!valid(username) || username === "owner")
+          reject(400, "Use a valid staff ID");
+        if (remove === true)
+          db.prepare("DELETE FROM staff WHERE username=?").run(username);
+        else {
+          if (!validPassword(password))
+            reject(400, "Use at least eight characters");
+          if (matches(password, shop(db, s.id).hash))
+            reject(400, "Choose a separate staff password");
+          db.prepare("INSERT OR REPLACE INTO staff VALUES(?,?)").run(
+            username,
+            passwordHash(password),
+          );
+        }
+        db.prepare("DELETE FROM sessions WHERE username=?").run(username);
+        return settings(db, s);
+      },
+      true,
+    ),
+  ),
+);
+app.get("/api/restaurants/:id", async (req, res) => {
+  const id = req.params.id;
+  res.json(
+    await run(id, (db) => {
+      const r = shop(db, id);
+      if (!r) reject(404, "Restaurant not found");
+      return publicInfo(db, r);
+    }),
+  );
+});
+app.get("/api/restaurants", async (req, res) => {
+  const rows = await Promise.all(
+    [...demos.keys()].map((id) =>
+      run(id, (db) => {
+        const { name, description, logo, themeColor } = shop(db, id);
+        return { id, name, description, logo, themeColor };
+      }),
+    ),
+  );
+  res.json(rows);
+});
+app.post("/api/restaurants", async (req, res) => {
   const {
     id,
     name,
@@ -250,50 +350,72 @@ app.post("/api/restaurants", (req, res, next) => {
     logo: logo || "assets/logo.png",
     menu,
   };
-  if (lookup(id)) {
-    if (password !== undefined) return fail(res, "Restaurant ID taken", 409);
-    return staff(req, res, () => {
-      if (req.shop.id !== id) return fail(res, "Wrong restaurant", 403);
-      const stock = new Map(dishes(req.shop).map((i) => [i.id, i.outOfStock]));
-      for (const i of dishes(r))
-        if (stock.has(i.id)) i.outOfStock = !!stock.get(i.id);
-      saveRestaurant({ ...r, hash: req.shop.hash });
-      res.json(r);
+  if (password !== undefined) {
+    if (!validPassword(password)) reject(400, "Use at least eight characters");
+    const login = await run(id, (db) => {
+      if (shop(db, id)) reject(409, "Restaurant ID taken");
+      r.hash = passwordHash(password);
+      save(db, "profile", r);
+      return signIn(db, r, null);
     });
+    return respond(req, res, login);
   }
-  if (!validText(password, 256) || password.length < 8)
-    return fail(res, "Use at least eight characters");
-  r.hash = passwordHash(password);
-  saveRestaurant(r);
-  signIn(req, res, r);
+  res.json(
+    await staff(
+      req,
+      (db, s) => {
+        if (s.id !== id) reject(403, "Wrong restaurant");
+        const existing = shop(db, id);
+        const stock = new Map(
+          dishes(existing).map((i) => [i.id, i.outOfStock]),
+        );
+        for (const i of dishes(r))
+          if (stock.has(i.id)) i.outOfStock = !!stock.get(i.id);
+        save(db, "profile", { ...r, hash: existing.hash });
+        return publicInfo(db, r);
+      },
+      true,
+    ),
+  );
 });
 const dishes = (r) => Object.values(r.menu).flatMap((c) => c.items);
-app.post("/api/stock", staff, (req, res) => {
-  const r = structuredClone(req.shop);
-  const item = dishes(r).find((i) => i.id === req.body.id);
-  if (!item || typeof req.body.outOfStock !== "boolean")
-    return fail(res, "Invalid item");
-  item.outOfStock = req.body.outOfStock;
-  saveRestaurant(r);
-  res.json(item);
-});
+app.post("/api/stock", async (req, res) =>
+  res.json(
+    await staff(req, (db, s) => {
+      const r = shop(db, s.id);
+      const item = dishes(r).find((i) => i.id === req.body.id);
+      if (!item || typeof req.body.outOfStock !== "boolean")
+        reject(400, "Invalid item");
+      item.outOfStock = req.body.outOfStock;
+      save(db, "profile", r);
+      return item;
+    }),
+  ),
+);
 const tableOK = (t) =>
   ["number", "string"].includes(typeof t) && /^([1-9]|[1-4]\d|50)$/.test(t);
-const scoped = (file, id) => readJSON(file).filter((o) => o.restaurant === id);
-app.get("/api/orders", staff, (req, res) =>
-  res.json(scoped(ORDERS_FILE, req.shop.id)),
+const rows = (db, table) =>
+  db
+    .prepare("SELECT detail FROM " + table + " ORDER BY rowid DESC")
+    .all()
+    .map((row) => JSON.parse(row.detail));
+const tickets = (db) =>
+  rows(db, "orders").filter((o) => o.status !== "awaiting_payment");
+const orderBy = (db, id) =>
+  JSON.parse(
+    db.prepare("SELECT detail FROM orders WHERE id=?").get(id)?.detail ||
+      "null",
+  ) || reject(404, "Order not found");
+const update = (db, o) =>
+  db
+    .prepare("UPDATE orders SET gateway=?,detail=? WHERE id=?")
+    .run(o.gateway || null, JSON.stringify(o), o.id);
+app.get("/api/orders", async (req, res) => res.json(await staff(req, tickets)));
+app.get("/api/orders/:id", async (req, res) =>
+  res.json(await run(req.query.restaurant, (db) => orderBy(db, req.params.id))),
 );
-app.get("/api/orders/:id", (req, res) => {
-  if (!/^[a-f0-9-]{36}$/.test(req.params.id))
-    return fail(res, "Order not found", 404);
-  const order = scoped(ORDERS_FILE, req.query.restaurant).find(
-    (o) => o.id === req.params.id,
-  );
-  if (!order) return fail(res, "Order not found", 404);
-  res.json(order);
-});
 const money = (n) => Math.round(n * 100) / 100;
-app.post("/api/orders", (req, res) => {
+function createOrder(db, req, res) {
   const {
     restaurant,
     table,
@@ -301,8 +423,9 @@ app.post("/api/orders", (req, res) => {
     items,
     notes = "",
     requestId,
+    online = false,
   } = req.body;
-  const r = lookup(restaurant);
+  const r = shop(db, restaurant);
   if (
     !r ||
     !tableOK(table) ||
@@ -312,14 +435,16 @@ app.post("/api/orders", (req, res) => {
     !validText(customer, 80) ||
     !validText(notes, 500) ||
     !validText(requestId, 80) ||
-    requestId.length < 16
+    requestId.length < 16 ||
+    typeof online !== "boolean"
   )
-    return fail(res, "Check table and order details");
-  const orders = readJSON(ORDERS_FILE);
-  const previous = orders.find(
-    (o) => o.restaurant === restaurant && o.requestId === requestId,
-  );
-  if (previous) return res.json(previous);
+    reject(400, "Check order details");
+  const duplicate = db
+    .prepare("SELECT detail FROM orders WHERE request=?")
+    .get(requestId);
+  if (duplicate) return JSON.parse(duplicate.detail);
+  if (online && !setting(db, "payments")?.enabled)
+    reject(409, "Online payments unavailable");
   const catalog = dishes(r),
     lines = [];
   for (const line of items) {
@@ -358,66 +483,302 @@ app.post("/api/orders", (req, res) => {
     total: money(subtotal + tax),
     timestamp: new Date().toISOString(),
   };
-  writeJSON(ORDERS_FILE, [order, ...orders]);
-  res.json(order);
-});
-app.post("/api/orders/update-status", staff, (req, res) => {
-  const orders = readJSON(ORDERS_FILE);
-  const order = orders.find(
-    (o) => o.id === req.body.id && o.restaurant === req.shop.id,
+  if (online) {
+    order.status = "awaiting_payment";
+    order.paymentMethod = "Awaiting Razorpay";
+    order.merchant = setting(db, "payments").keyId;
+    if (order.total < 1) reject(400, "Order too small for online payment");
+  }
+  db.prepare("INSERT INTO orders(id,request,detail) VALUES(?,?,?)").run(
+    order.id,
+    requestId,
+    JSON.stringify(order),
   );
-  if (!order) return fail(res, "Order not found", 404);
-  const next = { pending: "preparing", preparing: "ready", ready: "served" }[
-    order.status
-  ];
-  if (!next || next !== req.body.status)
-    return fail(res, "Refresh order status", 409);
-  order.status = next;
-  writeJSON(ORDERS_FILE, orders);
-  res.json(order);
-});
-app.get("/api/service-calls", staff, (req, res) =>
-  res.json(scoped(SERVICE_CALLS_FILE, req.shop.id)),
+  return order;
+}
+app.post("/api/orders", async (req, res) =>
+  res.json(await run(req.body.restaurant, (db) => createOrder(db, req, res))),
 );
-app.post("/api/service-call", (req, res) => {
+app.post("/api/orders/update-status", async (req, res) =>
+  res.json(
+    await staff(req, (db) => {
+      const o = orderBy(db, req.body.id);
+      const next = {
+        pending: "preparing",
+        preparing: "ready",
+        ready: "served",
+      }[o.status];
+      if (!next || next !== req.body.status)
+        reject(409, "Refresh order status");
+      o.status = next;
+      update(db, o);
+      return o;
+    }),
+  ),
+);
+app.get("/api/service-calls", async (req, res) =>
+  res.json(await staff(req, (db) => rows(db, "calls"))),
+);
+app.post("/api/service-call", async (req, res) => {
   const { restaurant, table, type } = req.body;
-  if (
-    !lookup(restaurant) ||
-    !tableOK(table) ||
-    !["water", "cutlery", "waiter", "bill"].includes(type)
-  )
-    return fail(res, "Check service request");
-  const calls = readJSON(SERVICE_CALLS_FILE);
-  const existing = calls.find(
-    (c) =>
-      c.restaurant === restaurant &&
-      c.table === String(table) &&
-      c.type === type,
+  res.json(
+    await run(restaurant, (db) => {
+      if (
+        !shop(db, restaurant) ||
+        !tableOK(table) ||
+        !["water", "cutlery", "waiter", "bill"].includes(type)
+      )
+        reject(400, "Check service request");
+      const call = {
+        restaurant,
+        table: String(table),
+        type,
+        id: randomUUID(),
+        timestamp: new Date().toISOString(),
+      };
+      db.prepare("INSERT OR IGNORE INTO calls VALUES(?,?,?,?)").run(
+        call.id,
+        call.table,
+        type,
+        JSON.stringify(call),
+      );
+      return JSON.parse(
+        db
+          .prepare("SELECT detail FROM calls WHERE seat=? AND kind=?")
+          .get(call.table, type).detail,
+      );
+    }),
   );
-  if (existing) return res.json(existing);
-  const call = {
-    restaurant,
-    table: String(table),
-    type,
-    id: randomUUID(),
-    timestamp: new Date().toISOString(),
-  };
-  writeJSON(SERVICE_CALLS_FILE, [call, ...calls]);
-  res.json(call);
 });
-app.post("/api/service-call/resolve", staff, (req, res) => {
-  const calls = readJSON(SERVICE_CALLS_FILE);
-  writeJSON(
-    SERVICE_CALLS_FILE,
-    calls.filter((c) => c.restaurant !== req.shop.id || c.id !== req.body.id),
+app.post("/api/service-call/resolve", async (req, res) =>
+  res.json(
+    await staff(req, (db) => {
+      db.prepare("DELETE FROM calls WHERE id=?").run(req.body.id);
+      return { success: true };
+    }),
+  ),
+);
+// Only the owner can install payment credentials. The private database is
+// encrypted before upload. Public endpoints only receive the checkout key ID.
+app.post("/api/payments/config", async (req, res) => {
+  const { keyId, secret, webhook, enabled } = req.body;
+  const existing = await staff(
+    req,
+    (db, s) => {
+      privateOnly(s.id);
+      return setting(db, "payments");
+    },
+    true,
   );
-  res.json({ success: true });
+  if (enabled === false || enabled === true) {
+    if (!existing) reject(400, "Connect Razorpay first");
+  } else {
+    if (
+      !/^rzp_(test|live)_[A-Za-z0-9]+$/.test(keyId) ||
+      !validText(secret, 256) ||
+      !secret ||
+      !validText(webhook, 256) ||
+      webhook.length < 16
+    )
+      reject(400, "Check all three Razorpay fields");
+    if (existing && existing.keyId !== keyId && existing.enabled)
+      reject(409, "Disable checkout before switching accounts");
+    await payments.razorpay({ keyId, secret }, "orders?count=1");
+  }
+  res.json(
+    await staff(
+      req,
+      (db, s) => {
+        privateOnly(s.id);
+        const current = setting(db, "payments");
+        if (JSON.stringify(current) !== JSON.stringify(existing))
+          reject(409, "Refresh settings");
+        save(
+          db,
+          "payments",
+          typeof enabled === "boolean"
+            ? { ...current, enabled }
+            : { keyId, secret, webhook, enabled: true },
+        );
+        return settings(db, s);
+      },
+      true,
+    ),
+  );
 });
-if (require.main === module && !process.env.VERCEL) {
-  const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+const paise = (o) => Math.round(o.total * 100);
+app.post("/api/payments/start", async (req, res) => {
+  const { restaurant, id } = req.body;
+  const { keys, order, name } = await run(restaurant, (db) => ({
+    keys: setting(db, "payments"),
+    order: orderBy(db, id),
+    name: shop(db, restaurant).name,
+  }));
+  if (order.status !== "awaiting_payment") return res.json({ complete: true });
+  if (!keys?.enabled || order.merchant !== keys.keyId)
+    reject(409, "Online payment is unavailable");
+  let gateway = order.gateway;
+  if (!gateway) {
+    const created = await payments.razorpay(keys, "orders", {
+      amount: paise(order),
+      currency: "INR",
+      receipt: id,
+      notes: { restaurant, order: id },
+    });
+    if (
+      !created.id ||
+      created.amount !== paise(order) ||
+      created.currency !== "INR"
+    )
+      reject(502, "Payment amount mismatch");
+    gateway = await run(restaurant, (db) => {
+      const latest = orderBy(db, id);
+      if (latest.gateway) return latest.gateway;
+      latest.gateway = created.id;
+      update(db, latest);
+      return latest.gateway;
+    });
+  }
+  res.json({
+    key: keys.keyId,
+    order_id: gateway,
+    amount: paise(order),
+    currency: "INR",
+    name,
+  });
+});
+async function recordPayment(restaurant, payment) {
+  return run(restaurant, (db) => {
+    const row = db
+      .prepare("SELECT detail FROM orders WHERE gateway=?")
+      .get(payment.order_id);
+    if (!row) reject(404, "Payment order missing");
+    const o = JSON.parse(row.detail);
+    if (
+      !payment.id ||
+      payment.status !== "captured" ||
+      payment.currency !== "INR" ||
+      payment.amount !== paise(o)
+    )
+      reject(409, "Payment has not been confirmed");
+    if (o.status === "awaiting_payment") {
+      o.paymentId = payment.id;
+      o.paymentMethod = o.merchant.startsWith("rzp_test_")
+        ? "Test payment"
+        : "Paid online";
+      o.status = "pending";
+      o.timestamp = new Date().toISOString();
+      update(db, o);
+    }
+    return o;
   });
 }
-
+app.post("/api/payments/confirm", async (req, res) => {
+  const {
+    restaurant,
+    id,
+    razorpay_payment_id: pid,
+    razorpay_signature: sig,
+    razorpay_order_id: gid,
+  } = req.body;
+  const { keys, o } = await run(restaurant, (db) => ({
+    keys: setting(db, "payments"),
+    o: orderBy(db, id),
+  }));
+  if (
+    !o.gateway ||
+    gid !== o.gateway ||
+    !/^pay_[A-Za-z0-9]+$/.test(pid) ||
+    !payments.checkSignature(keys?.secret, o.gateway + "|" + pid, sig)
+  )
+    reject(400, "Invalid payment signature");
+  const payment = await payments.razorpay(keys, "payments/" + pid);
+  if (payment.order_id !== o.gateway || payment.id !== pid)
+    reject(409, "Payment mismatch");
+  res.json(await recordPayment(restaurant, payment));
+});
+app.post("/api/webhook/:id", async (req, res) => {
+  const id = req.params.id;
+  const keys = await run(id, (db) => setting(db, "payments"));
+  if (
+    !payments.checkSignature(
+      keys?.webhook,
+      req.raw,
+      req.get("x-razorpay-signature"),
+    )
+  )
+    reject(400, "Invalid webhook");
+  const payment = req.body.payload?.payment?.entity;
+  if (
+    ["order.paid", "payment.captured"].includes(req.body.event) &&
+    payment?.order_id &&
+    payment.status === "captured"
+  ) {
+    const known = await run(
+      id,
+      (db) =>
+        !!db
+          .prepare("SELECT id FROM orders WHERE gateway=?")
+          .get(payment.order_id),
+    );
+    if (known) await recordPayment(id, payment);
+  }
+  res.json({ received: true });
+});
+// Revalidate the snapshot across independent instances. Stream only changes.
+// The short lifetime allows EventSource to reconnect on serverless hosts.
+app.get("/api/live", async (req, res) => {
+  const { restaurant, order } = req.query;
+  const auth = order ? null : credentials(req);
+  let etag,
+    last,
+    expires = Infinity;
+  res.set({
+    "Content-Type": "text/event-stream",
+    "X-Accel-Buffering": "no",
+    "Cache-Control": "no-store, no-transform",
+  });
+  const until = Date.now() + 24000;
+  while (!res.destroyed && Date.now() < until && Date.now() < expires) {
+    const snapshot = await transaction(
+      restaurant,
+      (db) => {
+        if (order) return orderBy(db, order);
+        expires = authorize(db, auth).expires;
+        return {
+          orders: tickets(db),
+          calls: rows(db, "calls"),
+          menu: shop(db, restaurant).menu,
+        };
+      },
+      etag,
+    );
+    etag = snapshot.etag;
+    if (!snapshot.unchanged) {
+      const data = JSON.stringify(snapshot.result);
+      if (data !== last) res.write("retry: 1000\ndata: " + data + "\n\n");
+      last = data;
+    }
+    if (snapshot.result?.status === "served" || res.destroyed) break;
+    await delay(cloud ? 1500 : 450);
+  }
+  res.end();
+});
+app.use((error, req, res, next) => {
+  if (res.headersSent) return res.end();
+  if (!error.status)
+    console.error("Service failure", error.name, error.code || "");
+  const status = error.status || 503;
+  res
+    .status(status)
+    .json({
+      error: error.type
+        ? "Invalid request"
+        : error.status
+          ? error.message
+          : "Service unavailable. Retry shortly.",
+    });
+});
+if (require.main === module && !process.env.VERCEL)
+  app.listen(process.env.PORT || 3000);
 module.exports = app;

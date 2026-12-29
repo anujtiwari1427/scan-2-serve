@@ -654,3 +654,51 @@ body.bg-mesh #dashboardSection main .btn-primary {
     font-size: 30px;
   }
 }
+#tab-manage [hidden] {
+  display: none !important;
+}
+#tab-manage h3 {
+  font-weight: 800;
+  font-size: 21px;
+}
+#tab-manage p {
+  font-size: 14px;
+  color: #535353;
+  margin: 10px 0;
+}
+#tab-manage input {
+  display: block;
+  padding: 10px;
+  width: 100%;
+}
+#tab-manage form {
+  display: grid;
+  gap: 15px;
+  margin-top: 15px;
+}
+#tab-manage :is(summary, a) {
+  cursor: pointer;
+  color: #a7390b;
+  font-size: 14px;
+  font-weight: 800;
+  display: block;
+  margin: 16px 0;
+  text-decoration: underline;
+}
+#staff-list > div {
+  display: flex;
+  justify-content: space-between;
+  border-block: 1px solid #eee;
+  padding: 12px 0;
+  font-weight: 700;
+}
+#staff-list button {
+  color: #ad2525;
+  font-size: 14px;
+}
+#tab-manage button:disabled {
+  opacity: 0.5;
+}
+#sidebar-manage {
+  line-height: 1.25;
+}

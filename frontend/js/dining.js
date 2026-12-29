@@ -153,7 +153,7 @@ function service() {
 function lock(state) {
   pending = state;
   dialog
-    .querySelectorAll("button,input,textarea")
+    .querySelectorAll("button,input,textarea,select")
     .forEach((el) => (el.disabled = state));
 }
 function overview() {
@@ -315,9 +315,15 @@ function updateLines() {
 function review() {
   if (!table) return selectTable(review);
   sheet(
-    `<small>Table ${table}</small><h2>Your order</h2><div id="lines"></div><label>Name (optional)<input id="guest" maxlength="80"></label><label>Kitchen notes (optional)<textarea id="notes" maxlength="500" placeholder="For example, less chilli"></textarea></label><p>Pay at the counter after your meal.</p><button id="place" class="btn">Send to kitchen →</button>`,
+    `<small>Table ${table}</small><h2>Your order</h2><div id="lines"></div><label>Name (optional)<input id="guest" maxlength="80"></label><label>Kitchen notes (optional)<textarea id="notes" maxlength="500" placeholder="For example, less chilli"></textarea></label>${profile.online ? '<label>Payment<select id="method"><option value="counter">Pay at counter</option><option value="online">Pay online · Razorpay</option></select></label>' : "<p>Pay at the counter after your meal.</p>"}<button id="place" class="btn">Send to kitchen →</button>`,
   );
   updateLines();
+  if ($("#method"))
+    $("#method").onchange = () =>
+      ($("#place").textContent =
+        $("#method").value === "online"
+          ? "Continue to payment →"
+          : "Send to kitchen →");
   $("#place").onclick = place;
 }
 async function place() {
@@ -329,6 +335,7 @@ async function place() {
     items: cart.map((i) => ({ ...i, price: dish(i.id).price })),
     customer: $("#guest").value,
     notes: $("#notes").value,
+    online: $("#method")?.value === "online",
   };
   const fingerprint = JSON.stringify(data);
   let attempt = read("attempt" + cartKey());
@@ -355,45 +362,108 @@ async function place() {
     $("#place").textContent = "Try again";
   }
 }
+async function checkout(id) {
+  const pay = $("#pay");
+  pay.disabled = true;
+  const error = $("#pay-error");
+  error.textContent = "Opening secure checkout…";
+  try {
+    const config = await api("payments/start", { restaurant, id });
+    if (config.complete) {
+      location.reload();
+      return;
+    }
+    if (!window.Razorpay)
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.onload = resolve;
+        script.onerror = () =>
+          reject(Error("Could not load Razorpay. Check your connection."));
+        document.head.appendChild(script);
+      });
+    error.textContent = "";
+    const payment = new window.Razorpay({
+      ...config,
+      theme: { color: "#b83e11" },
+      modal: {
+        ondismiss: () => {
+          pay.disabled = false;
+          error.textContent =
+            "Checkout closed. Your order has not yet been sent.";
+        },
+      },
+      handler: async (result) => {
+        error.textContent = "Confirming payment…";
+        try {
+          await api("payments/confirm", { restaurant, id, ...result });
+          location.reload();
+        } catch {
+          error.textContent =
+            "Waiting for confirmation. If charged, do not pay again. Show staff your payment ID " +
+            result.razorpay_payment_id +
+            ".";
+        }
+      },
+    });
+    payment.open();
+  } catch (e) {
+    error.textContent = e.message;
+    pay.disabled = false;
+  }
+}
 async function track() {
-  let previous;
-  async function poll() {
-    try {
-      const order = await api(
-        "orders/" +
-          encodeURIComponent(params.get("order")) +
-          "?restaurant=" +
-          encodeURIComponent(restaurant),
-      );
-      if (order.status !== previous) {
-        table = order.table;
-        tools();
-        const stages = {
-          pending: "Order received",
-          preparing: "In the kitchen",
-          ready: "Ready to serve",
-          served: "Served",
-        };
-        content.innerHTML = `<article class="receipt"><small>Table ${esc(table)} · ${esc(profile.name)}</small><h1 aria-live="polite">${stages[order.status]}</h1><ol class="timeline" aria-label="Order progress">${[
-          "Received",
-          "Cooking",
-          "Ready",
-          "Served",
-        ]
-          .map((label, index) => {
-            const current = Object.keys(stages).indexOf(order.status);
-            return `<li class="${index <= current ? "reached" : ""}" ${index === current ? 'aria-current="step"' : ""}>${label}</li>`;
-          })
-          .join("")}</ol>
+  let previous, stream, timer;
+  const id = params.get("order");
+  const query = new URLSearchParams({ restaurant, order: id });
+  function renderOrder(order) {
+    if (previous === order.status) return;
+    if (order.status === "awaiting_payment") {
+      content.innerHTML = `<article class="receipt"><small>Table ${esc(order.table)} · ${esc(profile.name)}</small><h1>Complete payment</h1>
+ <p>Your ticket goes to the kitchen once Razorpay confirms payment.</p>
+ ${order.items.map((i) => '<div class="row">' + i.qty + " × " + esc(i.name) + "<span>" + money(i.price * i.qty) + "</span></div>").join("")}
+ ${summary(order)}
+ ${order.merchant.startsWith("rzp_test_") ? "<p>Test mode · No real money will be collected.</p>" : ""}
+ <button class="btn" id="pay">Pay ${money(order.total)} with Razorpay →</button><p id="pay-error" role="status"></p>
+ <a href="${url("menu")}">Back to menu</a></article>`;
+      $("#pay").onclick = () => checkout(id);
+      previous = order.status;
+      return;
+    }
+    if (order.status !== previous) {
+      table = order.table;
+      tools();
+      const stages = {
+        pending: "Order received",
+        preparing: "In the kitchen",
+        ready: "Ready to serve",
+        served: "Served",
+      };
+      content.innerHTML = `<article class="receipt"><small>Table ${esc(table)} · ${esc(profile.name)}</small><h1 aria-live="polite">${stages[order.status]}</h1><ol class="timeline" aria-label="Order progress">${[
+        "Received",
+        "Cooking",
+        "Ready",
+        "Served",
+      ]
+        .map((label, index) => {
+          const current = Object.keys(stages).indexOf(order.status);
+          return `<li class="${index <= current ? "reached" : ""}" ${index === current ? 'aria-current="step"' : ""}>${label}</li>`;
+        })
+        .join("")}</ol>
  <p>Order #${esc(order.id.slice(-6))} · ${new Date(order.timestamp).toLocaleTimeString()}</p>
  ${order.items.map((i) => '<div class="row"><span>' + i.qty + " × " + esc(i.name) + "</span>" + money(i.qty * i.price) + "</div>").join("")}
  <p>${esc(order.notes)}</p>${summary(order)}<p>${esc(order.paymentMethod)}</p>
  <div class="actions"><a class="btn" href="${url("menu")}">Back to menu</a><button id="print">Print receipt</button></div></article>`;
-        $("#print").onclick = () => print();
-        previous = order.status;
-      }
-      if (previous === "served") return;
-    } catch (error) {
+      $("#print").onclick = () => print();
+      previous = order.status;
+    }
+
+    if (previous === "served") stop();
+  }
+  async function refresh() {
+    try {
+      renderOrder(await api("orders/" + encodeURIComponent(id) + "?" + query));
+    } catch {
       if (!previous)
         content.innerHTML =
           '<p>Unable to load this order. Check the link or contact staff.</p><a href="' +
@@ -401,9 +471,35 @@ async function track() {
           '">Back to menu</a>';
       else notice("Connection lost. Retrying…");
     }
-    setTimeout(poll, 4000);
   }
-  await poll();
+  function stop() {
+    stream?.close();
+    stream = null;
+    clearInterval(timer);
+    timer = null;
+  }
+  function fallback() {
+    if (!timer && !document.hidden && previous !== "served")
+      timer = setInterval(refresh, 5000);
+  }
+  function watch() {
+    if (stream || document.hidden || previous === "served") return;
+    if (!window.EventSource) return fallback();
+    stream = new EventSource("/api/live?" + query);
+    stream.onmessage = (e) => {
+      clearInterval(timer);
+      timer = null;
+      renderOrder(JSON.parse(e.data));
+    };
+    stream.onerror = fallback;
+  }
+  await refresh();
+  watch();
+  document.addEventListener("visibilitychange", () =>
+    document.hidden ? stop() : watch(),
+  );
+  window.addEventListener("pagehide", stop);
+  window.addEventListener("pageshow", watch);
 }
 async function start() {
   try {

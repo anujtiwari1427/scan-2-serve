@@ -101,4 +101,151 @@ test("dining service", async (t) => {
       [],
     );
   });
+  await t.test(
+    "kitchen staff have a separate login, cannot edit owner data and can be revoked",
+    async () => {
+      const account = { username: "sam", password: "unique-password" };
+      await request("staff", 200, account, cookie);
+      await request("login", 401, {
+        id,
+        role: "kitchen",
+        username: "sam",
+        password,
+      });
+      const kitchen = (
+        await request("login", 200, { id, role: "kitchen", ...account })
+      ).cookie;
+      await request("orders?role=kitchen", 200, null, kitchen);
+      await request("manage", 401, null, kitchen);
+      await request("staff", 401, account, kitchen);
+      await request("restaurants", 401, { id, name: "Changed" }, kitchen);
+      await request("staff", 200, { username: "sam", remove: true }, cookie);
+      await request("orders?role=kitchen", 401, null, kitchen);
+    },
+  );
+  await t.test(
+    "guest event stream follows changes from another connection",
+    async () => {
+      const order = (
+        await request("orders", 200, {
+          ...payload,
+          requestId: "another-ticket-1234",
+        })
+      ).data;
+      const response = await fetch(
+        "http://localhost:" +
+          server.address().port +
+          "/api/live?restaurant=cafe&order=" +
+          order.id,
+        { signal: AbortSignal.timeout(5000) },
+      );
+      const reader = response.body.getReader();
+      try {
+        assert.match(
+          new TextDecoder().decode((await reader.read()).value),
+          /"status":"pending"/,
+        );
+        await request(
+          "orders/update-status",
+          200,
+          { id: order.id, status: "preparing" },
+          cookie,
+        );
+        assert.match(
+          new TextDecoder().decode((await reader.read()).value),
+          /"status":"preparing"/,
+        );
+      } finally {
+        await reader.cancel();
+      }
+    },
+  );
+  await t.test(
+    "online tickets wait for captured payment, including callback and webhook retries",
+    async () => {
+      const payments = require("./payments");
+      const sign = (key, value) =>
+        require("node:crypto")
+          .createHmac("sha256", key)
+          .update(value)
+          .digest("hex");
+      const keys = {
+        keyId: "rzp_test_sample",
+        secret: "dummy-secret",
+        webhook: "test-webhook-secret",
+      };
+      const payment = {
+        order_id: "order_sample",
+        id: "pay_sample",
+        status: "captured",
+        amount: 62790,
+        currency: "INR",
+      };
+      t.mock.method(payments, "razorpay", async (_, route, body) => {
+        if (route === "orders") return { ...body, id: payment.order_id };
+        if (route === "orders?count=1") return {};
+        return payment;
+      });
+      await request("payments/config", 403, keys, other);
+      await request("payments/config", 200, keys, cookie);
+      const order = (
+        await request("orders", 200, {
+          ...payload,
+          online: true,
+          requestId: "payment-attempt-0001",
+        })
+      ).data;
+      assert.equal(order.status, "awaiting_payment");
+      const target = { restaurant: id, id: order.id };
+      const checkout = await request("payments/start", 200, target);
+      assert.equal(checkout.data.amount, 62790);
+      assert.ok(!JSON.stringify(checkout.data).includes(keys.secret));
+      const confirm = {
+        ...target,
+        razorpay_order_id: payment.order_id,
+        razorpay_payment_id: payment.id,
+        razorpay_signature: sign(keys.secret, "order_sample|pay_sample"),
+      };
+      await request("payments/confirm", 400, {
+        ...confirm,
+        razorpay_signature: "invalid",
+      });
+      payment.amount = 100;
+      await request("payments/confirm", 409, confirm);
+      payment.amount = 62790;
+      const visible = async () =>
+        (await request("orders", 200, null, cookie)).data.filter(
+          (o) => o.id === order.id,
+        );
+      assert.equal((await visible()).length, 0);
+      const raw = JSON.stringify({
+        event: "payment.captured",
+        payload: { payment: { entity: payment } },
+      });
+      const webhook = (signature) =>
+        fetch(
+          "http://localhost:" + server.address().port + "/api/webhook/cafe",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Razorpay-Signature": signature,
+            },
+            body: raw,
+          },
+        );
+      assert.equal((await webhook("invalid")).status, 400);
+      assert.equal((await webhook(sign(keys.webhook, raw))).status, 200);
+      assert.equal((await visible())[0].status, "pending");
+      await request(
+        "orders/update-status",
+        200,
+        { id: order.id, status: "preparing" },
+        cookie,
+      );
+      await request("payments/confirm", 200, confirm);
+      assert.equal((await visible())[0].status, "preparing");
+      assert.equal((await visible()).length, 1);
+    },
+  );
 });

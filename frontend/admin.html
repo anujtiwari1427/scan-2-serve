@@ -31,10 +31,14 @@
 
       <div class="form-group text-left">
         <label class="form-label" for="login-id">Restaurant ID</label>
-        <input type="text" id="login-id" required autocomplete="username" class="form-input" placeholder="e.g. royalspice">
+        <input type="text" id="login-id" required autocomplete="organization" class="form-input" placeholder="e.g. royalspice">
       </div>
 
       <div class="form-group text-left" style="margin-top:12px; margin-bottom:20px;">
+        <label class="form-label" for="login-user">Staff ID</label>
+        <input type="text" id="login-user" required autocomplete="username" class="form-input" placeholder="Your kitchen staff ID">
+      </div>
+      <div class="form-group text-left" style="margin-bottom:20px">
         <label class="form-label" for="login-pass">Password</label>
         <input type="password" id="login-pass" required autocomplete="current-password" class="form-input" placeholder="Enter password" >
       </div>
@@ -43,11 +47,11 @@
         Sign in →
       </button>
 
-      </form>
+      </form><a style="display:block;margin-top:18px" href="owner.html">Owner sign in →</a>
       <div class="demo-credentials-box">
         <div class="flex justify-between items-center text-xs text-slate-300">
           <span>Demo Staff Access:</span>
-          <span class="font-mono text-brand-400 font-bold">royalspice / admin123</span>
+          <span class="font-mono text-brand-400 font-bold">royalspice / demo / admin123</span>
         </div>
         <button onclick="handleQuickDemoLogin()" class="mt-2 w-full text-xs font-bold py-2 rounded bg-brand-500/10 border border-brand-500/30 text-brand-400 hover:bg-brand-500/20 transition-all">
            Explore demo kitchen
@@ -98,7 +102,7 @@
 
       <div class="sidebar-footer">
         <div class="text-xs text-slate-400">
-          Logged in as <strong class="text-white">Admin Staff</strong>
+          Logged in as <strong id="signed-user" class="text-white">Kitchen staff</strong>
         </div>
         <button onclick="handleLogout()" class="text-xs text-red-400 hover:underline">
           Logout
