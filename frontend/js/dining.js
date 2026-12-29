@@ -424,9 +424,20 @@ async function track() {
  ${order.items.map((i) => '<div class="row">' + i.qty + " × " + esc(i.name) + "<span>" + money(i.price * i.qty) + "</span></div>").join("")}
  ${summary(order)}
  ${order.merchant.startsWith("rzp_test_") ? "<p>Test mode · No real money will be collected.</p>" : ""}
- <button class="btn" id="pay">Pay ${money(order.total)} with Razorpay →</button><p id="pay-error" role="status"></p>
+ <button class="btn" id="pay">Pay ${money(order.total)} with Razorpay →</button><button id="recheck">Already paid? Check status</button><p id="pay-error" role="status"></p>
  <a href="${url("menu")}">Back to menu</a></article>`;
       $("#pay").onclick = () => checkout(id);
+      $("#recheck").onclick = async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+          renderOrder(await api("payments/recheck", { restaurant, id }));
+        } catch (e) {
+          if ($("#pay-error")) $("#pay-error").textContent = e.message;
+        } finally {
+          button.disabled = false;
+        }
+      };
       previous = order.status;
       return;
     }

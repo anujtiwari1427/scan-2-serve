@@ -26,7 +26,8 @@ function showToast(msg, type = "info", duration = 3200) {
   const toast = document.createElement("div");
   toast.className = `toast toast-${type}`;
   toast.textContent = (icons[type] || "•") + " " + msg;
-  container.appendChild(toast);
+  container.replaceChildren(toast);
+  container.setAttribute("role", "status");
   setTimeout(() => {
     toast.style.opacity = "0";
     toast.style.transform = "translateY(10px)";

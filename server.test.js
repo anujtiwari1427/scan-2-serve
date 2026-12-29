@@ -184,6 +184,8 @@ test("dining service", async (t) => {
       t.mock.method(payments, "razorpay", async (_, route, body) => {
         if (route === "orders") return { ...body, id: payment.order_id };
         if (route === "orders?count=1") return {};
+        if (route === "orders/order_sample/payments")
+          return { items: [payment] };
         return payment;
       });
       await request("payments/config", 403, keys, other);
@@ -212,6 +214,7 @@ test("dining service", async (t) => {
       });
       payment.amount = 100;
       await request("payments/confirm", 409, confirm);
+      await request("payments/recheck", 409, target);
       payment.amount = 62790;
       const visible = async () =>
         (await request("orders", 200, null, cookie)).data.filter(

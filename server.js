@@ -673,6 +673,27 @@ async function recordPayment(restaurant, payment) {
     return o;
   });
 }
+// Recovery when a customer closes Checkout before the callback arrives.
+app.post("/api/payments/recheck", async (req, res) => {
+  const { restaurant, id } = req.body;
+  const { keys, o } = await run(restaurant, (db) => ({
+    keys: setting(db, "payments"),
+    o: orderBy(db, id),
+  }));
+  if (o.status !== "awaiting_payment") return res.json(o);
+  if (!o.gateway || keys?.keyId !== o.merchant)
+    reject(409, "No payment found yet. If charged, ask staff before retrying.");
+  const result = await payments.razorpay(
+    keys,
+    "orders/" + encodeURIComponent(o.gateway) + "/payments",
+  );
+  const payment = result.items?.find(
+    (p) => p.order_id === o.gateway && p.status === "captured",
+  );
+  if (!payment)
+    reject(409, "Waiting for payment. If charged, do not pay again.");
+  res.json(await recordPayment(restaurant, payment));
+});
 app.post("/api/payments/confirm", async (req, res) => {
   const {
     restaurant,
@@ -769,15 +790,13 @@ app.use((error, req, res, next) => {
   if (!error.status)
     console.error("Service failure", error.name, error.code || "");
   const status = error.status || 503;
-  res
-    .status(status)
-    .json({
-      error: error.type
-        ? "Invalid request"
-        : error.status
-          ? error.message
-          : "Service unavailable. Retry shortly.",
-    });
+  res.status(status).json({
+    error: error.type
+      ? "Invalid request"
+      : error.status
+        ? error.message
+        : "Service unavailable. Retry shortly.",
+  });
 });
 if (require.main === module && !process.env.VERCEL)
   app.listen(process.env.PORT || 3000);
