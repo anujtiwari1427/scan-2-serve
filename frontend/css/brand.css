@@ -1,0 +1,64 @@
+@font-face {
+  font-family: Manrope;
+  src: url(../assets/manrope.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  --orange: #ff713d;
+  --ember: #af370b;
+  --coal: #151515;
+  --night: #101011;
+  --fog: #f6f6f4;
+  --stroke: #e5e4e0;
+  --sub: #646462;
+  --face: Manrope, Arial, sans-serif;
+}
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--face);
+}
+:focus-visible {
+  outline: 3px solid #e8581b;
+  outline-offset: 4px;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -1.1px;
+  font-size: 22px;
+  font-weight: 800;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wordmark:before {
+  content: "";
+  background: url(../assets/mark.svg) center/contain no-repeat;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+@media (max-width: 520px) {
+  .wordmark {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .wordmark:before {
+    width: 27px;
+    height: 27px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

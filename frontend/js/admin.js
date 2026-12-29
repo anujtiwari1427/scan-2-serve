@@ -112,13 +112,13 @@ function toggleAudioChime() {
 
   if (soundEnabled) {
     btn.classList.add("active");
-    icon.textContent = "🔊";
+    icon.textContent = "♪";
     label.textContent = "Sound On";
     playOrderChime();
     showToast("Audio chime alerts enabled", "info");
   } else {
     btn.classList.remove("active");
-    icon.textContent = "🔇";
+    icon.textContent = "×";
     label.textContent = "Muted";
     showToast("Audio alerts muted", "warning");
   }
@@ -177,8 +177,8 @@ function switchTab(tabId) {
 
   const titles = {
     kds: {
-      title: "Kitchen Display System",
-      sub: "Real-time live ticket queue and dish timing",
+      title: "Kitchen orders",
+      sub: "Incoming tickets and preparation times",
     },
     tables: {
       title: "Table Floor Plan",
@@ -190,7 +190,7 @@ function switchTab(tabId) {
     },
     menu: {
       title: "Menu & Stock Manager",
-      sub: "Manage live dish availability and 86 sold-out items",
+      sub: "Choose which dishes are available to guests",
     },
   };
 
@@ -224,7 +224,7 @@ async function syncOrders() {
         pendingOrders.length > previousOrderCount
       ) {
         playOrderChime();
-        showToast("🔔 New order received from dining table!", "info");
+        showToast(" New order received from dining table!", "info");
       }
       previousOrderCount = pendingOrders.length;
 
@@ -259,10 +259,10 @@ function renderServiceAlertsBar(calls) {
   }
 
   const icons = {
-    water: "💧 Water",
-    waiter: "🙋 Waiter",
-    bill: "🧾 Bill",
-    cutlery: "🧻 Napkins",
+    water: " Water",
+    waiter: " Waiter",
+    bill: " Bill",
+    cutlery: " Napkins",
   };
   bar.style.display = "flex";
   bar.innerHTML = `
@@ -406,7 +406,7 @@ function renderKDSBoard() {
     if (col && col.children.length === 0) {
       col.innerHTML = `
         <div class="text-center py-16 text-slate-500 text-xs">
-          <div class="text-3xl mb-2 opacity-30">📭</div>
+          <div class="text-3xl mb-2 opacity-30">—</div>
           No tickets in this stage
         </div>
       `;
@@ -430,13 +430,10 @@ function createOrderTicketElement(order) {
   const timeAgo = Orders.getTimeAgo(ts);
 
   let tickerClass = "ticker-fresh";
-  let tickerIcon = "⏱️";
   if (timeDiffMins > 18) {
     tickerClass = "ticker-urgent";
-    tickerIcon = "⚠️";
   } else if (timeDiffMins > 8) {
     tickerClass = "ticker-medium";
-    tickerIcon = "🔥";
   }
 
   const itemsHtml = (order.items || [])
@@ -454,19 +451,19 @@ function createOrderTicketElement(order) {
   if (order.status === "pending") {
     actionButtonsHtml = `
       <button onclick="updateOrderStatus('${order.id}', 'preparing')" class="btn btn-sm btn-primary">
-        👨‍🍳 Start Cooking →
+         Start Cooking →
       </button>
     `;
   } else if (order.status === "preparing") {
     actionButtonsHtml = `
-      <button onclick="updateOrderStatus('${order.id}', 'ready')" class="btn btn-sm" style="background:#10b981; color:#03140c; font-weight:800;">
-        ✨ Plated &amp; Ready
+      <button onclick="updateOrderStatus('${order.id}', 'ready')" class="btn btn-sm btn-primary" >
+         Plated &amp; Ready
       </button>
     `;
   } else if (order.status === "ready") {
     actionButtonsHtml = `
       <button onclick="updateOrderStatus('${order.id}', 'served')" class="btn btn-sm btn-outline">
-        🍽️ Complete (Served)
+         Complete (Served)
       </button>
     `;
   }
@@ -474,7 +471,7 @@ function createOrderTicketElement(order) {
   card.innerHTML = `
     <div class="ticket-header">
       <span class="table-ticket-badge">TABLE ${escapeText(order.table || "1")}</span>
-      <span class="ticket-time-ticker ${tickerClass}">${tickerIcon} ${timeAgo}</span>
+      <span class="ticket-time-ticker ${tickerClass}">${timeAgo}</span>
     </div>
 
     <div class="ticket-customer-row">
@@ -572,11 +569,11 @@ function renderTableFloorPlan() {
 
     if (hasReady) {
       statusClass = "ready";
-      statusLabel = "✨ Food Ready";
+      statusLabel = " Food Ready";
       statusBg = "bg-emerald-500/10 text-emerald-300 border-emerald-500/40";
     } else if (hasActive) {
       statusClass = "occupied";
-      statusLabel = "🔥 Cooking";
+      statusLabel = " Cooking";
       statusBg = "bg-amber-500/10 text-amber-300 border-amber-500/40";
     }
 
@@ -708,7 +705,7 @@ function renderAdminMenuTable() {
           <td>${badges || '<span style="color: var(--text-faint);">-</span>'}</td>
           <td style="text-align: right;">
             <button onclick="toggleDishStock('${item.id}', this)" class="stock-toggle-btn ${isOut ? "out-of-stock" : "in-stock"}">
-              ${isOut ? "🔴 Sold Out (86)" : "🟢 In Stock"}
+              ${isOut ? " Sold out" : " In Stock"}
             </button>
           </td>
         </tr>

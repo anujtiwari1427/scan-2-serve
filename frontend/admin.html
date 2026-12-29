@@ -12,44 +12,45 @@
 
   <!-- QRCode.js -->
   <script src="js/qr.js"></script>
+<link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="css/brand.css">
+  <link rel="stylesheet" href="css/workspace.css">
 </head>
 <body class="bg-mesh">
 
   <!-- ═════════ LOGIN SCREEN ═════════ -->
   <div id="admin-login-screen" class="admin-login-screen">
+<div class="signin-art"><h2>Kitchen service</h2><p>See incoming orders, follow every table and keep guests updated.</p></div>
     <div class="admin-login-box">
-      <div class="admin-login-logo">
-        <img src="assets/logo.png" alt="Scan2Serve" class="w-10 h-10 object-contain" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'">
-      </div>
-      <h2 class="admin-login-title">Kitchen Operations</h2>
-      <p class="admin-login-sub">Sign in to manage live orders, tables, and KDS tickets.</p>
-
+      <a href="./" class="wordmark">Scan2Serve</a>
+      <h1 class="signin-title">Kitchen sign in</h1>
+      <form onsubmit="event.preventDefault();handleLogin()">
       <div id="login-error" class="admin-login-error">
-        Invalid Admin credentials. Please check ID and password.
+        Check your restaurant ID and password.
       </div>
 
       <div class="form-group text-left">
-        <label class="form-label">Restaurant ID</label>
-        <input type="text" id="login-id" class="form-input" placeholder="e.g. royalspice">
+        <label class="form-label" for="login-id">Restaurant ID</label>
+        <input type="text" id="login-id" required autocomplete="username" class="form-input" placeholder="e.g. royalspice">
       </div>
 
       <div class="form-group text-left" style="margin-top:12px; margin-bottom:20px;">
-        <label class="form-label">Security Password</label>
-        <input type="password" id="login-pass" class="form-input" placeholder="Enter password" >
+        <label class="form-label" for="login-pass">Password</label>
+        <input type="password" id="login-pass" required autocomplete="current-password" class="form-input" placeholder="Enter password" >
       </div>
 
-      <button class="btn btn-primary w-full" onclick="handleLogin()">
-        Secure Staff Login →
+      <button class="btn btn-primary w-full" type="submit">
+        Sign in →
       </button>
 
-      <!-- Instant Demo Login Button -->
+      </form>
       <div class="demo-credentials-box">
         <div class="flex justify-between items-center text-xs text-slate-300">
           <span>Demo Staff Access:</span>
           <span class="font-mono text-brand-400 font-bold">royalspice / admin123</span>
         </div>
         <button onclick="handleQuickDemoLogin()" class="mt-2 w-full text-xs font-bold py-2 rounded bg-brand-500/10 border border-brand-500/30 text-brand-400 hover:bg-brand-500/20 transition-all">
-          ⚡ 1-Click Demo Login
+           Explore demo kitchen
         </button>
       </div>
     </div>
@@ -61,37 +62,37 @@
     <!-- ── SIDEBAR ── -->
     <aside class="admin-sidebar" id="admin-sidebar">
       <div class="sidebar-header">
-        <img src="assets/logo.png" alt="Logo" class="sidebar-logo-img restaurant-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'">
+        <img src="assets/mark.svg" alt="Logo" class="sidebar-logo-img restaurant-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'">
         <div>
           <h3 class="sidebar-brand-name restaurant-name">The Royal Spice</h3>
-          <span class="sidebar-brand-tag">👨‍🍳 KDS Live</span>
+          <span class="sidebar-brand-tag"> Kitchen</span>
         </div>
       </div>
 
       <nav class="sidebar-nav">
-        <div class="sidebar-section-title">Kitchen Ops</div>
+        <div class="sidebar-section-title">Service</div>
         <a href="#" class="sidebar-link active" data-tab="kds">
-          <span>📊</span> KDS Kanban Board
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v16H3zM9 4v16m6-16v16"/></svg> Order board
           <span class="link-badge" id="kds-pending-badge">0</span>
         </a>
         <a href="#" class="sidebar-link" data-tab="tables">
-          <span>🪑</span> Table Floor Plan
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Tables
         </a>
 
         <div class="sidebar-section-title">Management</div>
         <a href="#" class="sidebar-link" data-tab="qr">
-          <span>📱</span> Table QR Studio
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 21h2M21 14v1"/></svg> Table codes
         </a>
         <a href="#" class="sidebar-link" data-tab="menu">
-          <span>📋</span> Menu &amp; stock
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h3"/></svg> Menu &amp; stock
         </a>
 
         <div class="sidebar-section-title">Navigation</div>
         <a href="menu.html?table=4" target="_blank" class="sidebar-link">
-          <span>🍽️</span> Customer Menu (T4)
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 17h20M4 17a8 8 0 1 1 16 0M12 9V6m-2 0h4M4 21h16"/></svg> Guest menu
         </a>
         <a href="index.html" class="sidebar-link">
-          <span>🏠</span> SaaS Homepage
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 11l10-8 10 8M5 9v12h14V9"/></svg> Home
         </a>
       </nav>
 
@@ -116,20 +117,20 @@
           </button>
           <div class="topbar-title">
             <h2 id="current-view-title">Kitchen orders</h2>
-            <p id="current-view-sub">Real-time live ticket queue and dish timing</p>
+            <p id="current-view-sub">Incoming tickets and preparation times</p>
           </div>
         </div>
 
         <div class="topbar-controls">
           <!-- Live Clock -->
           <div class="live-clock" id="kds-live-clock">
-            <span>🕒</span>
+            <span></span>
             <span id="clock-text">10:00:00 PM</span>
           </div>
 
           <!-- Audio Chime Toggle -->
-          <button class="audio-toggle-btn active" id="audio-toggle-btn" onclick="toggleAudioChime()">
-            <span id="audio-icon">🔊</span>
+          <button aria-label="Toggle order chime" class="audio-toggle-btn active" id="audio-toggle-btn" onclick="toggleAudioChime()">
+            <span id="audio-icon">♪</span>
             <span class="hidden sm:inline" id="audio-label">Sound On</span>
           </button>
 
@@ -159,7 +160,7 @@
           <!-- KPI Stats Banner -->
           <div class="stats-banner-grid">
             <div class="kpi-card">
-              <div class="kpi-icon-wrap amber">⏳</div>
+              <div class="kpi-icon-wrap amber"><svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M12 7v5l4 2"/></svg></div>
               <div>
                 <div class="kpi-info-val text-amber-400" id="kpi-pending-count">0</div>
                 <div class="kpi-info-label">New / Pending</div>
@@ -167,26 +168,26 @@
             </div>
 
             <div class="kpi-card">
-              <div class="kpi-icon-wrap blue">👨‍🍳</div>
+              <div class="kpi-icon-wrap blue"><svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 15a5 5 0 0 1 1-10 6 6 0 0 1 10 0 5 5 0 0 1 1 10v6H6zM6 17h12"/></svg></div>
               <div>
                 <div class="kpi-info-val text-cyan-400" id="kpi-preparing-count">0</div>
-                <div class="kpi-info-label">Cooking in Kitchen</div>
+                <div class="kpi-info-label">Cooking</div>
               </div>
             </div>
 
             <div class="kpi-card">
-              <div class="kpi-icon-wrap green">✨</div>
+              <div class="kpi-icon-wrap green"><svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M8 12l3 3 5-6"/></svg></div>
               <div>
                 <div class="kpi-info-val text-emerald-400" id="kpi-ready-count">0</div>
-                <div class="kpi-info-label">Ready for Table</div>
+                <div class="kpi-info-label">Ready</div>
               </div>
             </div>
 
             <div class="kpi-card">
-              <div class="kpi-icon-wrap gold">💰</div>
+              <div class="kpi-icon-wrap gold"><svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 4h12M6 9h12M8 4c9 0 9 10 0 10l7 7"/></svg></div>
               <div>
                 <div class="kpi-info-val text-yellow-400" id="kpi-revenue-val">₹0</div>
-                <div class="kpi-info-label">Today's orders · ₹</div>
+                <div class="kpi-info-label">Order value today</div>
               </div>
             </div>
           </div>
@@ -198,16 +199,16 @@
                 All stages
               </button>
               <button class="kds-stage-pill" onclick="filterKDSStage('pending')" id="pill-stage-pending">
-                ⏳ New Orders (<span id="pill-count-pending">0</span>)
+                 New Orders (<span id="pill-count-pending">0</span>)
               </button>
               <button class="kds-stage-pill" onclick="filterKDSStage('preparing')" id="pill-stage-preparing">
-                🔥 In Kitchen (<span id="pill-count-preparing">0</span>)
+                 In Kitchen (<span id="pill-count-preparing">0</span>)
               </button>
               <button class="kds-stage-pill" onclick="filterKDSStage('ready')" id="pill-stage-ready">
-                ✨ Ready to Serve (<span id="pill-count-ready">0</span>)
+                 Ready to Serve (<span id="pill-count-ready">0</span>)
               </button>
               <button class="kds-stage-pill" onclick="filterKDSStage('served')" id="pill-stage-served">
-                🍽️ Completed (<span id="pill-count-served">0</span>)
+                 Completed (<span id="pill-count-served">0</span>)
               </button>
             </div>
 
@@ -225,7 +226,7 @@
             <div class="kanban-col" id="col-wrap-pending">
               <div class="kanban-col-header">
                 <span class="kanban-col-title text-amber-400">
-                  <span>⏳</span> New Orders
+                  <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M12 7v5l4 2"/></svg> New Orders
                 </span>
                 <span class="kanban-col-badge text-amber-400" id="col-count-pending">0</span>
               </div>
@@ -238,7 +239,7 @@
             <div class="kanban-col" id="col-wrap-preparing">
               <div class="kanban-col-header">
                 <span class="kanban-col-title text-cyan-400">
-                  <span>🔥</span> In Kitchen
+                  In Kitchen
                 </span>
                 <span class="kanban-col-badge text-cyan-400" id="col-count-preparing">0</span>
               </div>
@@ -251,7 +252,7 @@
             <div class="kanban-col" id="col-wrap-ready">
               <div class="kanban-col-header">
                 <span class="kanban-col-title text-emerald-400">
-                  <span>✨</span> Ready to Serve
+                  <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M8 12l3 3 5-6"/></svg> Ready to Serve
                 </span>
                 <span class="kanban-col-badge text-emerald-400" id="col-count-ready">0</span>
               </div>
@@ -264,7 +265,7 @@
             <div class="kanban-col" id="col-wrap-served">
               <div class="kanban-col-header">
                 <span class="kanban-col-title text-slate-400">
-                  <span>🍽️</span> Served
+                  <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 17h20M4 17a8 8 0 1 1 16 0M12 9V6m-2 0h4M4 21h16"/></svg> Served
                 </span>
                 <span class="kanban-col-badge text-slate-400" id="col-count-served">0</span>
               </div>
@@ -321,10 +322,10 @@
 
               <div class="space-y-2 pt-2">
                 <button onclick="window.print()" class="w-full btn btn-primary flex items-center justify-center gap-2">
-                  <span>🖨️ Print Standee Card</span>
+                  <span> Print Standee Card</span>
                 </button>
                 <button onclick="downloadQRCodePNG()" class="w-full btn btn-outline flex items-center justify-center gap-2">
-                  <span>⬇️ Download QR Image</span>
+                  <span> Download QR Image</span>
                 </button>
               </div>
             </div>
@@ -332,7 +333,7 @@
             <!-- Right: Printable Standee Card Preview -->
             <div>
               <div class="qr-preview-card" id="qr-preview-card">
-                <img src="assets/logo.png" alt="Logo" class="qr-card-logo restaurant-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'">
+                <img src="assets/mark.svg" alt="Logo" class="qr-card-logo restaurant-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'">
                 <h3 class="qr-card-rest-name" id="preview-card-name">The Royal Spice</h3>
                 <p class="qr-card-tag">Touchless Table Ordering</p>
                 
