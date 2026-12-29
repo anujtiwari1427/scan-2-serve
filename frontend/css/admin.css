@@ -990,3 +990,15 @@
     border: 3px solid #000;
   }
 }
+.ticket-item-check input:checked + span{text-decoration:line-through;opacity:.55}
+@media(max-width:680px){
+ .admin-topbar{padding:10px 14px;gap:8px}
+ .topbar-title p,.topbar-controls .kds-tool-btn,.live-clock,.kpi-icon-wrap{display:none}
+ .stats-banner-grid{grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+ .kpi-card{padding:8px 12px;border-radius:14px}
+ .kpi-info-val{font-size:18px}
+ .kpi-info-label{font-size:11px}
+ #menu-editor-filters{max-width:100%;overflow:auto}
+ .admin-login-box{padding:28px 22px}
+ .order-ticket button{min-height:44px}
+}

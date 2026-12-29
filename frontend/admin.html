@@ -6,16 +6,12 @@
   <meta name="description" content="Scan2Serve Kitchen Display System & Operations Dashboard">
   <title>Kitchen KDS & Operations — Scan2Serve</title>
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-
+  <link rel="stylesheet" href="css/staff.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/admin.css">
 
   <!-- QRCode.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/qr.js"></script>
 </head>
 <body class="bg-mesh">
 
@@ -33,13 +29,13 @@
       </div>
 
       <div class="form-group text-left">
-        <label class="form-label">Staff / Admin ID</label>
-        <input type="text" id="login-id" class="form-input" placeholder="e.g. admin" value="admin">
+        <label class="form-label">Restaurant ID</label>
+        <input type="text" id="login-id" class="form-input" placeholder="e.g. royalspice">
       </div>
 
       <div class="form-group text-left" style="margin-top:12px; margin-bottom:20px;">
         <label class="form-label">Security Password</label>
-        <input type="password" id="login-pass" class="form-input" placeholder="Enter password" value="admin123">
+        <input type="password" id="login-pass" class="form-input" placeholder="Enter password" >
       </div>
 
       <button class="btn btn-primary w-full" onclick="handleLogin()">
@@ -50,7 +46,7 @@
       <div class="demo-credentials-box">
         <div class="flex justify-between items-center text-xs text-slate-300">
           <span>Demo Staff Access:</span>
-          <span class="font-mono text-brand-400 font-bold">admin / admin123</span>
+          <span class="font-mono text-brand-400 font-bold">royalspice / admin123</span>
         </div>
         <button onclick="handleQuickDemoLogin()" class="mt-2 w-full text-xs font-bold py-2 rounded bg-brand-500/10 border border-brand-500/30 text-brand-400 hover:bg-brand-500/20 transition-all">
           ⚡ 1-Click Demo Login
@@ -87,7 +83,7 @@
           <span>📱</span> Table QR Studio
         </a>
         <a href="#" class="sidebar-link" data-tab="menu">
-          <span>📋</span> Menu &amp; 86 Editor
+          <span>📋</span> Menu &amp; stock
         </a>
 
         <div class="sidebar-section-title">Navigation</div>
@@ -119,7 +115,7 @@
             <span>☰</span>
           </button>
           <div class="topbar-title">
-            <h2 id="current-view-title">Kitchen Display System</h2>
+            <h2 id="current-view-title">Kitchen orders</h2>
             <p id="current-view-sub">Real-time live ticket queue and dish timing</p>
           </div>
         </div>
@@ -146,10 +142,7 @@
           <!-- Search / Filter by Table -->
           <input type="text" id="order-search-input" placeholder="Search Table #..." class="topbar-search-input"/>
 
-          <!-- Simulate Order button -->
-          <button onclick="simulateTestOrder()" class="btn btn-sm btn-primary hidden md:inline-flex">
-            + Demo Order
-          </button>
+          <span role="status" id="connection"></span>
         </div>
       </header>
 
@@ -193,7 +186,7 @@
               <div class="kpi-icon-wrap gold">💰</div>
               <div>
                 <div class="kpi-info-val text-yellow-400" id="kpi-revenue-val">₹0</div>
-                <div class="kpi-info-label">Today's Revenue</div>
+                <div class="kpi-info-label">Today's orders · ₹</div>
               </div>
             </div>
           </div>
@@ -202,7 +195,7 @@
           <div class="kds-toolbar-row">
             <div class="kds-stage-pills">
               <button class="kds-stage-pill active" onclick="filterKDSStage('all')" id="pill-stage-all">
-                All Columns (4)
+                All stages
               </button>
               <button class="kds-stage-pill" onclick="filterKDSStage('pending')" id="pill-stage-pending">
                 ⏳ New Orders (<span id="pill-count-pending">0</span>)
@@ -289,7 +282,7 @@
           <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
             <div>
               <h3 class="font-heading font-bold text-xl text-white">Restaurant Seating Floor Plan</h3>
-              <p class="text-xs text-slate-400">Monitor table dining status and active tickets across 20 dining stations.</p>
+              <p class="text-xs text-slate-400">Monitor table dining status and active tickets across 50 dining stations.</p>
             </div>
             <div class="admin-legend-bar">
               <span class="admin-legend-item"><span class="legend-dot green"></span> Available</span>
@@ -362,7 +355,7 @@
           <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
             <div>
               <h3 class="font-heading font-bold text-xl text-white">Live Menu &amp; Stock Availability</h3>
-              <p class="text-xs text-slate-400">Toggle dish availability (86 item) and view active pricing.</p>
+              <p class="text-xs text-slate-400">Toggle dish availability and view active pricing.</p>
             </div>
             
             <div class="flex gap-2" id="menu-editor-filters">

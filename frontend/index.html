@@ -1,665 +1,202 @@
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
-<head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="description" content="Scan2Serve — Touchless Digital QR Menus & Real-Time Kitchen Display System (KDS) for modern restaurants."/>
-  <title>Scan2Serve — Next-Gen QR Ordering & Kitchen Display Platform</title>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind CDN for rapid layout utilities -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#fffbeb',
-              100: '#fef3c7',
-              200: '#fde68a',
-              300: '#fcd34d',
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-              700: '#b45309',
-              800: '#92400e',
-              900: '#78350f',
-            },
-            obsidian: {
-              800: '#141a22',
-              850: '#0e1319',
-              900: '#090d12',
-            }
-          },
-          fontFamily: {
-            heading: ['Plus Jakarta Sans', 'sans-serif'],
-            body: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Global Stylesheet -->
-  <link rel="stylesheet" href="css/main.css"/>
-
-  <style>
-    /* Warm Amber & Obsidian Scheme (Clean Solid Colors, Zero Gradients) */
-    :root {
-      --primary:        #f59e0b;
-      --primary-light:  #fbbf24;
-      --primary-dark:   #d97706;
-      --primary-subtle: rgba(245, 158, 11, 0.12);
-      --primary-border: rgba(245, 158, 11, 0.35);
-      --primary-glow:   transparent;
-      --primary-shadow: none;
-      --green:          #f59e0b;
-      --green-light:    #fbbf24;
-      --green-dark:     #d97706;
-      --green-subtle:   rgba(245, 158, 11, 0.12);
-      --green-border:   rgba(245, 158, 11, 0.35);
-      --green-glow:     transparent;
-      --green-shadow:   none;
-    }
-
-    body.bg-mesh {
-      background-color: #090d12 !important;
-      background-image: none !important;
-    }
-
-    .btn-primary {
-      background: #f59e0b !important;
-      color: #090d12 !important;
-      border: 1px solid #f59e0b !important;
-      box-shadow: none !important;
-      font-weight: 700 !important;
-    }
-    .btn-primary:hover {
-      background: #fbbf24 !important;
-      border-color: #fbbf24 !important;
-      box-shadow: none !important;
-      color: #090d12 !important;
-      transform: translateY(-2px);
-    }
-    .btn-outline {
-      background: transparent;
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: none !important;
-    }
-    .btn-outline:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.4);
-      color: #ffffff;
-      transform: translateY(-2px);
-    }
-
-    .live-indicator {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: #f59e0b;
-      display: inline-block;
-    }
-
-    .device-mockup-frame {
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-  </style>
-</head>
-<body class="bg-mesh font-body text-slate-200 antialiased selection:bg-brand-500 selection:text-black">
-
-  <!-- ═════════ TOP NAVBAR ═════════ -->
-  <header class="fixed top-0 left-0 right-0 z-50 bg-[#080b0e]/80 backdrop-blur-xl border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-      
-      <!-- Brand Logo -->
-      <a href="index.html" class="flex items-center gap-3 group">
-        <div class="w-10 h-10 rounded-full border border-brand-500/40 bg-brand-500/10 flex items-center justify-center p-1.5 group-hover:scale-105 transition-transform">
-          <img src="assets/logo.png" alt="Scan2Serve" class="w-full h-full object-contain" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3081/3081986.png'"/>
-        </div>
-        <div>
-          <span class="font-heading font-extrabold text-xl tracking-tight text-white flex items-center gap-2">
-            Scan2Serve
-            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-brand-400 bg-brand-500/10 border border-brand-500/20 px-2 py-0.5 rounded-full">3.0</span>
-          </span>
-        </div>
-      </a>
-
-      <!-- Desktop Nav Links -->
-      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
-        <a href="#features" class="hover:text-white transition-colors">Features</a>
-        <a href="#demo-preview" class="hover:text-white transition-colors">Live KDS</a>
-        <a href="#roi-calculator" class="hover:text-white transition-colors">ROI Calculator</a>
-        <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
-        <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scan2Serve · QR ordering for restaurants</title>
+    <link rel="stylesheet" href="css/dining.css" />
+  </head>
+  <body>
+    <header class="row wrap top">
+      <a class="brand" href="./"
+        ><svg
+          width="40"
+          height="40"
+          viewBox="0 0 40 40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M3 12V5h7m20 0h7v7M3 28v7h7m20 0h7v-7M8 24a12 12 0 0 1 24 0zM7 28h26M20 12V9"
+          /></svg
+        >Scan2Serve</a
+      >
+      <nav class="row">
+        <a href="#how">How it works</a><a href="#estimate">Calculator</a
+        ><a href="#pricing">Pricing</a><a href="#faq">FAQs</a>
       </nav>
-
-      <!-- Action CTAs -->
-      <div class="flex items-center gap-3">
-        <a href="menu.html?table=4&restaurant=royalspice" class="hidden sm:inline-flex items-center gap-2 text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 hover:border-brand-500/40 text-slate-300 hover:text-white transition-all">
-          <span class="w-2 h-2 rounded-full bg-brand-400 animate-pulse"></span> Table 4 Demo
-        </a>
-        <a href="admin.html" class="hidden lg:inline-flex text-xs font-semibold px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-white/5 transition-all">
-          Kitchen Login
-        </a>
-        <a href="owner.html" class="btn btn-sm btn-primary">
-          Owner Portal →
-        </a>
+      <div class="row">
+        <a href="admin.html">Kitchen login</a
+        ><a class="btn" href="owner.html">Owner console <span>→</span></a>
       </div>
-    </div>
-  </header>
-
-  <!-- ═════════ HERO SECTION ═════════ -->
-  <section class="relative pt-36 pb-24 md:pt-44 md:pb-32 overflow-hidden">
-    
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 text-center">
-      
-      <!-- Pill Badge -->
-      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-xs font-mono font-bold tracking-wide uppercase mb-8">
-        <span class="live-indicator"></span>
-        Next-Gen Touchless Restaurant OS
-      </div>
-
-      <!-- Main Headline (Solid Clean Text, Zero Gradients) -->
-      <h1 class="font-heading font-extrabold text-4xl sm:text-6xl lg:text-7xl text-white tracking-tight leading-[1.1] max-w-5xl mx-auto mb-6">
-        Turn Every Table into a <br class="hidden sm:inline"/>
-        <span class="text-brand-400">
-          High-Speed Revenue Machine
-        </span>
-      </h1>
-
-      <!-- Subtitle -->
-      <p class="font-body text-slate-400 text-lg sm:text-xl max-w-3xl mx-auto mb-10 leading-relaxed">
-        Eliminate order delays, staff bottlenecks, and costly paper reprinting. Diners scan a table QR code to browse vivid menus, customize dishes, and order instantly. Orders synchronize live to your Kitchen Display System.
-      </p>
-
-      <!-- Primary Action Buttons -->
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-16">
-        <a href="menu.html?table=4&restaurant=royalspice" class="w-full sm:w-auto btn btn-lg btn-primary flex items-center justify-center gap-2">
-          <span>🍽️ Launch Diner Menu (Table 4)</span>
-        </a>
-        <a href="admin.html" class="w-full sm:w-auto btn btn-lg btn-outline flex items-center justify-center gap-2">
-          <span>👨‍🍳 Open Kitchen KDS</span>
-        </a>
-      </div>
-
-      <!-- Key Trust Proof Points -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto border-t border-white/10 pt-10 text-left sm:text-center">
-        <div class="p-3">
-          <div class="font-heading text-3xl font-extrabold text-white">3.4×</div>
-          <div class="text-xs text-slate-400 uppercase font-semibold mt-1">Faster Table Turnover</div>
-        </div>
-        <div class="p-3">
-          <div class="font-heading text-3xl font-extrabold text-brand-400">+24%</div>
-          <div class="text-xs text-slate-400 uppercase font-semibold mt-1">Higher Average Check</div>
-        </div>
-        <div class="p-3">
-          <div class="font-heading text-3xl font-extrabold text-amber-400">100%</div>
-          <div class="text-xs text-slate-400 uppercase font-semibold mt-1">Zero App Download Needed</div>
-        </div>
-        <div class="p-3">
-          <div class="font-heading text-3xl font-extrabold text-white">&lt; 3 sec</div>
-          <div class="text-xs text-slate-400 uppercase font-semibold mt-1">Instant Scan-to-Menu Load</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═════════ INTERACTIVE LIVE HERO SHOWCASE ═════════ -->
-  <section id="demo-preview" class="py-16 bg-[#0d1319]/60 border-y border-white/5 relative">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <div class="text-center max-w-3xl mx-auto mb-14">
-        <span class="text-brand-400 font-mono text-xs font-bold uppercase tracking-widest">Real-Time Synchronization</span>
-        <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-2">
-          From Diner’s Smartphone Straight to the Kitchen Pass
-        </h2>
-        <p class="text-slate-400 text-sm sm:text-base mt-3">
-          Experience how Scan2Serve bridges the front of house and kitchen line in milliseconds.
-        </p>
-      </div>
-
-      <!-- Dual Mockup Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        
-        <!-- Left: Customer Mobile Experience Card -->
-        <div class="lg:col-span-5 bg-[#121920] border border-white/10 rounded-3xl p-6 device-mockup-frame">
-          <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
-            <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
-              <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
-              <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
-              <span class="text-xs font-mono text-slate-400 ml-2">Diner Mobile View</span>
-            </div>
-            <span class="text-xs font-mono font-bold text-brand-400 bg-brand-500/10 px-2.5 py-1 rounded-full border border-brand-500/20">
-              🪑 Table 4
-            </span>
-          </div>
-
-          <!-- Sample Item List -->
-          <div class="space-y-3 mb-5">
-            <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-xl border border-white/5">
-              <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=150&q=80" alt="Paneer Tikka" class="w-14 h-14 rounded-lg object-cover" onerror="this.src='assets/steak.png'"/>
-              <div class="flex-1">
-                <div class="text-xs font-bold text-white flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tandoori Malai Paneer Tikka
-                </div>
-                <div class="text-[11px] text-slate-400">1× Qty • Extra mint chutney</div>
-                <div class="text-xs font-bold text-brand-400 mt-1">₹449.00</div>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-xl border border-white/5">
-              <img src="https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=150&q=80" alt="Butter Chicken" class="w-14 h-14 rounded-lg object-cover" onerror="this.src='assets/food-spread.png'"/>
-              <div class="flex-1">
-                <div class="text-xs font-bold text-white flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-red-500"></span> Old Delhi Butter Chicken
-                </div>
-                <div class="text-[11px] text-slate-400">1× Qty • Medium spicy</div>
-                <div class="text-xs font-bold text-brand-400 mt-1">₹649.00</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Cart Subtotal & Action -->
-          <div class="bg-black/30 p-3.5 rounded-xl border border-white/5 mb-4">
-            <div class="flex justify-between text-xs text-slate-400 mb-1">
-              <span>Subtotal + GST (5%)</span>
-              <span>₹1,152.90</span>
-            </div>
-            <div class="flex justify-between text-sm font-bold text-white">
-              <span>Total Payable</span>
-              <span class="text-brand-400">₹1,207.90</span>
-            </div>
-          </div>
-
-          <a href="menu.html?table=4&restaurant=royalspice" class="w-full btn btn-primary flex items-center justify-center gap-2">
-            <span>Test Customer Menu Flow →</span>
-          </a>
-        </div>
-
-        <!-- Right: Kitchen KDS Station Display -->
-        <div class="lg:col-span-7 bg-[#121920] border border-white/10 rounded-3xl p-6 device-mockup-frame">
-          <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
-            <div class="flex items-center gap-3">
-              <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></div>
-              <span class="font-heading font-bold text-sm text-white">Live Kitchen KDS Pass</span>
-              <span class="text-xs font-mono text-slate-400 hidden sm:inline">• Audio Alert Synced</span>
-            </div>
-            <a href="admin.html" class="text-xs font-mono text-brand-400 hover:underline">
-              Enter Staff Dashboard →
-            </a>
-          </div>
-
-          <!-- Live Kanban Simulation Cards -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            
-            <!-- Ticket 1: Pending -->
-            <div class="bg-black/40 border border-amber-500/30 rounded-2xl p-4 shadow-[0_0_15px_rgba(245,158,11,0.1)]">
-              <div class="flex justify-between items-center mb-2 pb-2 border-b border-white/5">
-                <span class="font-mono font-extrabold text-sm text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded">TABLE 4</span>
-                <span class="font-mono text-xs text-amber-400">⏳ 2m ago</span>
-              </div>
-              <div class="text-xs text-slate-300 font-semibold mb-2">Guest: Aarav Sharma</div>
-              <div class="space-y-1 text-xs text-slate-400 mb-3">
-                <div>• 1× Malai Paneer Tikka</div>
-                <div>• 1× Butter Chicken (Med Spicy)</div>
-                <div>• 2× Truffle Garlic Naan</div>
-              </div>
-              <div class="text-[11px] bg-amber-500/10 text-amber-300 p-1.5 rounded mb-3 border-l-2 border-amber-500">
-                Note: Extra napkins requested
-              </div>
-              <button onclick="location.href='admin.html'" class="w-full text-xs font-bold py-2 rounded-lg bg-amber-500 text-black hover:bg-amber-400 transition-colors">
-                👨‍🍳 Start Cooking
-              </button>
-            </div>
-
-            <!-- Ticket 2: Preparing -->
-            <div class="bg-black/40 border border-brand-500/30 rounded-2xl p-4">
-              <div class="flex justify-between items-center mb-2 pb-2 border-b border-white/5">
-                <span class="font-mono font-extrabold text-sm text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded">TABLE 7</span>
-                <span class="font-mono text-xs text-brand-400">🔥 7m cooking</span>
-              </div>
-              <div class="text-xs text-slate-300 font-semibold mb-2">Guest: Priya Mehta</div>
-              <div class="space-y-1 text-xs text-slate-400 mb-3">
-                <div class="line-through text-slate-500">• 2× Dum Lamb Biryani ✓</div>
-                <div>• 2× Royal Saffron Mango Lassi</div>
-              </div>
-              <div class="text-[11px] bg-brand-500/10 text-brand-300 p-1.5 rounded mb-3 border-l-2 border-brand-500">
-                Paid online via Razorpay
-              </div>
-              <button onclick="location.href='admin.html'" class="w-full text-xs font-bold py-2 rounded-lg bg-brand-500 text-black hover:bg-brand-400 transition-colors">
-                ✨ Mark Plated & Ready
-              </button>
-            </div>
-
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ═════════ CORE FEATURE SYSTEM ═════════ -->
-  <section id="features" class="py-24 max-w-7xl mx-auto px-4 sm:px-6">
-    <div class="text-center max-w-3xl mx-auto mb-16">
-      <span class="text-brand-400 font-mono text-xs font-bold uppercase tracking-widest">Built For Modern Hospitality</span>
-      <h2 class="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-2">
-        Everything Your Restaurant Needs to Scale
-      </h2>
-      <p class="text-slate-400 text-base mt-4">
-        Engineered to delight your diners while giving chefs and managers surgical control over order throughput.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      
-      <!-- Feature 1 -->
-      <div class="bg-obsidian-800/80 border border-white/10 rounded-2xl p-8 hover:border-brand-500/40 transition-all hover:-translate-y-1">
-        <div class="w-14 h-14 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center text-2xl mb-6">
-          📱
-        </div>
-        <h3 class="font-heading text-xl font-bold text-white mb-3">Interactive Digital Menu</h3>
-        <p class="text-slate-400 text-sm leading-relaxed mb-4">
-          Gorgeous, responsive digital menu loaded with mouth-watering photos, dietary tags (Veg, Non-Veg, Vegan, Spicy), and instant search. Update prices and 86 items in real-time.
-        </p>
-        <ul class="text-xs text-slate-400 space-y-1.5">
-          <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Instant search and category tabs</li>
-          <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Full allergen & calorie breakdowns</li>
-          <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Add cooking instructions & notes</li>
-        </ul>
-      </div>
-
-      <!-- Feature 2 -->
-      <div class="bg-obsidian-800/80 border border-white/10 rounded-2xl p-8 hover:border-brand-500/40 transition-all hover:-translate-y-1">
-        <div class="w-14 h-14 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center text-2xl mb-6">
-          👨‍🍳
-        </div>
-        <h3 class="font-heading text-xl font-bold text-white mb-3">Real-Time Kitchen KDS</h3>
-        <p class="text-slate-400 text-sm leading-relaxed mb-4">
-          Replace noisy paper ticket printers with an intuitive Kanban kitchen board. Elapsed preparation timers alert chefs when dishes are falling behind target ticket times.
-        </p>
-        <ul class="text-xs text-slate-400 space-y-1.5">
-          <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Synthesized audio chime on new orders</li>
-          <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Item checklist to cross off dishes</li>
-          <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Live revenue & ticket velocity metrics</li>
-        </ul>
-      </div>
-
-      <!-- Feature 3 -->
-      <div class="bg-obsidian-800/80 border border-white/10 rounded-2xl p-8 hover:border-brand-500/40 transition-all hover:-translate-y-1">
-        <div class="w-14 h-14 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center text-2xl mb-6">
-          🖨️
-        </div>
-        <h3 class="font-heading text-xl font-bold text-white mb-3">Table QR Studio</h3>
-        <p class="text-slate-400 text-sm leading-relaxed mb-4">
-          Generate table-specific QR codes in seconds. Print elegant, branded luxury table tent standees designed to sit seamlessly on dining tables.
-        </p>
-        <ul class="text-xs text-slate-400 space-y-1.5">
-          <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> 1-click printable standee templates</li>
-          <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Up to 50 unique table codes</li>
-          <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Download high-resolution PNGs</li>
-        </ul>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ═════════ INTERACTIVE ROI CALCULATOR ═════════ -->
-  <section id="roi-calculator" class="py-20 bg-[#0d1319]/70 border-y border-white/5">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6">
-      
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-brand-400 font-mono text-xs font-bold uppercase tracking-widest">Financial Impact</span>
-        <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-2">
-          Calculate Your Restaurant's Revenue Lift
-        </h2>
-        <p class="text-slate-400 text-sm mt-3">
-          See how much faster table turns and frictionless ordering increase your bottom line.
-        </p>
-      </div>
-
-      <div class="bg-[#121920] border border-white/10 rounded-3xl p-8 md:p-12 shadow-2xl">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-          
-          <!-- Sliders -->
-          <div class="space-y-6">
-            <div>
-              <div class="flex justify-between items-center text-sm font-semibold text-slate-300 mb-2">
-                <span>Number of Dining Tables</span>
-                <span id="slider-tables-val" class="font-mono text-brand-400 font-bold">16 Tables</span>
-              </div>
-              <input type="range" id="slider-tables" min="4" max="60" value="16" step="2" class="w-full accent-amber-500 cursor-pointer"/>
-            </div>
-
-            <div>
-              <div class="flex justify-between items-center text-sm font-semibold text-slate-300 mb-2">
-                <span>Average Daily Diners</span>
-                <span id="slider-diners-val" class="font-mono text-brand-400 font-bold">120 Diners</span>
-              </div>
-              <input type="range" id="slider-diners" min="30" max="600" value="120" step="10" class="w-full accent-amber-500 cursor-pointer"/>
-            </div>
-
-            <div>
-              <div class="flex justify-between items-center text-sm font-semibold text-slate-300 mb-2">
-                <span>Average Bill Amount (₹)</span>
-                <span id="slider-ticket-val" class="font-mono text-brand-400 font-bold">₹850</span>
-              </div>
-              <input type="range" id="slider-ticket" min="200" max="3000" value="850" step="50" class="w-full accent-amber-500 cursor-pointer"/>
-            </div>
-          </div>
-
-          <!-- Calculated Results Card -->
-          <div class="bg-black/40 border border-brand-500/30 rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
-            <div class="text-xs uppercase font-mono font-bold tracking-wider text-slate-400 mb-2">Estimated Extra Monthly Revenue</div>
-            <div id="calc-monthly-revenue" class="font-heading text-4xl sm:text-5xl font-black text-brand-400 mb-4">
-              +₹1,53,000
-            </div>
-            <div class="text-xs text-slate-400 border-t border-white/10 pt-4 flex justify-around">
-              <div>
-                <div class="font-bold text-white text-base" id="calc-time-saved">18 Mins</div>
-                <div class="text-[11px] text-slate-400">Saved Per Table</div>
-              </div>
-              <div>
-                <div class="font-bold text-white text-base">₹0</div>
-                <div class="text-[11px] text-slate-400">Reprinting Costs</div>
-              </div>
-            </div>
-            <a href="owner.html?action=register" class="mt-6 w-full btn btn-primary flex items-center justify-center">
-              Start Free Restaurant Trial
-            </a>
-          </div>
-
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ═════════ PRICING TIERS ═════════ -->
-  <section id="pricing" class="py-24 max-w-7xl mx-auto px-4 sm:px-6">
-    <div class="text-center max-w-3xl mx-auto mb-16">
-      <span class="text-brand-400 font-mono text-xs font-bold uppercase tracking-widest">Simple &amp; Transparent</span>
-      <h2 class="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-2">
-        Pricing Designed to Pay For Itself
-      </h2>
-      <p class="text-slate-400 text-base mt-4">
-        No setup fees, no contracts. Upgrade or cancel anytime.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-      
-      <!-- Free Starter -->
-      <div class="bg-[#121920] border border-white/10 rounded-2xl p-8 flex flex-col justify-between">
+    </header>
+    <main>
+      <section class="wrap hero">
         <div>
-          <h3 class="font-heading text-xl font-bold text-white mb-1">Starter</h3>
-          <p class="text-xs text-slate-400 mb-6">For single cafes or pop-up bistros</p>
-          <div class="flex items-baseline gap-1 mb-6">
-            <span class="font-heading text-4xl font-extrabold text-white">₹0</span>
-            <span class="text-sm text-slate-400">/ forever free</span>
+          <small>QR ordering for restaurants</small>
+          <h1>From table <br />to kitchen,<br /><em>in a tap.</em></h1>
+          <p>
+            Guests scan, browse and order on their phones. Your kitchen sees
+            every ticket as it comes in.
+          </p>
+          <div class="actions">
+            <a class="btn" href="owner.html?action=register"
+              >Set up your restaurant <span>→</span></a
+            >
+            <a
+              class="btn outline"
+              id="demo"
+              href="menu.html?restaurant=royalspice&table=4"
+              >Try the menu</a
+            >
           </div>
-          <ul class="text-sm text-slate-300 space-y-3 mb-8">
-            <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> 1 Location &amp; up to 5 Tables</li>
-            <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Digital QR Menu</li>
-            <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> 100 Live Orders/mo</li>
-            <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Standard Kitchen Pass</li>
-          </ul>
         </div>
-        <a href="owner.html?action=register" class="btn btn-outline w-full text-center">Get Started Free</a>
-      </div>
-
-      <!-- Growth Plan (Featured) -->
-      <div class="bg-[#151c24] border-2 border-brand-500 rounded-2xl p-8 flex flex-col justify-between relative shadow-2xl">
-        <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand-500 text-black font-mono text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full">
-          Most Popular
-        </span>
+        <div class="photo">
+          <img
+            src="assets/food-spread.png"
+            alt="An overhead view of a shared meal"
+          />
+          <a class="tent" href="menu.html?restaurant=royalspice&table=4"
+            ><strong>Table 04</strong>
+            <div id="qr"></div>
+            Scan to order</a
+          >
+          <svg class="spark" viewBox="0 0 80 80" aria-hidden="true">
+            <path d="M40 0Q44 36 80 40Q44 44 40 80Q36 44 0 40Q36 36 40 0" />
+          </svg>
+        </div>
+      </section>
+      <section id="how">
+        <div class="wrap steps">
+          <article>
+            <small>01 / At the table</small>
+            <h2>Scan the code</h2>
+            <p>
+              Each table gets its own QR code. Guests open the menu without an
+              app or account.
+            </p>
+            <a href="restaurant.html?restaurant=royalspice"
+              >Visit the sample restaurant ↗</a
+            >
+          </article>
+          <article>
+            <small>02 / On the menu</small>
+            <h2>Order your way</h2>
+            <p>
+              Filter dishes, check allergens and add kitchen notes before
+              sending the order.
+            </p>
+            <a href="menu.html?restaurant=royalspice&table=4"
+              >Try a guest order ↗</a
+            >
+          </article>
+          <article>
+            <small>03 / In the kitchen</small>
+            <h2>Keep service moving</h2>
+            <p>
+              See tickets by table, update progress and respond to requests for
+              water or the bill.
+            </p>
+            <a href="admin.html?restaurant=royalspice">Open the kitchen ↗</a>
+          </article>
+        </div>
+      </section>
+      <section class="wrap steps" id="pricing">
         <div>
-          <h3 class="font-heading text-xl font-bold text-white mb-1">Growth Pro</h3>
-          <p class="text-xs text-amber-300/80 mb-6">For busy dining restaurants &amp; bars</p>
-          <div class="flex items-baseline gap-1 mb-6">
-            <span class="font-heading text-4xl font-extrabold text-white">₹1,499</span>
-            <span class="text-sm text-slate-400">/ month</span>
-          </div>
-          <ul class="text-sm text-slate-200 space-y-3 mb-8">
-            <li class="flex items-center gap-2"><span class="text-brand-400 font-bold">✓</span> Up to 30 Tables with Custom QR</li>
-            <li class="flex items-center gap-2"><span class="text-brand-400 font-bold">✓</span> Unlimited Live Orders</li>
-            <li class="flex items-center gap-2"><span class="text-brand-400 font-bold">✓</span> Real-Time Audio KDS Display</li>
-            <li class="flex items-center gap-2"><span class="text-brand-400 font-bold">✓</span> Live Customer Order Tracker</li>
-            <li class="flex items-center gap-2"><span class="text-brand-400 font-bold">✓</span> Call Waiter / Service Requests</li>
-          </ul>
+          <small>Monthly plans</small>
+          <h2>Starter · ₹0</h2>
+          One location, up to 5 tables
         </div>
-        <a href="owner.html?action=register" class="btn btn-primary w-full text-center">Start 14-Day Free Trial</a>
-      </div>
-
-      <!-- Enterprise Multi-Outlet -->
-      <div class="bg-[#121920] border border-white/10 rounded-2xl p-8 flex flex-col justify-between">
         <div>
-          <h3 class="font-heading text-xl font-bold text-white mb-1">Multi-Outlet</h3>
-          <p class="text-xs text-slate-400 mb-6">For restaurant groups &amp; hotel chains</p>
-          <div class="flex items-baseline gap-1 mb-6">
-            <span class="font-heading text-4xl font-extrabold text-white">₹3,999</span>
-            <span class="text-sm text-slate-400">/ month</span>
-          </div>
-          <ul class="text-sm text-slate-300 space-y-3 mb-8">
-            <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Unlimited Outlets &amp; Tables</li>
-            <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Multi-Brand White-Labeling</li>
-            <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Dedicated Kitchen KDS Screens</li>
-            <li class="flex items-center gap-2"><span class="text-brand-400">✓</span> Priority 24/7 Phone Support</li>
-          </ul>
+          <small>Growth Pro</small>
+          <h2>₹1,499</h2>
+          Up to 30 tables
         </div>
-        <a href="owner.html?action=register" class="btn btn-outline w-full text-center">Contact Enterprise</a>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ═════════ FAQ ACCORDION ═════════ -->
-  <section id="faq" class="py-20 bg-[#0d1319]/50 border-t border-white/5">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      
-      <div class="text-center mb-14">
-        <span class="text-brand-400 font-mono text-xs font-bold uppercase tracking-widest">Frequently Asked Questions</span>
-        <h2 class="font-heading text-3xl font-extrabold text-white mt-2">
-          Clear Answers to Common Questions
-        </h2>
-      </div>
-
-      <div class="space-y-4">
-        <details class="bg-[#121920] border border-white/10 rounded-xl p-5 group cursor-pointer">
-          <summary class="font-heading font-bold text-base text-white flex justify-between items-center">
-            Do diners have to download an app or register?
-            <span class="text-brand-400 group-open:rotate-180 transition-transform">▼</span>
-          </summary>
-          <p class="text-slate-400 text-sm mt-3 leading-relaxed">
-            Never! Diners simply point their smartphone camera at the table QR code. The menu opens immediately in their default browser in under two seconds.
+        <div>
+          <small>Multi-outlet</small>
+          <h2>₹3,999</h2>
+          For restaurant groups
+        </div>
+      </section>
+      <section class="wrap steps" id="estimate">
+        <div>
+          <small>Restaurant calculator</small>
+          <h2>Estimate monthly sales</h2>
+          <p>Adjust the numbers to model your dining room.</p>
+        </div>
+        <form id="inputs">
+          <label
+            >Tables <input type="number" min="1" max="500" value="12" /></label
+          ><label
+            >Orders per table per day
+            <input type="number" min="0" max="100" value="4" /></label
+          ><label
+            >Average order (₹)
+            <input type="number" min="0" max="100000" value="650"
+          /></label>
+        </form>
+        <div>
+          <small>30 days of service</small>
+          <h2><output id="sales">₹9,36,000</output></h2>
+          <p>
+            Gross sales before expenses. This estimate assumes the same order
+            volume every day.
           </p>
-        </details>
-
-        <details class="bg-[#121920] border border-white/10 rounded-xl p-5 group cursor-pointer">
-          <summary class="font-heading font-bold text-base text-white flex justify-between items-center">
-            How does the Kitchen Display System (KDS) notify cooks of new orders?
-            <span class="text-brand-400 group-open:rotate-180 transition-transform">▼</span>
-          </summary>
-          <p class="text-slate-400 text-sm mt-3 leading-relaxed">
-            The KDS plays a distinct audio chime whenever an order is submitted. New tickets land in the "Pending" column with an elapsed timer, so cooks know exactly which table ordered first.
-          </p>
-        </details>
-
-        <details class="bg-[#121920] border border-white/10 rounded-xl p-5 group cursor-pointer">
-          <summary class="font-heading font-bold text-base text-white flex justify-between items-center">
-            Can I update menu prices, photos, and 86 sold-out dishes on the fly?
-            <span class="text-brand-400 group-open:rotate-180 transition-transform">▼</span>
-          </summary>
-          <p class="text-slate-400 text-sm mt-3 leading-relaxed">
-            Yes. Through the Owner Portal or Kitchen Admin, you can toggle items in-stock or out-of-stock and update prices instantly without refreshing diners’ phones.
-          </p>
-        </details>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ═════════ FOOTER ═════════ -->
-  <footer class="bg-[#080b0e] border-t border-white/10 py-12 text-slate-400 text-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
-      
-      <div class="flex items-center gap-3">
-        <img src="assets/logo.png" alt="Scan2Serve" class="w-8 h-8 object-contain rounded-full border border-brand-500/30"/>
-        <span class="font-heading font-bold text-white text-base">Scan2Serve</span>
-        <span class="text-xs text-slate-500">© 2026. All rights reserved.</span>
-      </div>
-
-      <div class="flex items-center gap-6 text-xs">
-        <a href="restaurant.html?restaurant=royalspice" class="hover:text-white transition-colors">Restaurant Demo</a>
-        <a href="menu.html?table=1&restaurant=royalspice" class="hover:text-white transition-colors">Digital Menu</a>
-        <a href="admin.html" class="hover:text-white transition-colors">Kitchen Dashboard</a>
-        <a href="owner.html" class="hover:text-white transition-colors">Owner Console</a>
-      </div>
-
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-400 text-xs font-mono">
-        <span class="w-2 h-2 rounded-full bg-brand-400 animate-pulse"></span>
-        Systems Operational
-      </div>
-
-    </div>
-  </footer>
-
-  <!-- ═════════ ROI SLIDER INTERACTION SCRIPT ═════════ -->
-  <script>
-    const tablesInput = document.getElementById('slider-tables');
-    const dinersInput = document.getElementById('slider-diners');
-    const ticketInput = document.getElementById('slider-ticket');
-
-    function updateROI() {
-      const tables = Number(tablesInput.value);
-      const diners = Number(dinersInput.value);
-      const ticket = Number(ticketInput.value);
-
-      document.getElementById('slider-tables-val').textContent = `${tables} Tables`;
-      document.getElementById('slider-diners-val').textContent = `${diners} Diners`;
-      document.getElementById('slider-ticket-val').textContent = `₹${ticket.toLocaleString('en-IN')}`;
-
-      // Estimated 15% increase in upsells + 20% table turnaround boost
-      const monthlyTotal = diners * ticket * 30;
-      const extraMonthly = Math.round(monthlyTotal * 0.15);
-      
-      document.getElementById('calc-monthly-revenue').textContent = `+₹${extraMonthly.toLocaleString('en-IN')}`;
-      document.getElementById('calc-time-saved').textContent = `${Math.min(24, Math.max(12, Math.round(tables * 0.8)))} Mins`;
-    }
-
-    [tablesInput, dinersInput, ticketInput].forEach(slider => {
-      if (slider) slider.addEventListener('input', updateROI);
-    });
-    updateROI();
-  </script>
-</body>
+        </div>
+      </section>
+      <section class="wrap steps" id="faq">
+        <h2>Common questions</h2>
+        <div>
+          <details>
+            <summary>How do I print table codes?</summary>
+            <p>
+              Open Table QR Codes in the owner console and choose the number of
+              tables.
+            </p>
+          </details>
+          <details>
+            <summary>How do guests pay?</summary>
+            <p>
+              Orders are paid at the restaurant counter. No payment is taken
+              online.
+            </p>
+          </details>
+          <details>
+            <summary>Where do I mark dishes sold out?</summary>
+            <p>
+              Open the kitchen’s menu tab and select the stock button beside a
+              dish.
+            </p>
+          </details>
+        </div>
+        <a href="owner.html?action=register" class="btn">Get started →</a>
+      </section>
+    </main>
+    <script src="js/qr.js"></script>
+    <script>
+      document.querySelector("#inputs").oninput = (event) => {
+        const values = Array.from(
+          event.currentTarget.querySelectorAll("input"),
+        );
+        document.querySelector("#sales").value = values.every(
+          (i) => i.value && i.validity.valid,
+        )
+          ? "₹" +
+            values
+              .reduce((n, i) => n * i.valueAsNumber, 30)
+              .toLocaleString("en-IN")
+          : "Check inputs";
+      };
+      new QRCode(document.querySelector("#qr"), {
+        text: document.querySelector("#demo").href,
+        width: 124,
+        height: 124,
+        colorDark: "#153d32",
+        correctLevel: QRCode.CorrectLevel.M,
+      });
+    </script>
+  </body>
 </html>
