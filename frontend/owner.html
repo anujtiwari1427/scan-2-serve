@@ -111,6 +111,16 @@
           <button type="submit" class="w-full btn btn-primary flex items-center justify-center font-bold mt-2">Create Restaurant Profile</button>
         </div>
       </form>
+      <section id="google-panel" hidden aria-label="Google account">
+        <div class="google-divider">or</div>
+        <div id="google-button"></div>
+        <p id="google-message" role="status" aria-live="polite"></p>
+        <div id="google-link" hidden>
+          <button type="button" class="btn btn-primary" id="google-bind">Link and sign in</button>
+          <button type="button" class="btn btn-outline" id="google-cancel">Cancel</button>
+        </div>
+      </section>
+
     </div>
   </div>
 
@@ -241,7 +251,7 @@
         <p id="manage-result" role="status">Loading settings…</p>
         <div class="glass-panel p-6" id="staff-panel" hidden>
           <h3>Kitchen access</h3>
-          <p>Staff can manage tickets, service calls and stock. Give each person their own ID and password. Resetting a password signs them out.</p>
+          <p>Staff can manage tickets, service calls and stock. Give each person their own ID and password. Resetting a password signs them out and disconnects their Google account.</p>
           <a id="staff-url" target="_blank" rel="noopener">Open staff sign in →</a>
           <div id="staff-list"></div>
           <form id="staff-form">
@@ -660,5 +670,6 @@
     }
   </script>
 <script src="js/manage.js"></script>
+<script src="js/google-signin.js"></script>
 </body>
 </html>

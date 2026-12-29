@@ -28,3 +28,9 @@ Vercel requires a private Blob store connected via BLOB_READ_WRITE_TOKEN and a s
 Each restaurant has a SQLite database. Serverless workers open an isolated temporary copy and commit compressed, authenticated encrypted snapshots to private storage before acknowledging a write. Reads bypass CDN caching. Conditional writes check the previous ETag and retry a conflicting transaction. Sessions are stored as token hashes and expire after 12 hours. No shared-storage fallback to temporary files is enabled.
 
 This design is for small deployments. Each commit replaces a restaurant snapshot. Monitor storage operations, transfer, snapshot size and contention. Set up independent backups and migrate to a managed transactional database before heavy traffic. Restrict public access to trusted table locations, add rate limits and review account recovery, retention and operational monitoring before broader rollout.
+
+## Google sign-in
+
+Create a Google Identity Services web client for Scan2Serve in [Google Auth Platform](https://console.cloud.google.com/auth/clients). Authorize the JavaScript origin `https://scan-2-serve.vercel.app` and each additional host where sign-in should work. For local testing use `http://localhost:3000`. Configure the OAuth audience and test users as appropriate. Set the public web client ID in `GOOGLE_CLIENT_ID` and redeploy. No Google client secret is required. The Google button stays hidden until the client ID is configured.
+
+Enter the restaurant ID before selecting Continue with Google on either staff screen. Existing users confirm their current password once to connect their Google identity. Kitchen workers also provide their staff ID when linking. Staff revocation and password resets disconnect that identity. New owners may register using Google and leave the password blank for Google-only sign-in. Demo credentials cannot be linked. Guest ordering remains account-free.

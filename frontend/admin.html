@@ -47,7 +47,17 @@
         Sign in →
       </button>
 
-      </form><a style="display:block;margin-top:18px" href="owner.html">Owner sign in →</a>
+      </form>
+      <section id="google-panel" hidden aria-label="Google account">
+        <div class="google-divider">or</div>
+        <div id="google-button"></div>
+        <p id="google-message" role="status" aria-live="polite"></p>
+        <div id="google-link" hidden>
+          <button type="button" class="btn btn-primary" id="google-bind">Link and sign in</button>
+          <button type="button" class="btn btn-outline" id="google-cancel">Cancel</button>
+        </div>
+      </section>
+<a style="display:block;margin-top:18px" href="owner.html">Owner sign in →</a>
       <div class="demo-credentials-box">
         <div class="flex justify-between items-center text-xs text-slate-300">
           <span>Demo Staff Access:</span>
@@ -404,5 +414,6 @@
   <script src="js/cart.js"></script>
   <script src="js/orders.js"></script>
   <script src="js/admin.js"></script>
+<script src="js/google-signin.js"></script>
 </body>
 </html>

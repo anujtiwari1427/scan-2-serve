@@ -251,4 +251,147 @@ test("dining service", async (t) => {
       assert.equal((await visible()).length, 1);
     },
   );
+  await t.test(
+    "Google sign-in verifies the challenge and enforces restaurant roles",
+    async (t) => {
+      const old = process.env.GOOGLE_CLIENT_ID;
+      t.after(() => {
+        if (old === undefined) delete process.env.GOOGLE_CLIENT_ID;
+        else process.env.GOOGLE_CLIENT_ID = old;
+      });
+      delete process.env.GOOGLE_CLIENT_ID;
+      assert.equal((await request("google/config", 200)).data.enabled, false);
+      await request("google/login", 503, {
+        id,
+        role: "owner",
+        credential: "missing",
+      });
+      process.env.GOOGLE_CLIENT_ID = "1234-example.apps.googleusercontent.com";
+      const { OAuth2Client } = require("google-auth-library");
+      let nonce,
+        subject = "test-owner";
+      t.mock.method(
+        OAuth2Client.prototype,
+        "verifyIdToken",
+        async ({ audience, idToken }) => {
+          assert.equal(audience, process.env.GOOGLE_CLIENT_ID);
+          if (idToken !== "test-token") throw Error("invalid");
+          return {
+            getPayload: () => ({
+              sub: subject,
+              email: "shared@example.com",
+              email_verified: true,
+              nonce,
+              exp: Date.now() / 1000 + 60,
+            }),
+          };
+        },
+      );
+      const challenge = async (role) => {
+        const result = await request("google/config?role=" + role, 200);
+        nonce = result.data.nonce;
+        return result.cookie;
+      };
+      const body = { id, role: "owner", credential: "test-token" };
+      const ownerChallenge = await challenge("owner");
+      await request("google/login", 401, body);
+      await request(
+        "google/login",
+        401,
+        { ...body, credential: "invalid" },
+        ownerChallenge,
+      );
+      nonce = "not-the-right-nonce";
+      await request("google/login", 401, body, ownerChallenge);
+      const token = await challenge("owner");
+      const prompt = await request("google/login", 200, body, token);
+      assert.equal(prompt.data.needsLink, true);
+      assert.ok(!prompt.cookie);
+      await request(
+        "google/login",
+        401,
+        { ...body, password: "incorrect", link: true },
+        token,
+      );
+      assert.equal(
+        (
+          await request(
+            "google/login",
+            200,
+            { ...body, password, link: true },
+            token,
+          )
+        ).data.role,
+        "owner",
+      );
+      assert.equal(
+        (await request("google/login", 200, body, await challenge("owner")))
+          .data.role,
+        "owner",
+      );
+      await request("google/login", 403, { ...body, id: "royalspice" }, token);
+      const employee = { role: "kitchen", credential: body.credential, id };
+      await request("google/login", 403, employee, await challenge("kitchen"));
+      subject = "new-staff";
+      const kitchenChallenge = await challenge("kitchen");
+      const staffCredentials = { username: "rita", password: "staff-testing" };
+      await request(
+        "google/login",
+        401,
+        { ...employee, ...staffCredentials, link: true },
+        kitchenChallenge,
+      );
+      await request("staff", 200, staffCredentials, cookie);
+      await request(
+        "google/login",
+        200,
+        { ...employee, ...staffCredentials, link: true },
+        kitchenChallenge,
+      );
+      const signed = await request(
+        "google/login",
+        200,
+        employee,
+        await challenge("kitchen"),
+      );
+      assert.equal(signed.data.username, "rita");
+      assert.equal(signed.data.role, "kitchen");
+      await request("google/login", 403, body, await challenge("owner"));
+      await request("staff", 200, { username: "rita", remove: true }, cookie);
+      assert.equal(
+        (
+          await request(
+            "google/login",
+            200,
+            employee,
+            await challenge("kitchen"),
+          )
+        ).data.needsLink,
+        true,
+      );
+      const registration = {
+        id: "newplace",
+        name: "New Place",
+        credential: body.credential,
+      };
+      await request("restaurants", 200, registration, await challenge("owner"));
+      await request("restaurants", 409, registration, await challenge("owner"));
+      assert.equal(
+        (
+          await request(
+            "google/login",
+            200,
+            { ...body, id: registration.id },
+            await challenge("owner"),
+          )
+        ).data.role,
+        "owner",
+      );
+      assert.ok(
+        !JSON.stringify(
+          (await request("restaurants/newplace", 200)).data,
+        ).includes(subject),
+      );
+    },
+  );
 });

@@ -11,6 +11,7 @@ const {
 const { setTimeout: delay } = require("node:timers/promises");
 const { transaction, valid, cloud } = require("./database");
 const payments = require("./payments");
+const google = require("./google-signin");
 const app = express();
 app.disable("x-powered-by");
 app.use(express.static(path.join(__dirname, "frontend")));
@@ -204,6 +205,52 @@ function staff(req, fn, owner = false) {
   const auth = credentials(req, owner);
   return run(auth.id, (db) => fn(db, authorize(db, auth)));
 }
+// Only a verified Google subject can match a binding. Emails are for display only.
+app.get("/api/google/config", google.config);
+app.post("/api/google/login", async (req, res) => {
+  const { id, role, username, password, link } = req.body;
+  if (!valid(id) || !["kitchen", "owner"].includes(role))
+    reject(400, "Check restaurant ID and role.");
+  privateOnly(id);
+  const identity = await google.verify(req, role);
+  const kitchen = role === "kitchen";
+  const result = await run(id, (db) => {
+    const r = shop(db, id);
+    if (!r)
+      reject(404, "Restaurant not found. Check the ID or register first.");
+    const bindings = setting(db, "google") || {};
+    const linked = Object.keys(bindings).find(
+      (key) => bindings[key] === identity.sub,
+    );
+    const account = kitchen ? username || linked : "owner";
+    if (linked && linked !== account)
+      reject(
+        403,
+        "Use the correct sign-in screen and staff ID for this account.",
+      );
+    if (kitchen && account === "owner")
+      reject(403, "Use owner sign-in for this account.");
+    const user =
+      kitchen && valid(account)
+        ? db.prepare("SELECT hash FROM staff WHERE username=?").get(account)
+        : null;
+    if (!linked) {
+      if (!link) return { needsLink: true, email: identity.email };
+      if (!matches(password, kitchen ? user?.hash : r.hash))
+        reject(401, "Check the original account ID and password.");
+      if (bindings[account])
+        reject(409, "A different Google account is already linked.");
+      bindings[account] = identity.sub;
+      save(db, "google", bindings);
+    }
+    if (kitchen && !user)
+      reject(403, "Ask the owner to create a kitchen account first.");
+    return signIn(db, r, kitchen ? account : null);
+  });
+  if (result.needsLink) return res.json(result);
+  google.clear(res, role);
+  respond(req, res, result);
+});
 app.post("/api/login", async (req, res) => {
   const { id, password, role = "owner", username } = req.body;
   const kitchen = role === "kitchen";
@@ -283,6 +330,12 @@ app.post("/api/staff", async (req, res) =>
             passwordHash(password),
           );
         }
+        // A replacement staff member must never inherit an earlier Google login.
+        const bindings = setting(db, "google");
+        if (bindings?.[username]) {
+          delete bindings[username];
+          save(db, "google", bindings);
+        }
         db.prepare("DELETE FROM sessions WHERE username=?").run(username);
         return settings(db, s);
       },
@@ -350,14 +403,21 @@ app.post("/api/restaurants", async (req, res) => {
     logo: logo || "assets/logo.png",
     menu,
   };
-  if (password !== undefined) {
-    if (!validPassword(password)) reject(400, "Use at least eight characters");
+  if (password !== undefined || req.body.credential !== undefined) {
+    const identity =
+      req.body.credential !== undefined
+        ? await google.verify(req, "owner")
+        : null;
+    if ((!identity || password) && !validPassword(password))
+      reject(400, "Use at least eight characters");
     const login = await run(id, (db) => {
       if (shop(db, id)) reject(409, "Restaurant ID taken");
-      r.hash = passwordHash(password);
+      if (password) r.hash = passwordHash(password);
+      if (identity) save(db, "google", { owner: identity.sub });
       save(db, "profile", r);
       return signIn(db, r, null);
     });
+    if (identity) google.clear(res, "owner");
     return respond(req, res, login);
   }
   res.json(

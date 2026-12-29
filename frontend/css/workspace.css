@@ -720,3 +720,46 @@ body.bg-mesh #dashboardSection main .btn-primary {
 #staff-list button {
   flex-shrink: 0;
 }
+#google-panel[hidden],
+#google-link[hidden] {
+  display: none;
+}
+#google-panel {
+  margin: 18px 0;
+  text-align: center;
+}
+#google-button {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+}
+#google-message {
+  margin: 10px 0;
+  color: #d4d4d4;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.google-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #bababa;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.google-divider:before,
+.google-divider:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #ffffff2e;
+}
+#google-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#google-link .btn {
+  min-height: 44px;
+  padding: 10px 14px;
+}
