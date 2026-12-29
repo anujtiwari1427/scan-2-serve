@@ -6,44 +6,32 @@
   <meta name="description" content="Scan2Serve Owner Console — Manage your restaurant's digital menus, custom branding, table QR codes, and live orders."/>
   <title>Owner Console — Scan2Serve SaaS</title>
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              400: '#34d399',
-              500: '#10b981',
-              600: '#059669',
-            }
-          },
-          fontFamily: {
-            heading: ['Plus Jakarta Sans', 'sans-serif'],
-            body: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    };
-  </script>
-
+  <link rel="stylesheet" href="css/staff.css">
   <link rel="stylesheet" href="css/main.css"/>
 
   <!-- QRCode.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/qr.js"></script>
 
   <style>
     .sidebar-link.active {
       background-color: rgba(16, 185, 129, 0.15);
       border-color: #10b981;
       color: #34d399;
+    }
+    @media print{
+      header,aside,#tab-tables>div:first-child,#tablesGrid a{display:none!important}
+      #dashboardSection,main{display:block!important;padding:0!important}
+      #tablesGrid{display:grid;grid-template-columns:repeat(3,1fr)}
+      #tablesGrid>div{break-inside:avoid;background:white}
+      #tablesGrid .text-white{color:black}
+    }
+    @media(max-width:650px){
+      #dashboardSection aside{padding:14px}
+      #dashboardSection aside nav{display:grid;grid-template-columns:1fr 1fr}
+      #dashboardSection aside>div:last-child{display:flex;gap:4px;margin-top:8px}
+      #dashboardSection aside a{margin:0;padding:8px 4px}
+      #dashboardSection main{padding:14px}
+      #menuCategoriesWrap .justify-between{flex-wrap:wrap;gap:10px}
     }
   </style>
 </head>
@@ -76,11 +64,11 @@
         <div class="space-y-4">
           <div>
             <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant Slug (ID)</label>
-            <input type="text" id="loginSlug" value="royalspice" placeholder="e.g. royalspice" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
+            <input type="text" id="loginSlug"  placeholder="e.g. royalspice" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
           <div>
             <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Password</label>
-            <input type="password" id="loginPassword" value="owner123" placeholder="••••••••" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
+            <input type="password" id="loginPassword"  placeholder="••••••••" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
           <button type="submit" class="w-full btn btn-primary flex items-center justify-center font-bold mt-2">Sign In to Console →</button>
         </div>
@@ -118,7 +106,7 @@
             </div>
             <div>
               <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Password</label>
-              <input type="password" id="regPassword" placeholder="••••••••" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
+              <input type="password" id="regPassword" minlength="8" placeholder="••••••••" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
             </div>
           </div>
           <button type="submit" class="w-full btn btn-primary flex items-center justify-center font-bold mt-2">Create Restaurant Profile</button>
@@ -184,6 +172,9 @@
           <div>
             <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Description / Tagline</label>
             <input type="text" id="brandDesc" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
+            <label class="block text-xs mt-4">Reservation phone<input class="form-input" id="phone" type="tel" maxlength="22"></label>
+            <label class="block text-xs mt-4">Opening hours<input class="form-input" id="hours" maxlength="160"></label>
+            <label class="block text-xs mt-4">Address<input class="form-input" id="address" maxlength="300"></label>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -232,7 +223,8 @@
           </div>
           <div class="flex items-center gap-2">
             <input type="number" id="tableCountInput" min="1" max="50" value="20" class="w-20 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-brand-500 text-sm font-mono"/>
-            <button onclick="updateTableCount()" class="btn btn-sm btn-primary">Update Tables</button>
+            <button onclick="updateTableCount()" class="btn btn-sm btn-primary">Generate</button>
+            <button onclick="window.print()" class="btn btn-sm">Print</button>
           </div>
         </div>
 
@@ -243,35 +235,9 @@
 
       <!-- TAB 4: Billing -->
       <section id="tab-billing" class="space-y-6" style="display:none;">
-        <div>
-          <h2 class="font-heading text-2xl font-bold text-white">Subscription &amp; Plan</h2>
-          <p class="text-xs text-slate-400">Manage your Scan2Serve restaurant tier.</p>
-        </div>
-
-        <div class="max-w-2xl glass-panel rounded-2xl p-8 flex flex-col gap-6">
-          <div class="flex justify-between items-center border-b border-white/10 pb-4">
-            <div>
-              <p class="text-xs font-mono font-bold text-slate-400 uppercase">Active Plan</p>
-              <h3 id="billingPlanName" class="font-heading text-2xl font-black text-brand-400 mt-1">PRO RESTAURANT TIER</h3>
-            </div>
-            <span id="planStatusBadge" class="bg-brand-500/20 text-brand-400 border border-brand-500/20 text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider font-mono">Active</span>
-          </div>
-
-          <div class="space-y-4">
-            <p class="text-xs text-slate-300 leading-relaxed">
-              Your Pro Restaurant plan includes unlimited live orders, 30 active table QR codes, real-time Kitchen KDS board with audio alerts, and customer live order tracking.
-            </p>
-            <div class="bg-emerald-950/20 border border-emerald-500/20 p-5 rounded-xl flex items-center justify-between">
-              <div>
-                <h4 class="font-bold text-sm text-brand-400">Next Billing Date</h4>
-                <p class="text-xs text-slate-400">Dec 15, 2026 • ₹1,499/mo</p>
-              </div>
-              <button onclick="showToast('Receipt downloaded for last cycle', 'info')" class="btn btn-sm btn-outline">
-                View Invoices
-              </button>
-            </div>
-          </div>
-        </div>
+        <h2 class="text-2xl text-white">Plans</h2>
+        <p>Billing is not connected. No subscription charges or invoices have been issued here.</p>
+        <a class="btn btn-outline" href="index.html#pricing">View plan details</a>
       </section>
 
     </main>
@@ -344,14 +310,14 @@
 
   <!-- ═════════ SCRIPTS ═════════ -->
   <script src="js/data.js"></script>
-  <script src="js/saas.js"></script>
+
   <script src="js/cart.js"></script>
   <script>
     let activeRestaurant = null;
     
     document.addEventListener('DOMContentLoaded', () => {
       const savedSlug = localStorage.getItem('scan2serve_owner_slug');
-      if (savedSlug) {
+      if(new URLSearchParams(location.search).get('action')==='register') switchAuthTab('register'); else if (savedSlug) {
         loadOwnerDashboard(savedSlug);
       }
       
@@ -388,9 +354,9 @@
       const password = document.getElementById('loginPassword').value;
 
       try {
-        const res = await fetch(`/api/restaurants/${id}`);
+        const res = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,password})});
         if (!res.ok) {
-          showToast('Restaurant slug not found', 'error');
+          showToast('Check restaurant ID and password', 'error');
           return;
         }
         const profile = await res.json();
@@ -427,7 +393,7 @@
           })
         });
 
-        if (!res.ok) throw new Error();
+        if (!res.ok) return showToast((await res.json()).error,'error');
         const created = await res.json();
         activeRestaurant = created;
         localStorage.setItem('scan2serve_owner_slug', id);
@@ -440,7 +406,7 @@
 
     async function loadOwnerDashboard(slug) {
       try {
-        const res = await fetch(`/api/restaurants/${slug}`);
+        const res = await fetch("/api/session");
         if (res.ok) {
           const profile = await res.json();
           activeRestaurant = profile;
@@ -460,6 +426,7 @@
       // Populate branding form
       document.getElementById('brandName').value = profile.name;
       document.getElementById('brandDesc').value = profile.description || '';
+      for(const key of ['phone','hours','address'])document.getElementById(key).value=profile[key]||''
       document.getElementById('brandColor').value = profile.themeColor || '#10b981';
       document.getElementById('brandColorHex').textContent = (profile.themeColor || '#10b981').toUpperCase();
       document.getElementById('brandLogo').value = profile.logo || 'assets/logo.png';
@@ -467,14 +434,14 @@
       // Links
       document.getElementById('previewBtn').href = `restaurant.html?restaurant=${profile.id}`;
       document.getElementById('menuBtn').href = `menu.html?table=1&restaurant=${profile.id}`;
-      document.getElementById('dashboardBtn').href = `admin.html`;
+      document.getElementById('dashboardBtn').href = `admin.html?restaurant=${profile.id}`;
 
       showDashTab('branding');
       renderMenuCatalog();
-      renderOwnerTablesGrid();
     }
 
-    function ownerLogout() {
+    async function ownerLogout() {
+      await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
       localStorage.removeItem('scan2serve_owner_slug');
       window.location.reload();
     }
@@ -492,16 +459,18 @@
     async function saveBranding() {
       if (!activeRestaurant) return;
       activeRestaurant.name = document.getElementById('brandName').value.trim();
+      for(const key of ['phone','hours','address'])activeRestaurant[key]=document.getElementById(key).value.trim()
       activeRestaurant.description = document.getElementById('brandDesc').value.trim();
       activeRestaurant.themeColor = document.getElementById('brandColor').value;
       activeRestaurant.logo = document.getElementById('brandLogo').value.trim();
 
       try {
-        await fetch('/api/restaurants', {
+        const result=await fetch('/api/restaurants', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(activeRestaurant)
         });
+        if(!result.ok){await loadOwnerDashboard(activeRestaurant.id);throw new Error()}
         showToast('Branding updated successfully!', 'success');
         document.getElementById('dashRestName').textContent = activeRestaurant.name;
       } catch (e) {
@@ -521,7 +490,7 @@
         html += `
           <div class="glass-panel p-6 rounded-2xl">
             <h3 class="font-heading font-bold text-lg text-white mb-4 flex items-center gap-2">
-              <span>${cat.icon || '🍽️'}</span> ${cat.label}
+              <span>${cat.icon || '🍽️'}</span> ${escapeText(cat.label)}
             </h3>
             <div class="space-y-3">
               ${cat.items.map(item => `
@@ -529,8 +498,8 @@
                   <div class="flex items-center gap-3">
                     <img src="${item.image || item.fallback || 'assets/food-spread.png'}" class="w-10 h-10 rounded-lg object-cover" onerror="this.src='assets/food-spread.png'"/>
                     <div>
-                      <div class="font-bold text-white text-xs">${item.name}</div>
-                      <div class="text-[11px] text-slate-400 line-clamp-1">${item.desc}</div>
+                      <div class="font-bold text-white text-xs">${escapeText(item.name)}</div>
+                      <div class="text-[11px] text-slate-400 line-clamp-1">${escapeText(item.desc)}</div>
                     </div>
                   </div>
                   <div class="flex items-center gap-4">
@@ -569,6 +538,7 @@
       if (document.getElementById('badgeSpicy').checked) badges.push('spicy');
       if (document.getElementById('badgePopular').checked) badges.push('popular');
 
+      if(badges.includes('veg')&&badges.includes('nonveg'))return showToast('Choose one dietary label','error')
       if (!activeRestaurant.menu) activeRestaurant.menu = MENU_DATA;
       if (!activeRestaurant.menu[catKey]) activeRestaurant.menu[catKey] = { label: catKey, items: [] };
 
@@ -583,11 +553,12 @@
       });
 
       try {
-        await fetch('/api/restaurants', {
+        const result=await fetch('/api/restaurants', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(activeRestaurant)
         });
+        if(!result.ok){await loadOwnerDashboard(activeRestaurant.id);throw new Error()}
         closeItemModal();
         renderMenuCatalog();
         showToast('Dish added to menu catalog!', 'success');
@@ -600,23 +571,24 @@
       if (!confirm('Remove this dish from your digital menu?')) return;
       activeRestaurant.menu[catKey].items = activeRestaurant.menu[catKey].items.filter(i => i.id !== itemId);
       try {
-        await fetch('/api/restaurants', {
+        const result=await fetch('/api/restaurants', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(activeRestaurant)
         });
+        if(!result.ok){await loadOwnerDashboard(activeRestaurant.id);throw new Error()}
         renderMenuCatalog();
         showToast('Dish removed', 'info');
-      } catch (e) {}
+      } catch (e) {showToast('Unable to delete dish','error')}
     }
 
     function renderOwnerTablesGrid() {
-      const count = Number(document.getElementById('tableCountInput')?.value || 12);
+      const count = Math.min(50,Math.max(1,Number(document.getElementById('tableCountInput')?.value || 12)));
       const grid = document.getElementById('tablesGrid');
       if (!grid || !activeRestaurant) return;
 
       let html = '';
-      for (let i = 1; i <= Math.min(count, 12); i++) {
+      for (let i = 1; i <= count; i++) {
         const url = `${window.location.origin}/menu.html?table=${i}&restaurant=${activeRestaurant.id}`;
         html += `
           <div class="glass-panel p-5 rounded-2xl text-center">
@@ -632,14 +604,14 @@
 
       // Render QRs
       setTimeout(() => {
-        for (let i = 1; i <= Math.min(count, 12); i++) {
+        for (let i = 1; i <= count; i++) {
           const el = document.getElementById(`owner-qr-box-${i}`);
           if (el) {
             el.innerHTML = '';
             new QRCode(el, {
               text: `${window.location.origin}/menu.html?table=${i}&restaurant=${activeRestaurant.id}`,
-              width: 100,
-              height: 100
+              width: 180,
+              height: 180
             });
           }
         }

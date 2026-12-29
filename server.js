@@ -1,374 +1,419 @@
-require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
-const Razorpay = require('razorpay');
-const path = require('path');
-const fs = require('fs');
+require("dotenv").config();
+const express = require("express");
+
+const path = require("path");
+const fs = require("fs");
 
 const app = express();
-app.use(cors());
+
 app.use(express.json());
 
 // Serve static frontend files
-app.use(express.static(path.join(__dirname, 'frontend')));
+app.use(express.static(path.join(__dirname, "frontend")));
 
 // Ensure data directory and files exist
-const isVercel = process.env.VERCEL === '1';
-const DATA_DIR = isVercel ? path.join('/tmp', 'data') : path.join(__dirname, 'data');
-const RESTAURANTS_FILE = path.join(DATA_DIR, 'restaurants.json');
-const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
-const SERVICE_CALLS_FILE = path.join(DATA_DIR, 'service_calls.json');
+const isVercel = process.env.VERCEL === "1";
+const DATA_DIR =
+  process.env.SCAN_DATA_DIR ||
+  (isVercel ? path.join("/tmp", "data") : path.join(__dirname, "data"));
+const RESTAURANTS_FILE = path.join(DATA_DIR, "restaurants.json");
+const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
+const SERVICE_CALLS_FILE = path.join(DATA_DIR, "service_calls.json");
 
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
 // Load default menu data to populate initial tenant
-const { MENU_DATA } = require('./frontend/js/data.js');
+const { MENU_DATA } = require("./frontend/js/data.js");
 
 const defaultRestaurant = {
-  id: 'royalspice',
+  id: "royalspice",
   name: "The Royal Spice",
-  description: "Scan2Serve's flagship fine dining experience with a seamless QR ordering system featuring authentic Indian cuisine.",
-  themeColor: '#10b981',
-  logo: 'assets/logo.png',
-  menu: MENU_DATA
+  description:
+    "Scan2Serve's flagship fine dining experience with a seamless QR ordering system featuring authentic Indian cuisine.",
+  themeColor: "#10b981",
+  logo: "assets/logo.png",
+  menu: MENU_DATA,
 };
 
 const bistroRestaurant = {
-  id: 'loiseaunoir',
+  id: "loiseaunoir",
   name: "L'Oiseau Noir Bistro",
-  description: "An intimate modern dining experience with craft artisanal creations and touchless table ordering.",
-  themeColor: '#10b981',
-  logo: 'assets/logo.png',
-  menu: MENU_DATA
+  description:
+    "An intimate modern dining experience with craft artisanal creations and touchless table ordering.",
+  themeColor: "#10b981",
+  logo: "assets/logo.png",
+  menu: MENU_DATA,
 };
 
-// Helper: Read/Write files
-function readJSON(file, defaultVal = []) {
-  try {
-    if (!fs.existsSync(file)) {
-      fs.writeFileSync(file, JSON.stringify(defaultVal, null, 2));
-      return defaultVal;
-    }
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch (err) {
-    console.error(`Error reading file ${file}:`, err);
-    return defaultVal;
-  }
+function readJSON(file, fallback = []) {
+  return fs.existsSync(file)
+    ? JSON.parse(fs.readFileSync(file, "utf8"))
+    : fallback;
 }
-
 function writeJSON(file, data) {
-  try {
-    fs.writeFileSync(file, JSON.stringify(data, null, 2));
-  } catch (err) {
-    console.error(`Error writing file ${file}:`, err);
-  }
+  fs.writeFileSync(file + ".tmp", JSON.stringify(data), { mode: 0o600 });
+  fs.renameSync(file + ".tmp", file);
 }
-
-// Initialize restaurants if empty
+const { randomUUID, randomBytes, scryptSync } = require("node:crypto");
+const sessions = new Map();
+const demos = new Set(["royalspice", "loiseaunoir"]);
 const restaurants = readJSON(RESTAURANTS_FILE, {});
-let needRestSave = false;
-if (!restaurants.royalspice) {
-  restaurants.royalspice = defaultRestaurant;
-  needRestSave = true;
-}
-if (!restaurants.loiseaunoir) {
-  restaurants.loiseaunoir = bistroRestaurant;
-  needRestSave = true;
-}
-if (needRestSave) {
-  writeJSON(RESTAURANTS_FILE, restaurants);
-}
+restaurants.royalspice ??= defaultRestaurant;
+restaurants.loiseaunoir ??= bistroRestaurant;
 
-// Seed sample orders if orders file is empty (ensures KDS is immediately alive and impressive!)
-function seedSampleOrders() {
-  const existingOrders = readJSON(ORDERS_FILE, []);
-  if (!existingOrders || existingOrders.length === 0) {
-    const now = Date.now();
-    const demoOrders = [
-      {
-        id: `ord_${now - 180000}_101`,
-        restaurant: 'royalspice',
-        table: '4',
-        customer: 'Aarav Sharma',
-        items: [
-          { id: 's2', name: 'Tandoori Malai Paneer Tikka', price: 449, qty: 1 },
-          { id: 'm1', name: 'Old Delhi Butter Chicken', price: 649, qty: 1 },
-          { id: 'm6', name: 'Truffle & Garlic Butter Naan', price: 149, qty: 2 }
-        ],
-        notes: 'Please make butter chicken medium spice. Extra napkins!',
-        paymentMethod: 'UPI',
-        status: 'pending',
-        subtotal: 1396,
-        tax: 69.8,
-        service: 69.8,
-        total: 1535.6,
-        timestamp: new Date(now - 180000).toISOString(),
-        ago: 3
-      },
-      {
-        id: `ord_${now - 480000}_102`,
-        restaurant: 'royalspice',
-        table: '7',
-        customer: 'Priya Mehta',
-        items: [
-          { id: 'm2', name: 'Nawabi Dum Lamb Biryani', price: 799, qty: 2 },
-          { id: 'r1', name: 'Royal Saffron Mango Lassi', price: 199, qty: 2 }
-        ],
-        notes: 'Serve biryani with cold raita. Celebrating birthday!',
-        paymentMethod: 'Razorpay',
-        status: 'preparing',
-        subtotal: 1996,
-        tax: 99.8,
-        service: 99.8,
-        total: 2195.6,
-        timestamp: new Date(now - 480000).toISOString(),
-        ago: 8
-      },
-      {
-        id: `ord_${now - 780000}_103`,
-        restaurant: 'royalspice',
-        table: '2',
-        customer: 'Rohan Verma',
-        items: [
-          { id: 'm4', name: '24-Hour Slow-Cooked Dal Makhani', price: 469, qty: 1 },
-          { id: 'm6', name: 'Truffle & Garlic Butter Naan', price: 149, qty: 2 },
-          { id: 'd1', name: 'Hot Saffron Gulab Jamun', price: 249, qty: 1 }
-        ],
-        notes: 'Dessert to be served together with main course.',
-        paymentMethod: 'Cash',
-        status: 'ready',
-        subtotal: 1016,
-        tax: 50.8,
-        service: 50.8,
-        total: 1117.6,
-        timestamp: new Date(now - 780000).toISOString(),
-        ago: 13
-      }
-    ];
-    writeJSON(ORDERS_FILE, demoOrders);
-  }
+function passwordHash(password, salt = randomBytes(16).toString("hex")) {
+  return salt + ":" + scryptSync(password, salt, 64).toString("hex");
 }
-seedSampleOrders();
-
-// ── RESTAURANT TENANT ENDPOINTS ──
-
-// List all restaurants (public info only)
-app.get('/api/restaurants', (req, res) => {
-  const allRestaurants = readJSON(RESTAURANTS_FILE, {});
-  const publicList = Object.keys(allRestaurants).map(key => {
-    const { id, name, description, themeColor, logo } = allRestaurants[key];
-    return { id, name, description, themeColor, logo };
+for (const r of Object.values(restaurants)) {
+  if (r.password) r.hash = passwordHash(r.password);
+  delete r.password;
+}
+writeJSON(RESTAURANTS_FILE, restaurants);
+const lookup = (id) =>
+  typeof id === "string" && Object.hasOwn(restaurants, id)
+    ? restaurants[id]
+    : null;
+const profile = ({
+  id,
+  name,
+  description,
+  logo,
+  menu,
+  themeColor,
+  phone,
+  hours,
+  address,
+}) => ({
+  id,
+  name,
+  description,
+  logo,
+  menu,
+  themeColor,
+  phone,
+  hours,
+  address,
+});
+const fail = (res, error, status = 400) => res.status(status).json({ error });
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  if (
+    req.method === "POST" &&
+    (!req.is("json") || !req.body || req.get("sec-fetch-site") === "cross-site")
+  )
+    return fail(res, "Invalid request");
+  next();
+});
+function sessionId(req) {
+  return req.headers.cookie?.match(/(?:^|; *)staff=([a-f0-9]+)/)?.[1];
+}
+function signIn(req, res, r) {
+  const token = randomBytes(32).toString("hex");
+  const maxAge = 12 * 3600000;
+  sessions.delete(sessionId(req));
+  for (const [key, value] of sessions)
+    if (value.until < Date.now()) sessions.delete(key);
+  sessions.set(token, { id: r.id, until: Date.now() + maxAge });
+  res.cookie("staff", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: req.secure || !!process.env.VERCEL,
+    maxAge,
   });
-  res.json(publicList);
+  res.json(profile(r));
+}
+function staff(req, res, next) {
+  const session = sessions.get(sessionId(req));
+  if (!session || session.until <= Date.now())
+    return fail(res, "Sign in again", 401);
+  req.shop = lookup(session.id);
+  if (req.query.restaurant && req.query.restaurant !== session.id)
+    return fail(res, "Wrong restaurant", 403);
+  next();
+}
+app.post("/api/login", (req, res) => {
+  const { id, password } = req.body;
+  const r = lookup(id);
+  if (
+    !r ||
+    typeof password !== "string" ||
+    !(r.hash
+      ? passwordHash(password, r.hash.split(":")[0]) === r.hash
+      : demos.has(id) && ["admin123", "owner123"].includes(password))
+  )
+    return fail(res, "Check restaurant ID and password", 401);
+  signIn(req, res, r);
 });
-
-// Get a single restaurant by ID (includes menu)
-app.get('/api/restaurants/:id', (req, res) => {
-  const allRestaurants = readJSON(RESTAURANTS_FILE, {});
-  const id = req.params.id.toLowerCase();
-  let rest = allRestaurants[id];
-  // Graceful fallback to default if requested restaurant not explicitly found
-  if (!rest && (id === 'loiseaunoir' || id === 'royalspice' || id === 'default')) {
-    rest = allRestaurants.royalspice || defaultRestaurant;
-  }
-  if (!rest) {
-    return res.status(404).json({ error: 'Restaurant not found' });
-  }
-  // Exclude password from the public response
-  const { password, ...publicData } = rest;
-  res.json(publicData);
+app.get("/api/session", staff, (req, res) => res.json(profile(req.shop)));
+app.post("/api/logout", (req, res) => {
+  sessions.delete(sessionId(req));
+  res.clearCookie("staff").json({ success: true });
 });
-
-// Register or update a restaurant profile
-app.post('/api/restaurants', (req, res) => {
-  const { id, name, description, themeColor, logo, menu, password } = req.body;
-  
-  if (!id || !name) {
-    return res.status(400).json({ error: 'Restaurant slug ID and Name are required' });
-  }
-  
-  const cleanId = id.toLowerCase().replace(/[^a-z0-9-_]/g, '');
-  if (!cleanId) {
-    return res.status(400).json({ error: 'Invalid restaurant ID slug' });
-  }
-
-  const allRestaurants = readJSON(RESTAURANTS_FILE, {});
-  const existing = allRestaurants[cleanId];
-  
-  // Simple authentication: if restaurant exists, verify password
-  if (existing && password && existing.password && existing.password !== password) {
-    return res.status(401).json({ error: 'Invalid password. Cannot modify existing restaurant.' });
-  }
-
-  const updatedRest = {
-    id: cleanId,
-    name,
-    description: description || '',
-    themeColor: themeColor || '#10b981',
-    logo: logo || 'assets/logo.png',
-    menu: menu || MENU_DATA,
-    password: password || existing?.password || ''
-  };
-
-  allRestaurants[cleanId] = updatedRest;
-  writeJSON(RESTAURANTS_FILE, allRestaurants);
-
-  // Return public profile
-  const { password: _, ...responseProfile } = updatedRest;
-  res.json(responseProfile);
+app.get("/api/restaurants", (req, res) =>
+  res.json(
+    Object.values(restaurants).map(
+      ({ id, name, description, themeColor, logo }) => ({
+        id,
+        name,
+        description,
+        themeColor,
+        logo,
+      }),
+    ),
+  ),
+);
+app.get("/api/restaurants/:id", (req, res) => {
+  const r = lookup(req.params.id);
+  return r ? res.json(profile(r)) : fail(res, "Restaurant not found", 404);
 });
-
-// ── MULTI-TENANT ORDER ENDPOINTS ──
-
-// Get orders filtered by restaurant ID
-app.get('/api/orders', (req, res) => {
-  const { restaurant } = req.query;
-  const allOrders = readJSON(ORDERS_FILE, []);
-  
-  if (!restaurant || restaurant === 'all') {
-    return res.json(allOrders);
-  }
-  
-  // Also treat 'loiseaunoir' and 'royalspice' gently in demo mode
-  const filtered = allOrders.filter(o => 
-    !o.restaurant || 
-    o.restaurant.toLowerCase() === restaurant.toLowerCase() ||
-    (restaurant.toLowerCase() === 'loiseaunoir' && o.restaurant.toLowerCase() === 'royalspice')
+function saveRestaurant(r) {
+  writeJSON(RESTAURANTS_FILE, { ...restaurants, [r.id]: r });
+  restaurants[r.id] = r;
+}
+const validId = (id) =>
+  typeof id === "string" &&
+  /^[a-z0-9_-]{1,64}$/.test(id) &&
+  !(id in Object.prototype);
+const validText = (s, max) => typeof s === "string" && s.length <= max;
+const validPhoto = (s) =>
+  s === undefined ||
+  s === "" ||
+  (typeof s === "string" && /^(https?:\/\/|assets\/)[^"'<>\s]+$/.test(s));
+function validMenu(menu) {
+  if (!menu || typeof menu !== "object" || Array.isArray(menu)) return false;
+  const seen = new Set();
+  return Object.entries(menu).every(
+    ([key, c]) =>
+      validId(key) &&
+      validText(c?.label, 100) &&
+      validText(c.icon ?? "", 30) &&
+      Array.isArray(c.items) &&
+      c.items.every((i) => {
+        if (!validId(i?.id) || seen.has(i.id)) return false;
+        seen.add(i.id);
+        return (
+          validText(i.name, 150) &&
+          i.name.trim() &&
+          validText(i.desc ?? "", 1000) &&
+          Number.isFinite(i.price) &&
+          i.price >= 0 &&
+          i.price <= 1000000 &&
+          validPhoto(i.image) &&
+          validPhoto(i.fallback) &&
+          ["badges", "allergens"].every(
+            (k) =>
+              Array.isArray(i[k] ?? []) &&
+              (i[k] ?? []).every((x) => validText(x, 80)),
+          )
+        );
+      }),
   );
-  res.json(filtered);
-});
-
-// Place a new order
-app.post('/api/orders', (req, res) => {
-  const { restaurant, table, customer, items, notes, paymentMethod, subtotal, tax, service, total } = req.body;
-  
-  if (!restaurant || !table || !items || items.length === 0) {
-    return res.status(400).json({ error: 'Missing required order fields: restaurant, table, and items' });
+}
+app.post("/api/restaurants", (req, res, next) => {
+  const {
+    id,
+    name,
+    description = "",
+    phone = "",
+    hours = "",
+    address = "",
+    themeColor = "#10b981",
+    logo,
+    menu = MENU_DATA,
+    password,
+  } = req.body;
+  if (
+    !validText(phone, 22) ||
+    !/^([+0-9 ()-]{7,22})?$/.test(phone) ||
+    !validText(hours, 160) ||
+    !validText(address, 300) ||
+    !validId(id) ||
+    !validText(name, 100) ||
+    !name.trim() ||
+    !validText(description, 1500) ||
+    typeof themeColor !== "string" ||
+    !/^#[a-f0-9]{6}$/i.test(themeColor) ||
+    !validPhoto(logo) ||
+    !validMenu(menu)
+  )
+    return fail(res, "Check restaurant and dish details");
+  const r = {
+    id,
+    name,
+    description,
+    phone,
+    hours,
+    address,
+    themeColor,
+    logo: logo || "assets/logo.png",
+    menu,
+  };
+  if (lookup(id)) {
+    if (password !== undefined) return fail(res, "Restaurant ID taken", 409);
+    return staff(req, res, () => {
+      if (req.shop.id !== id) return fail(res, "Wrong restaurant", 403);
+      const stock = new Map(dishes(req.shop).map((i) => [i.id, i.outOfStock]));
+      for (const i of dishes(r))
+        if (stock.has(i.id)) i.outOfStock = !!stock.get(i.id);
+      saveRestaurant({ ...r, hash: req.shop.hash });
+      res.json(r);
+    });
   }
-
-  const allOrders = readJSON(ORDERS_FILE, []);
-  
-  const newOrder = {
-    id: `ord_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`,
-    restaurant: restaurant.toLowerCase(),
-    table: table.toString(),
-    customer: customer || `Table ${table}`,
+  if (!validText(password, 256) || password.length < 8)
+    return fail(res, "Use at least eight characters");
+  r.hash = passwordHash(password);
+  saveRestaurant(r);
+  signIn(req, res, r);
+});
+const dishes = (r) => Object.values(r.menu).flatMap((c) => c.items);
+app.post("/api/stock", staff, (req, res) => {
+  const r = structuredClone(req.shop);
+  const item = dishes(r).find((i) => i.id === req.body.id);
+  if (!item || typeof req.body.outOfStock !== "boolean")
+    return fail(res, "Invalid item");
+  item.outOfStock = req.body.outOfStock;
+  saveRestaurant(r);
+  res.json(item);
+});
+const tableOK = (t) =>
+  ["number", "string"].includes(typeof t) && /^([1-9]|[1-4]\d|50)$/.test(t);
+const scoped = (file, id) => readJSON(file).filter((o) => o.restaurant === id);
+app.get("/api/orders", staff, (req, res) =>
+  res.json(scoped(ORDERS_FILE, req.shop.id)),
+);
+app.get("/api/orders/:id", (req, res) => {
+  if (!/^[a-f0-9-]{36}$/.test(req.params.id))
+    return fail(res, "Order not found", 404);
+  const order = scoped(ORDERS_FILE, req.query.restaurant).find(
+    (o) => o.id === req.params.id,
+  );
+  if (!order) return fail(res, "Order not found", 404);
+  res.json(order);
+});
+const money = (n) => Math.round(n * 100) / 100;
+app.post("/api/orders", (req, res) => {
+  const {
+    restaurant,
+    table,
+    customer = "",
     items,
-    notes: notes || '',
-    paymentMethod: paymentMethod || 'Cash at Counter',
-    status: 'pending', // pending, preparing, ready, served
-    subtotal: subtotal || 0,
-    tax: tax || 0,
-    service: service || 0,
-    total: total || 0,
+    notes = "",
+    requestId,
+  } = req.body;
+  const r = lookup(restaurant);
+  if (
+    !r ||
+    !tableOK(table) ||
+    !Array.isArray(items) ||
+    !items.length ||
+    items.length > 100 ||
+    !validText(customer, 80) ||
+    !validText(notes, 500) ||
+    !validText(requestId, 80) ||
+    requestId.length < 16
+  )
+    return fail(res, "Check table and order details");
+  const orders = readJSON(ORDERS_FILE);
+  const previous = orders.find(
+    (o) => o.restaurant === restaurant && o.requestId === requestId,
+  );
+  if (previous) return res.json(previous);
+  const catalog = dishes(r),
+    lines = [];
+  for (const line of items) {
+    const dish = catalog.find((i) => i.id === line?.id);
+    if (!dish || dish.outOfStock || dish.price !== line.price)
+      return fail(res, "Menu changed. Reload and review your order.", 409);
+    if (
+      !Number.isInteger(line.qty) ||
+      line.qty < 1 ||
+      line.qty > 99 ||
+      lines.some((i) => i.id === dish.id)
+    )
+      return fail(res, "Check quantities");
+    lines.push({
+      id: dish.id,
+      name: dish.name,
+      price: dish.price,
+      qty: line.qty,
+    });
+  }
+  const subtotal = money(lines.reduce((n, i) => n + i.price * i.qty, 0)),
+    tax = money(subtotal * 0.05);
+  const order = {
+    id: randomUUID(),
+    requestId,
+    restaurant,
+    table: String(table),
+    customer: customer.trim() || "Table " + table,
+    items: lines,
+    notes,
+    paymentMethod: "Pay at counter",
+    status: "pending",
+    subtotal,
+    tax,
+    service: 0,
+    total: money(subtotal + tax),
     timestamp: new Date().toISOString(),
-    ago: 0
   };
-
-  allOrders.unshift(newOrder); // Add to beginning (latest first)
-  writeJSON(ORDERS_FILE, allOrders);
-  res.json(newOrder);
+  writeJSON(ORDERS_FILE, [order, ...orders]);
+  res.json(order);
 });
-
-// Update order status (called from kitchen admin dashboard)
-app.post('/api/orders/update-status', (req, res) => {
-  const { id, status } = req.body;
-  if (!id || !status) {
-    return res.status(400).json({ error: 'Order ID and status are required' });
-  }
-
-  const allOrders = readJSON(ORDERS_FILE, []);
-  const orderIdx = allOrders.findIndex(o => o.id === id);
-  
-  if (orderIdx === -1) {
-    return res.status(404).json({ error: 'Order not found' });
-  }
-
-  allOrders[orderIdx].status = status;
-  writeJSON(ORDERS_FILE, allOrders);
-  res.json(allOrders[orderIdx]);
+app.post("/api/orders/update-status", staff, (req, res) => {
+  const orders = readJSON(ORDERS_FILE);
+  const order = orders.find(
+    (o) => o.id === req.body.id && o.restaurant === req.shop.id,
+  );
+  if (!order) return fail(res, "Order not found", 404);
+  const next = { pending: "preparing", preparing: "ready", ready: "served" }[
+    order.status
+  ];
+  if (!next || next !== req.body.status)
+    return fail(res, "Refresh order status", 409);
+  order.status = next;
+  writeJSON(ORDERS_FILE, orders);
+  res.json(order);
 });
-
-// Reset / Seed sample demo orders
-app.post('/api/orders/reset', (req, res) => {
-  writeJSON(ORDERS_FILE, []);
-  seedSampleOrders();
-  const freshOrders = readJSON(ORDERS_FILE, []);
-  res.json({ success: true, count: freshOrders.length, orders: freshOrders });
-});
-
-// ── SERVICE CALLS ENDPOINTS (Call Waiter / Water / Bill) ──
-
-app.get('/api/service-calls', (req, res) => {
-  const calls = readJSON(SERVICE_CALLS_FILE, []);
-  res.json(calls);
-});
-
-app.post('/api/service-call', (req, res) => {
-  const { restaurant, table, type, notes } = req.body;
-  if (!table || !type) {
-    return res.status(400).json({ error: 'Table and service request type required' });
-  }
-
-  const calls = readJSON(SERVICE_CALLS_FILE, []);
-  const newCall = {
-    id: `call_${Date.now()}`,
-    restaurant: (restaurant || 'royalspice').toLowerCase(),
-    table: table.toString(),
-    type: type, // 'waiter', 'water', 'bill', 'cutlery'
-    notes: notes || '',
-    status: 'pending',
-    timestamp: new Date().toISOString()
+app.get("/api/service-calls", staff, (req, res) =>
+  res.json(scoped(SERVICE_CALLS_FILE, req.shop.id)),
+);
+app.post("/api/service-call", (req, res) => {
+  const { restaurant, table, type } = req.body;
+  if (
+    !lookup(restaurant) ||
+    !tableOK(table) ||
+    !["water", "cutlery", "waiter", "bill"].includes(type)
+  )
+    return fail(res, "Check service request");
+  const calls = readJSON(SERVICE_CALLS_FILE);
+  const existing = calls.find(
+    (c) =>
+      c.restaurant === restaurant &&
+      c.table === String(table) &&
+      c.type === type,
+  );
+  if (existing) return res.json(existing);
+  const call = {
+    restaurant,
+    table: String(table),
+    type,
+    id: randomUUID(),
+    timestamp: new Date().toISOString(),
   };
-
-  calls.unshift(newCall);
-  writeJSON(SERVICE_CALLS_FILE, calls);
-  res.json(newCall);
+  writeJSON(SERVICE_CALLS_FILE, [call, ...calls]);
+  res.json(call);
 });
-
-app.post('/api/service-call/resolve', (req, res) => {
-  const { id } = req.body;
-  let calls = readJSON(SERVICE_CALLS_FILE, []);
-  calls = calls.filter(c => c.id !== id);
-  writeJSON(SERVICE_CALLS_FILE, calls);
+app.post("/api/service-call/resolve", staff, (req, res) => {
+  const calls = readJSON(SERVICE_CALLS_FILE);
+  writeJSON(
+    SERVICE_CALLS_FILE,
+    calls.filter((c) => c.restaurant !== req.shop.id || c.id !== req.body.id),
+  );
   res.json({ success: true });
 });
-
-// ── RAZORPAY INTEGRATION ──
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder',
-  key_secret: process.env.RAZORPAY_KEY_SECRET || 'secret_placeholder',
-});
-
-app.get('/api/config', (req, res) => {
-  res.json({ key_id: process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder' });
-});
-
-app.post('/api/create-order', async (req, res) => {
-  try {
-    const { amount, currency = 'INR', receipt } = req.body;
-    
-    if (!amount) {
-      return res.status(400).json({ error: 'Amount is required' });
-    }
-
-    const options = {
-      amount: Math.round(amount * 100),
-      currency,
-      receipt: receipt || `rcpt_${Date.now()}`,
-    };
-
-    const order = await razorpay.orders.create(options);
-    res.json(order);
-  } catch (error) {
-    console.error('Error creating Razorpay order:', error);
-    res.status(500).json({ error: 'Failed to create order. Have you set your Razorpay keys in .env?' });
-  }
-});
-
-if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+if (require.main === module && !process.env.VERCEL) {
   const PORT = process.env.PORT || 3000;
   app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
