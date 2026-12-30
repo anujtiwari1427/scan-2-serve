@@ -1,0 +1,114 @@
+.ops {
+  background: #f9f8f4;
+  color: #20201f;
+  border: 1px solid #dedcd6;
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 28px);
+  margin-block: 16px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.ops :is(h2, h3, b, strong, summary, label) {
+  color: #20201f !important;
+  font-weight: 650;
+}
+.ops h2 {
+  font-size: 26px;
+  letter-spacing: -0.8px;
+}
+.ops h3 {
+  text-transform: capitalize;
+  font-size: 18px;
+}
+.ops p {
+  margin: 8px 0 14px;
+  color: #555550 !important;
+}
+.ops label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  margin-block: 6px;
+  min-width: 0;
+}
+.ops input,
+.ops button,
+.ops a {
+  border: 1px solid #d6d4ce;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: white;
+  color: #232321 !important;
+  font-size: 16px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.ops button,
+.ops a {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+}
+.ops summary {
+  cursor: pointer;
+}
+.ops button:first-of-type {
+  background: #272725;
+  color: white !important;
+}
+.ops button:hover,
+.ops a:hover {
+  border-color: #cb501e;
+}
+.ops button:disabled {
+  opacity: 0.5;
+}
+.ops output {
+  display: block;
+  font-weight: 650;
+  margin-top: 10px;
+  color: #8b370e;
+}
+.oprow,
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+.oprow label {
+  margin: 0;
+}
+.metrics {
+  margin-block: 20px;
+  align-items: stretch;
+}
+.ops article {
+  padding: 16px;
+  border-radius: 14px;
+  background: white;
+  border: 1px solid #e5e3dd;
+  margin-block: 8px;
+}
+.ops article .oprow {
+  justify-content: space-between;
+  align-items: center;
+}
+.metrics article {
+  flex: 1 1 155px;
+  margin: 0;
+}
+.metrics strong {
+  display: block;
+  font-size: clamp(19px, 2vw, 26px);
+  letter-spacing: -0.6px;
+}
+@media print {
+  .seat-panel {
+    display: none !important;
+  }
+}

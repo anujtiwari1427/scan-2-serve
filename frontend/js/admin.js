@@ -604,7 +604,11 @@ function updateKPISummaries() {
   const ready = Orders.list.filter((o) => o.status === "ready").length;
   const revenue = Orders.list
     .filter(
-      (o) => new Date(o.timestamp).toDateString() === new Date().toDateString(),
+      (o) =>
+        o.paidAt &&
+        o.refund !== "processed" &&
+        o.paymentMethod !== "Test payment" &&
+        new Date(o.timestamp).toDateString() === new Date().toDateString(),
     )
     .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
@@ -622,7 +626,9 @@ function renderTableFloorPlan() {
   let html = "";
   for (let i = 1; i <= 50; i++) {
     const tableOrders = Orders.list.filter(
-      (o) => String(o.table) === String(i) && o.status !== "served",
+      (o) =>
+        String(o.table) === String(i) &&
+        !["served", "cancelled"].includes(o.status),
     );
     const hasReady = tableOrders.some((o) => o.status === "ready");
     const hasActive = tableOrders.length > 0;

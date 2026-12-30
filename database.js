@@ -37,7 +37,7 @@ function open(name, data) {
     Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]),
   );
 }
-function init(db, id) {
+function init(db, id, empty = false) {
   db.exec(`
  CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS staff (username TEXT PRIMARY KEY, hash TEXT NOT NULL);
@@ -45,7 +45,7 @@ function init(db, id) {
  CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, request TEXT UNIQUE, gateway TEXT UNIQUE, detail TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS calls (id TEXT PRIMARY KEY, seat TEXT, kind TEXT, detail TEXT NOT NULL, UNIQUE(seat,kind));
  `);
-  if (!cloud) {
+  if (!cloud && !empty) {
     const read = (name, fallback) => {
       const file = path.join(local, name + ".json");
       return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : fallback;
@@ -91,9 +91,79 @@ function execute(file, id, fn) {
     db.close();
   }
 }
+const backedUp = new Set();
+async function dailyBackup(id, file) {
+  const path =
+    prefix +
+    "/backups/" +
+    id +
+    "/" +
+    new Date().toISOString().slice(0, 10) +
+    ".sqlite.enc";
+  if (backedUp.has(path)) return;
+  try {
+    await blob.put(path, seal(path, fs.readFileSync(file)), {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite: false,
+    });
+  } catch (e) {
+    if (!/already exists/i.test(e.message)) {
+      console.error("Backup failed", e.name);
+      return;
+    }
+  }
+  if (backedUp.size > 500) backedUp.clear();
+  backedUp.add(path);
+}
 async function transaction(id, fn, etag) {
   if (!valid(id))
     throw Object.assign(Error("Invalid restaurant"), { status: 400 });
+  if (process.env.DATABASE_URL) {
+    if (key.length !== 32) throw Error("Missing encryption key");
+    const pg = require("./postgres"),
+      name = filename(id);
+    return pg.transact({
+      name,
+      id,
+      fn,
+      etag,
+      init,
+      open,
+      seal,
+      legacy: async () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "scan-import-"));
+        try {
+          let file = path.join(local, id + ".sqlite");
+          if (cloud) {
+            const source = await blob.get(name, {
+              access: "private",
+              useCache: false,
+            });
+            if (!source) return null;
+            file = path.join(dir, "legacy.sqlite");
+            fs.writeFileSync(
+              file,
+              open(
+                name,
+                Buffer.from(await new Response(source.stream).arrayBuffer()),
+              ),
+              { mode: 0o600 },
+            );
+          }
+          if (!fs.existsSync(file)) return null;
+          const db = new DatabaseSync(file, { readOnly: true });
+          try {
+            return pg.collect(db);
+          } finally {
+            db.close();
+          }
+        } finally {
+          fs.rmSync(dir, { recursive: true, force: true });
+        }
+      },
+    });
+  }
   if (!cloud) {
     fs.mkdirSync(local, { recursive: true, mode: 0o700 });
     const file = path.join(local, id + ".sqlite");
@@ -134,6 +204,7 @@ async function transaction(id, fn, etag) {
           allowOverwrite: !!source,
           ifMatch: source?.blob.etag,
         });
+        await dailyBackup(id, file);
         return { ...out, etag: saved.etag };
       } catch (error) {
         if (!(
@@ -149,4 +220,4 @@ async function transaction(id, fn, etag) {
   }
   throw Object.assign(Error("Busy. Please retry."), { status: 503 });
 }
-module.exports = { transaction, valid, cloud };
+module.exports = { transaction, valid, cloud, open, filename, init };

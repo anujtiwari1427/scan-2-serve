@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node --test server.test.js"
+    "test": "node --test server.test.js storage.test.js",
+    "test:load": "node load-test.js"
   },
   "repository": {
     "type": "git",
@@ -22,10 +23,9 @@
   "homepage": "https://github.com/anujtiwari1427/scan-2-serve#readme",
   "dependencies": {
     "@vercel/blob": "^3.0.1",
-    "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "google-auth-library": "^11.4.1",
-    "razorpay": "^2.9.6"
+    "pg": "^8.23.1"
   }
 }

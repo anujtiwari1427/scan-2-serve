@@ -6,6 +6,16 @@ const path = require("node:path");
 test("dining service", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "scan-test-"));
   process.env.SCAN_DATA_DIR = dir;
+  process.env.DOTENV_CONFIG_PATH = path.join(dir, ".env");
+  if (
+    process.env.DATABASE_URL &&
+    (!process.env.SCAN_TEST_PG ||
+      new URL(process.env.DATABASE_URL).hostname !== "127.0.0.1")
+  )
+    throw Error("Use an isolated local PostgreSQL database only");
+  if (process.env.VERCEL || process.env.SCAN_BLOB)
+    throw Error("Tests require local storage");
+  delete process.env.SCAN_RAZORPAY_KEY_ID;
   const server = require("./server").listen(0);
   t.after(() => {
     server.close();
@@ -36,7 +46,11 @@ test("dining service", async (t) => {
     await request("login", 200, { id: "royalspice", password: "owner123" })
   ).cookie;
   const item = { id: "s1", qty: 2, price: 299 };
+  const {
+    data: { code },
+  } = await request("tables", 200, { table: 4 }, cookie);
   const payload = {
+    code,
     restaurant: id,
     table: "4",
     items: [item],
@@ -87,7 +101,7 @@ test("dining service", async (t) => {
     );
   });
   await t.test("service calls are scoped and deduplicated", async () => {
-    const call = { restaurant: id, table: 4, type: "water" };
+    const call = { code, restaurant: id, table: 4, type: "water" };
     const a = await request("service-call", 200, call);
     await request("service-call", 200, call);
     await request("service-call/resolve", 200, { id: a.data.id }, other);
@@ -116,6 +130,9 @@ test("dining service", async (t) => {
         await request("login", 200, { id, role: "kitchen", ...account })
       ).cookie;
       await request("orders?role=kitchen", 200, null, kitchen);
+      await request("tables?role=kitchen", 200, { table: 3 }, kitchen);
+      for (const path of ["billing", "recovery/code", "sales/action"])
+        await request(path + "?role=kitchen", 401, {}, kitchen);
       await request("manage", 401, null, kitchen);
       await request("staff", 401, account, kitchen);
       await request("restaurants", 401, { id, name: "Changed" }, kitchen);
@@ -182,6 +199,13 @@ test("dining service", async (t) => {
         currency: "INR",
       };
       t.mock.method(payments, "razorpay", async (_, route, body) => {
+        if (route === "payments/pay_sample/refund")
+          return {
+            payment_id: payment.id,
+            amount: body.amount,
+            id: "rfnd_sample",
+            status: "processed",
+          };
         if (route === "orders") return { ...body, id: payment.order_id };
         if (route === "orders?count=1") return {};
         if (route === "orders/order_sample/payments")
@@ -249,6 +273,11 @@ test("dining service", async (t) => {
       await request("payments/confirm", 200, confirm);
       assert.equal((await visible())[0].status, "preparing");
       assert.equal((await visible()).length, 1);
+      const act = (action) => ({ id: order.id, action });
+      await request("sales/action", 200, act("cancel"), cookie);
+      await request("sales/action", 200, act("refund"), cookie);
+      await request("sales/action", 409, act("refund"), cookie);
+      assert.equal((await visible())[0].refund, "processed");
     },
   );
   await t.test(
@@ -394,4 +423,146 @@ test("dining service", async (t) => {
       );
     },
   );
+
+  await t.test(
+    "seat codes reject missing, wrong table, rotated, closed and expired codes",
+    async () => {
+      await request("orders", 403, { ...payload, code: null });
+      await request("orders", 403, { ...payload, table: 2 });
+      await request("tables", 200, { table: 4, close: true }, cookie);
+      await request("orders", 403, payload);
+      const {
+        data: { code: newCode },
+      } = await request("tables", 200, { table: 4 }, cookie);
+      await request("orders", 403, payload);
+      const now = Date.now();
+      const clock = t.mock.method(Date, "now", () => now + 4 * 3600000);
+      try {
+        await request("orders", 403, { ...payload, code: newCode });
+      } finally {
+        clock.mock.restore();
+      }
+    },
+  );
+  await t.test(
+    "cash receipts and cancellations use owner-only irreversible steps",
+    async () => {
+      const o = (await request("orders", 200, null, cookie)).data.find(
+        (x) => x.status === "served",
+      );
+      assert.equal(o.invoice, 1);
+      for (const action of ["cash", "refund"]) {
+        await request("sales/action", 200, { id: o.id, action }, cookie);
+        await request("sales/action", 409, { id: o.id, action }, cookie);
+      }
+    },
+  );
+  await t.test(
+    "billing enforces a captured charge, signed event, plan limit and cancellation",
+    async () => {
+      await request("billing", 503, { plan: "premium" }, cookie);
+      Object.assign(process.env, {
+        SCAN_RAZORPAY_KEY_ID: "rzp_test_abc",
+        SCAN_RAZORPAY_KEY_SECRET: "fake",
+        SCAN_RAZORPAY_WEBHOOK_SECRET: "mocksecretfortesting",
+      });
+      const until = Math.floor(Date.now() / 1000) + 86400;
+      const sub = {
+        id: "sub_123",
+        short_url: "https://rzp.io/checkout",
+        plan_id: "plan_1",
+        current_end: until,
+        notes: { restaurant: id },
+      };
+      t.mock.method(
+        require("./payments"),
+        "razorpay",
+        async (_, route, body) => {
+          if (route === "plans") {
+            assert.equal(body.item.amount, 99900);
+            return { id: sub.plan_id };
+          }
+          if (route.endsWith("/cancel"))
+            assert.equal(body.cancel_at_cycle_end, 1);
+          return sub;
+        },
+      );
+      await request("tables", 403, { table: 6 }, cookie);
+      await request("billing", 200, { plan: "professional" }, cookie);
+      await request("billing", 409, { plan: "professional" }, cookie);
+      const event = async (amount, valid = true) => {
+        const raw = JSON.stringify({
+          event: "subscription.charged",
+          payload: {
+            subscription: { entity: sub },
+            payment: {
+              entity: { currency: "INR", amount, status: "captured" },
+            },
+          },
+        });
+        const signature = require("node:crypto")
+          .createHmac("sha256", process.env.SCAN_RAZORPAY_WEBHOOK_SECRET)
+          .update(raw)
+          .digest("hex");
+        return (
+          await fetch(
+            "http://localhost:" +
+              server.address().port +
+              "/api/webhook/platform/billing",
+            {
+              method: "POST",
+              body: raw,
+              headers: {
+                "content-type": "application/json",
+                "x-razorpay-signature": valid ? signature : "wrong",
+              },
+            },
+          )
+        ).status;
+      };
+      assert.equal(await event(99900, false), 400);
+      assert.equal(await event(1), 409);
+      assert.equal(await event(99900), 200);
+      assert.equal(await event(99900), 200);
+      await request("tables", 200, { table: 30 }, cookie);
+      await request("tables", 403, { table: 31 }, cookie);
+      const result = (await request("billing", 200, { cancel: true }, cookie))
+        .data;
+      assert.equal(result.sub.ending, true);
+      assert.equal(result.sub.until, until * 1000);
+    },
+  );
+  await t.test("one-use recovery revokes existing owner sessions", async () => {
+    const {
+      data: { code },
+    } = await request("recovery/code", 200, {}, cookie);
+    const reset = { id, code, password: "newpassword123" };
+    await request("recovery/reset", 200, reset);
+    await request("recovery/reset", 403, reset);
+    await request("manage", 401, null, cookie);
+    await request("login", 401, { id, password });
+    await request("login", 200, { id, password: reset.password });
+  });
+  if (process.env.DATABASE_URL)
+    await t.test(
+      "restore encrypted daily snapshot and remove credentials for current sessions",
+      async () => {
+        const file = path.join(dir, "restore.sqlite");
+        await require("./restore")(
+          id,
+          new Date().toISOString().slice(0, 10),
+          file,
+        );
+        const db = new (require("node:sqlite").DatabaseSync)(file);
+        assert.equal(db.prepare("SELECT count(*) n FROM sessions").get().n, 0);
+        assert.equal(
+          JSON.parse(
+            db.prepare("SELECT value FROM settings WHERE key='profile'").get()
+              .value,
+          ).id,
+          id,
+        );
+        db.close();
+      },
+    );
 });

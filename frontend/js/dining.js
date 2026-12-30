@@ -117,11 +117,25 @@ function tools() {
       ? '<a href="' + url("order-status", last) + '">Track last order →</a>'
       : "";
 }
+function codeField() {
+  return profile.requiresCode
+    ? '<label>Table code from staff<input id="seat-code" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="8 digits" value="' +
+        esc(read("seat" + cartKey())) +
+        '"></label>'
+    : "";
+}
+function seatCode() {
+  const code = $("#seat-code")?.value.trim();
+  if (code) store("seat" + cartKey(), code);
+  return code;
+}
 function service() {
   sheet(
     "<small>Table " +
       table +
-      '</small><h2>How can we help?</h2><div class="requests">' +
+      "</small><h2>How can we help?</h2>" +
+      codeField() +
+      '<div class="requests">' +
       Object.entries({
         waiter: "Call waiter",
         water: "Water",
@@ -140,11 +154,11 @@ function service() {
     if (!type || pending) return;
     lock(true);
     try {
-      await api("service-call", { restaurant, table, type });
+      await api("service-call", { restaurant, table, type, code: seatCode() });
       dialog.close();
       notice("Request sent for table " + table);
-    } catch {
-      $("#error").textContent = "Could not confirm your request. Please retry.";
+    } catch (e) {
+      $("#error").textContent = e.message;
     } finally {
       lock(false);
     }
@@ -315,7 +329,7 @@ function updateLines() {
 function review() {
   if (!table) return selectTable(review);
   sheet(
-    `<small>Table ${table}</small><h2>Your order</h2><div id="lines"></div><label>Name (optional)<input id="guest" maxlength="80"></label><label>Kitchen notes (optional)<textarea id="notes" maxlength="500" placeholder="For example, less chilli"></textarea></label>${profile.online ? '<label>Payment<select id="method"><option value="counter">Pay at counter</option><option value="online">Pay online · Razorpay</option></select></label>' : "<p>Pay at the counter after your meal.</p>"}<button id="place" class="btn">Send to kitchen →</button>`,
+    `<small>Table ${table}</small><h2>Your order</h2><div id="lines"></div>${codeField()}<label>Name (optional)<input id="guest" maxlength="80"></label><label>Kitchen notes (optional)<textarea id="notes" maxlength="500" placeholder="For example, less chilli"></textarea></label>${profile.online ? '<label>Payment<select id="method"><option value="counter">Pay at counter</option><option value="online">Pay online · Razorpay</option></select></label>' : "<p>Pay at the counter after your meal.</p>"}<p><a href="policies.html" target="_blank" rel="noopener">Privacy, terms and refunds</a></p><button id="place" class="btn">Send to kitchen →</button>`,
   );
   updateLines();
   if ($("#method"))
@@ -348,14 +362,18 @@ async function place() {
   }
   $("#place").textContent = "Sending…";
   try {
-    const order = await api("orders", { ...data, requestId: attempt.id });
+    const order = await api("orders", {
+      ...data,
+      code: seatCode(),
+      requestId: attempt.id,
+    });
     if (!order.id) throw new Error();
     store("last" + cartKey(), order.id);
     store(cartKey(), []);
     store("attempt" + cartKey(), null);
     location.replace(url("order-status", order.id));
   } catch (err) {
-    $("#error").textContent = err.message.startsWith("Menu changed")
+    $("#error").textContent = /^(Menu changed|Ask staff)/.test(err.message)
       ? err.message
       : "Order unconfirmed. Retry without changing your order, or ask staff.";
     lock(false);
@@ -413,11 +431,13 @@ async function checkout(id) {
   }
 }
 async function track() {
-  let previous, stream, timer;
+  let previous, signature, stream, timer;
   const id = params.get("order");
   const query = new URLSearchParams({ restaurant, order: id });
   function renderOrder(order) {
-    if (previous === order.status) return;
+    const state = JSON.stringify([order.status, order.refund, order.paidAt]);
+    if (signature === state) return;
+    signature = state;
     if (order.status === "awaiting_payment") {
       content.innerHTML = `<article class="receipt"><small>Table ${esc(order.table)} · ${esc(profile.name)}</small><h1>Complete payment</h1>
  <p>Your ticket goes to the kitchen once Razorpay confirms payment.</p>
@@ -441,7 +461,7 @@ async function track() {
       previous = order.status;
       return;
     }
-    if (order.status !== previous) {
+    {
       table = order.table;
       tools();
       const stages = {
@@ -449,8 +469,9 @@ async function track() {
         preparing: "In the kitchen",
         ready: "Ready to serve",
         served: "Served",
+        cancelled: "Cancelled",
       };
-      content.innerHTML = `<article class="receipt"><small>Table ${esc(table)} · ${esc(profile.name)}</small><h1 aria-live="polite">${stages[order.status]}</h1><ol class="timeline" aria-label="Order progress">${[
+      content.innerHTML = `<article class="receipt"><small>Table ${esc(table)} · ${esc(profile.name)}</small><h1 aria-live="polite">${stages[order.status]}</h1><ol style="${order.status === "cancelled" ? "display:none" : ""}" class="timeline" aria-label="Order progress">${[
         "Received",
         "Cooking",
         "Ready",
@@ -461,10 +482,10 @@ async function track() {
           return `<li class="${index <= current ? "reached" : ""}" ${index === current ? 'aria-current="step"' : ""}>${label}</li>`;
         })
         .join("")}</ol>
- <p>Order #${esc(order.id.slice(-6))} · ${new Date(order.timestamp).toLocaleTimeString()}</p>
+ <p>${esc(order.seller?.name || profile.name)} · ${esc(order.seller?.address)}</p><p>Invoice #${esc(order.invoice || order.id.slice(-6))} · ${new Date(order.timestamp).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p>
  ${order.items.map((i) => '<div class="row"><span>' + i.qty + " × " + esc(i.name) + "</span>" + money(i.qty * i.price) + "</div>").join("")}
- <p>${esc(order.notes)}</p>${summary(order)}<p>${esc(order.paymentMethod)}</p>
- <div class="actions"><a class="btn" href="${url("menu")}">Back to menu</a><button id="print">Print receipt</button></div></article>`;
+ <p>${esc(order.notes)}</p>${summary(order)}<p>${esc(order.paymentMethod)} ${order.refund ? " · Refund " + esc(order.refund) : ""}</p>
+ <div class="actions"><a class="btn" href="${url("menu")}">Back to menu</a><button id="print">Print invoice</button></div></article>`;
       $("#print").onclick = () => print();
       previous = order.status;
     }

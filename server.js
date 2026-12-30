@@ -141,6 +141,7 @@ const shop = (db, id) =>
   setting(db, "profile") || structuredClone(demos.get(id));
 const publicInfo = (db, r) => ({
   ...profile(r),
+  requiresCode: !demos.has(r.id),
   online: !!setting(db, "payments")?.enabled,
 });
 const hashToken = (t) => createHash("sha256").update(t).digest("hex");
@@ -250,6 +251,23 @@ app.post("/api/google/login", async (req, res) => {
   if (result.needsLink) return res.json(result);
   google.clear(res, role);
   respond(req, res, result);
+});
+// Short source-based limits on authentication endpoints, per server instance.
+const buckets = new Map();
+app.use(["/api/login", "/api/recovery/reset"], (req, res, next) => {
+  const source = process.env.VERCEL ? req.get("x-real-ip") || req.ip : req.ip;
+  const key = hashToken(String(source));
+  const now = Date.now();
+  if (buckets.size >= 5000)
+    for (const [k, b] of buckets) if (b.until <= now) buckets.delete(k);
+  let b = buckets.get(key);
+  if (!b || b.until <= now) b = { count: 0, until: now + 60000 };
+  if ((!buckets.has(key) && buckets.size >= 5000) || ++b.count > 30)
+    return res
+      .status(429)
+      .json({ error: "Too many attempts. Retry in one minute." });
+  buckets.set(key, b);
+  next();
 });
 app.post("/api/login", async (req, res) => {
   const { id, password, role = "owner", username } = req.body;
@@ -499,6 +517,7 @@ function createOrder(db, req, res) {
     typeof online !== "boolean"
   )
     reject(400, "Check order details");
+  if (!ops.check(db, req.body)) return null;
   const duplicate = db
     .prepare("SELECT detail FROM orders WHERE request=?")
     .get(requestId);
@@ -529,6 +548,8 @@ function createOrder(db, req, res) {
     tax = money(subtotal * 0.05);
   const order = {
     id: randomUUID(),
+    invoice: (setting(db, "invoice") || 0) + 1,
+    seller: { name: r.name, address: r.address },
     requestId,
     restaurant,
     table: String(table),
@@ -549,6 +570,7 @@ function createOrder(db, req, res) {
     order.merchant = setting(db, "payments").keyId;
     if (order.total < 1) reject(400, "Order too small for online payment");
   }
+  save(db, "invoice", order.invoice);
   db.prepare("INSERT INTO orders(id,request,detail) VALUES(?,?,?)").run(
     order.id,
     requestId,
@@ -557,7 +579,10 @@ function createOrder(db, req, res) {
   return order;
 }
 app.post("/api/orders", async (req, res) =>
-  res.json(await run(req.body.restaurant, (db) => createOrder(db, req, res))),
+  sendTable(
+    res,
+    await run(req.body.restaurant, (db) => createOrder(db, req, res)),
+  ),
 );
 app.post("/api/orders/update-status", async (req, res) =>
   res.json(
@@ -579,9 +604,18 @@ app.post("/api/orders/update-status", async (req, res) =>
 app.get("/api/service-calls", async (req, res) =>
   res.json(await staff(req, (db) => rows(db, "calls"))),
 );
+function sendTable(res, result) {
+  if (!result)
+    reject(
+      403,
+      "Ask staff for a valid table code. Codes expire after three hours or ten incorrect attempts.",
+    );
+  res.json(result);
+}
 app.post("/api/service-call", async (req, res) => {
   const { restaurant, table, type } = req.body;
-  res.json(
+  sendTable(
+    res,
     await run(restaurant, (db) => {
       if (
         !shop(db, restaurant) ||
@@ -589,6 +623,7 @@ app.post("/api/service-call", async (req, res) => {
         !["water", "cutlery", "waiter", "bill"].includes(type)
       )
         reject(400, "Check service request");
+      if (!ops.check(db, req.body)) return null;
       const call = {
         restaurant,
         table: String(table),
@@ -667,6 +702,24 @@ app.post("/api/payments/config", async (req, res) => {
   );
 });
 const paise = (o) => Math.round(o.total * 100);
+const ops = require("./operations")({
+  app,
+  run,
+  staff,
+  setting,
+  save,
+  shop,
+  privateOnly,
+  reject,
+  tableOK,
+  hashToken,
+  validPassword,
+  passwordHash,
+  orderBy,
+  update,
+  paise,
+  demos,
+});
 app.post("/api/payments/start", async (req, res) => {
   const { restaurant, id } = req.body;
   const { keys, order, name } = await run(restaurant, (db) => ({
@@ -723,6 +776,7 @@ async function recordPayment(restaurant, payment) {
       reject(409, "Payment has not been confirmed");
     if (o.status === "awaiting_payment") {
       o.paymentId = payment.id;
+      o.paidAt = new Date().toISOString();
       o.paymentMethod = o.merchant.startsWith("rzp_test_")
         ? "Test payment"
         : "Paid online";
@@ -789,6 +843,12 @@ app.post("/api/webhook/:id", async (req, res) => {
     )
   )
     reject(400, "Invalid webhook");
+  if (
+    ["refund.processed", "refund.failed", "refund.created"].includes(
+      req.body.event,
+    )
+  )
+    await ops.refundEvent(id, req.body.payload?.refund?.entity);
   const payment = req.body.payload?.payment?.entity;
   if (
     ["order.paid", "payment.captured"].includes(req.body.event) &&

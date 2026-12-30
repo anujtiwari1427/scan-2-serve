@@ -19,7 +19,7 @@
       color: #34d399;
     }
     @media print{
-      header,aside,#tab-tables>div:first-child,#tablesGrid a{display:none!important}
+      header,aside,#tab-tables>div:not(#tablesGrid),#tablesGrid a{display:none!important}
       #dashboardSection,main{display:block!important;padding:0!important}
       #tablesGrid{display:grid;grid-template-columns:repeat(3,1fr)}
       #tablesGrid>div{break-inside:avoid;background:white}
@@ -37,7 +37,7 @@
 <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="css/brand.css">
   <link rel="stylesheet" href="css/workspace.css">
-</head>
+<link rel="stylesheet" href="css/business.css"></head>
 <body class="bg-mesh font-body text-slate-200 antialiased selection:bg-brand-500 selection:text-black">
 
   <!-- Top bar -->
@@ -80,6 +80,8 @@
         </div>
       </form>
 
+<details class="ops"><summary>Recover owner account</summary>
+<form id="reset-owner"><label>Restaurant ID<input required name="id"></label><label>One-time recovery code<input required name="code" autocomplete="off"></label><label>New password<input type="password" minlength="8" autocomplete="new-password" name="password" required></label><button>Reset password</button><output></output></form></details>
       <!-- Register Form -->
       <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;">
         <div class="space-y-4">
@@ -148,6 +150,7 @@
           <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="7" r="4"/><path d="M2 21v-2a8 6 0 0116 0v2M19 5v6m-3-3h6"/></svg>
           Staff &amp; payments
         </button>
+        <button onclick="showDashTab('sales')" id="sidebar-sales" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V12M11 20V4M18 20V8"/></svg> Sales</button>
         <button onclick="showDashTab('billing')" id="sidebar-billing" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl border-l-4 border-transparent hover:bg-white/5 transition-all text-xs font-semibold">
           <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5h20v14H2zM2 10h20M6 15h4"/></svg> Plans
         </button>
@@ -229,6 +232,7 @@
 
       <!-- TAB 3: Table Manager -->
       <section id="tab-tables" class="space-y-6" style="display:none;">
+        <div class="seat-panel ops"></div>
         <div class="flex justify-between items-center flex-wrap gap-4">
           <div>
             <h2 class="font-heading text-2xl font-bold text-white">Table QR Codes</h2>
@@ -248,7 +252,8 @@
 
       <section id="tab-manage" class="space-y-6" style="display:none">
         <h2 class="font-heading font-bold">Staff &amp; payments</h2>
-        <p id="manage-result" role="status">Loading settings…</p>
+        <details class="ops"><summary>Owner recovery code</summary><p>Save this single-use code in your password manager. Generating a new one invalidates your previous code.</p><button id="make-code">Generate recovery code</button><output id="recovery-output"></output></details>
+<p id="manage-result" role="status">Loading settings…</p>
         <div class="glass-panel p-6" id="staff-panel" hidden>
           <h3>Kitchen access</h3>
           <p>Staff can manage tickets, service calls and stock. Give each person their own ID and password. Resetting a password signs them out and disconnects their Google account.</p>
@@ -265,7 +270,7 @@
           <p id="payment-state"></p>
           <button id="payment-toggle" class="btn btn-outline" hidden></button>
           <details><summary>Connect or update Razorpay</summary>
-            <p>Use this restaurant’s Razorpay account. Enable automatic capture. Add the webhook URL below for payment.captured and order.paid. Use the same webhook secret here and in Razorpay.</p>
+            <p>Use this restaurant’s Razorpay account. Enable automatic capture. Add the webhook URL below for payment.captured, order.paid, refund.created, refund.processed and refund.failed. Use the same webhook secret here and in Razorpay.</p>
             <input id="webhook-url" aria-label="Webhook URL" readonly onclick="this.select()">
             <a href="https://dashboard.razorpay.com/" target="_blank" rel="noopener noreferrer">Open Razorpay dashboard →</a>
             <form id="payment-form" autocomplete="off">
@@ -278,12 +283,11 @@
         </div>
       </section>
       <!-- TAB 4: Billing -->
-      <section id="tab-billing" class="space-y-6" style="display:none;">
-        <h2 class="text-2xl text-white">Plans</h2>
-        <p>Billing is not connected. No subscription charges or invoices have been issued here.</p>
-        <a class="btn btn-outline" href="index.html#pricing">View plan details</a>
-      </section>
-
+<section class="ops" id="tab-sales" style="display:none">
+<h2>Sales &amp; orders</h2><p>By order date in India. Totals exclude test payments.</p>
+<div class="oprow"><label>From<input type="date" id="start-day"></label><label>Through<input type="date" id="end-day"></label><button id="reload-sales">Refresh</button><button id="download-sales">Download CSV</button></div>
+<div id="ledger" aria-live="polite"></div></section>
+<section class="ops" id="tab-billing" style="display:none"></section>
     </main>
   </div>
 
@@ -491,13 +495,14 @@
     }
 
     function showDashTab(tabId) {
-      ['branding', 'menu', 'tables', 'billing','manage'].forEach(t => {
+      ['branding', 'menu', 'tables', 'billing','manage','sales'].forEach(t => {
         const section = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`sidebar-${t}`);
         if (section) section.style.display = t === tabId ? 'block' : 'none';
         if (btn) btn.classList.toggle('active', t === tabId);
       });
       document.querySelectorAll('#dashboardSection nav button').forEach(b=>b.setAttribute('aria-pressed',b.id==='sidebar-'+tabId))
+      if (['billing','sales'].includes(tabId))window.openBusiness(tabId);
       if (tabId === 'tables') renderOwnerTablesGrid();
       if(tabId==='manage')loadSettings('manage')
     }
@@ -671,5 +676,5 @@
   </script>
 <script src="js/manage.js"></script>
 <script src="js/google-signin.js"></script>
-</body>
+<script src="js/business.js"></script></body>
 </html>
