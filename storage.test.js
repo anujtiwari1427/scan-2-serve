@@ -21,11 +21,14 @@ test("private Blob persistence, backup, offline restore and optional PostgreSQL 
     store = new Map();
   t.mock.method(blob, "get", async (name) =>
     store.has(name)
-      ? { stream: store.get(name), blob: { etag: "example" } }
+      ? { stream: store.get(name), blob: { etag: '"example"' } }
       : null,
   );
+  t.mock.method(blob, "head", async () => ({ etag: "example" }));
   t.mock.method(blob, "put", async (name, data, options) => {
     assert.equal(options.access, "private");
+    if (store.has(name) && options.ifMatch !== "example")
+      throw new blob.BlobPreconditionFailedError();
     if (store.has(name)) assert.equal(options.ifMatch, "example");
     store.set(name, data);
     return { etag: "example" };

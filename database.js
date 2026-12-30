@@ -175,8 +175,18 @@ async function transaction(id, fn, etag) {
   if (key.length !== 32 || !process.env.BLOB_READ_WRITE_TOKEN)
     throw Error("Missing database configuration");
   const name = filename(id);
-  for (let attempt = 0; attempt < 7; attempt++) {
-    const source = await blob.get(name, {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    // On a conflict, get the storage API's native version before the
+    // uncached read. Never pair an older body with a later metadata tag.
+    let meta;
+    if (attempt) {
+      try {
+        meta = await blob.head(name);
+      } catch (e) {
+        if (!(e instanceof blob.BlobNotFoundError)) throw e;
+      }
+    }
+    const source = await blob.get(meta?.url || name, {
       access: "private",
       useCache: false,
       ifNoneMatch: etag,
@@ -197,16 +207,29 @@ async function transaction(id, fn, etag) {
       const out = execute(file, id, fn);
       if (!out.changed) return { ...out, etag: source?.blob.etag };
       try {
+        const version = meta?.etag || source?.blob.etag;
+        if ((source && !version) || (meta && !source))
+          throw Error("Missing storage version");
         const saved = await blob.put(name, seal(name, fs.readFileSync(file)), {
           access: "private",
           contentType: "application/octet-stream",
           addRandomSuffix: false,
           allowOverwrite: !!source,
-          ifMatch: source?.blob.etag,
+          ifMatch: version,
         });
         await dailyBackup(id, file);
         return { ...out, etag: saved.etag };
       } catch (error) {
+        if (attempt === 1)
+          console.warn(
+            "Snapshot conflict",
+            error.name,
+            !!source,
+            !!meta,
+            source?.blob.etag?.length,
+            meta?.etag?.length,
+            source?.blob.etag === meta?.etag,
+          );
         if (!(
           error instanceof blob.BlobPreconditionFailedError ||
           (!source && /already exists/i.test(error.message))
