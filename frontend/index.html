@@ -4,10 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Scan2Serve · QR ordering for restaurants</title>
+    <meta
+      name="description"
+      content="Give guests a QR menu, send table orders to your kitchen and track service from one restaurant workspace. Try the live demo."
+    />
+    <link rel="preload" href="assets/food-spread.png" as="image" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="css/brand.css" />
     <link rel="stylesheet" href="css/home.css" />
-    <meta name="theme-color" content="#101011" />
+    <meta name="theme-color" content="#123b30" />
   </head>
   <body>
     <header>
@@ -16,13 +21,13 @@
         <nav id="nav">
           <a href="#how">How it works</a><a href="#pricing">Pricing</a
           ><a href="#estimate">Calculator</a><a href="#faq">FAQ</a
-          ><a class="mobile" href="admin.html">Kitchen login</a
+          ><a href="admin.html">Kitchen login</a
           ><a class="mobile" href="owner.html">Owner login</a>
         </nav>
         <div class="actions">
-          <a class="login" href="owner.html">Sign in</a
+          <a class="login" href="owner.html">Owner login</a
           ><a class="btn" href="owner.html?action=register"
-            >Get started <span>→</span></a
+            >Get started <span>↗</span></a
           >
           <button
             class="mobile"
@@ -48,30 +53,30 @@
       <section class="hero">
         <div class="wrap hero-inner">
           <div class="pitch">
-            <small><i></i> QR ordering for restaurants</small>
+            <small>QR ordering for restaurants</small>
             <h1>Table ordering,<br /><em>made simple.</em></h1>
             <p>
-              Let guests scan, browse and order from their phones. Send every
-              order straight to your kitchen.
+              Guests scan, browse and order from their phones. Your kitchen gets
+              each ticket as soon as it’s placed.
             </p>
             <div class="actions">
               <a class="btn" href="owner.html?action=register"
                 >Set up your restaurant <span>→</span></a
               >
               <a
-                id="demo"
                 class="btn outline"
+                id="demo"
                 href="menu.html?restaurant=royalspice&amp;table=4"
                 ><svg
-                  viewBox="0 0 24 24"
                   width="19"
                   height="19"
+                  viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linejoin="round"
+                  stroke-width="1.7"
                 >
-                  <path d="M6 3l14 9-14 9z" /></svg
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M10 8l6 4-6 4z" fill="currentColor" /></svg
                 >Try live demo</a
               >
             </div>
@@ -79,56 +84,18 @@
               <span>No app download</span><span>No guest sign-up</span>
             </div>
           </div>
-          <div class="scene">
-            <div class="sun"></div>
-            <a
-              href="menu.html?restaurant=royalspice&amp;table=4"
-              aria-label="Open the guest demo menu"
-              class="phone"
-            >
-              <div class="screen" aria-hidden="true">
-                <div class="banner">
-                  <div class="time">9:41 <b>● ● ●</b></div>
-                  <div class="notch"></div>
-                  <strong>Table 04</strong>
-                  <h3>Olive Kitchen</h3>
-                </div>
-                <div class="mock">
-                  <div class="categories">
-                    <b>Popular</b> Mains　 Dessert　 Drinks
-                  </div>
-                  <h4>Popular picks</h4>
-                  <div class="item">
-                    <img alt="" src="assets/pasta.png" />
-                    <div>Truffle pasta<b>₹420</b></div>
-                  </div>
-                  <div class="item">
-                    <img alt="" src="assets/steak.png" />
-                    <div>Grilled steak<b>₹680</b></div>
-                  </div>
-                  <div class="item">
-                    <img alt="" src="assets/dessert.png" />
-                    <div>Chocolate tart<b>₹280</b></div>
-                  </div>
-                  <div class="checkout">View order (2)<span>₹700 →</span></div>
-                </div>
-              </div></a
-            >
-            <a class="tent" href="menu.html?restaurant=royalspice&amp;table=4"
-              ><strong>Table 04</strong>
-              <div id="qr"></div>
-              Scan to order</a
-            >
-            <div class="ticket" aria-hidden="true">
-              <div>✓</div>
-              <div><b>Order received</b><br />Table 04 · 2 items</div>
-            </div>
-          </div>
+          <a class="tent" href="menu.html?restaurant=royalspice&amp;table=4"
+            ><div id="qr"></div>
+            <div>
+              <small>Table 04</small><strong>Scan to try</strong
+              ><span>Open demo menu ↗</span>
+            </div></a
+          >
         </div>
       </section>
       <section id="how" class="wrap block">
         <small>How it works</small>
-        <h2>From scan to service.</h2>
+        <h2>From scan to service</h2>
         <div class="steps">
           <article>
             <small>01</small>
@@ -202,23 +169,26 @@
         </div>
       </section>
       <section id="pricing" class="block wrap">
-        <small>Monthly plans</small>
-        <h2>Choose your plan.</h2>
+        <small>Monthly pricing</small>
+        <h2>Plans for every dining room</h2>
         <div class="steps">
           <div>
             <small>Starter</small>
             <h3>₹0</h3>
-            One location, up to 5 tables
+            <p>Up to 5 tables</p>
+            <a class="btn" href="owner.html?action=register">Get started →</a>
           </div>
           <div>
             <small>Professional</small>
             <h3>₹999</h3>
-            Up to 30 tables
+            <p>Up to 30 tables</p>
+            <a class="btn" href="owner.html">View in owner console →</a>
           </div>
           <div>
             <small>Premium</small>
             <h3>₹1,999</h3>
-            Up to 50 tables
+            <p>Up to 50 tables</p>
+            <a class="btn" href="owner.html">View in owner console →</a>
           </div>
         </div>
       </section>
@@ -230,9 +200,9 @@
         </div>
         <form id="inputs">
           <label
-            >Tables <input type="number" min="1" max="500" value="12" /></label
+            >Tables <input type="number" min="1" max="50" value="12" /></label
           ><label
-            >Orders per table per day
+            >Daily orders per table
             <input type="number" min="0" max="100" value="4" /></label
           ><label
             >Average order (₹)
@@ -249,19 +219,23 @@
         </div>
       </section>
       <section class="wrap steps block" id="faq">
-        <h2>Common questions</h2>
+        <div>
+          <small>FAQ</small>
+          <h2>Common questions</h2>
+        </div>
         <div>
           <details>
             <summary>How do I print table codes?</summary>
             <p>
               Open Table QR Codes in the owner console and choose the number of
-              tables.
+              tables. Issue a fresh table code when each party sits down.
             </p>
           </details>
           <details>
             <summary>How do guests pay?</summary>
             <p>
-              Guests can pay at the counter or use Razorpay when the restaurant has enabled online payments.
+              Guests can pay at the counter or use Razorpay when the restaurant
+              has enabled online payments.
             </p>
           </details>
           <details>
@@ -279,7 +253,8 @@
       <div class="wrap bar">
         <a href="./" class="wordmark">Scan2Serve</a
         ><a href="owner.html">Owner console</a
-        ><a href="admin.html">Kitchen login</a><a href="policies.html">Privacy &amp; terms</a>
+        ><a href="admin.html">Kitchen login</a
+        ><a href="policies.html">Privacy &amp; terms</a>
       </div>
     </footer>
     <script src="js/qr.js"></script>
@@ -316,7 +291,7 @@
         text: document.querySelector("#demo").href,
         width: 192,
         height: 192,
-        colorDark: "#101011",
+        colorDark: "#123b30",
         correctLevel: QRCode.CorrectLevel.M,
       });
     </script>

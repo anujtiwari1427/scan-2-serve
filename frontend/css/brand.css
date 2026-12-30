@@ -5,13 +5,13 @@
   font-display: swap;
 }
 :root {
-  --orange: #ff713d;
-  --ember: #af370b;
-  --coal: #151515;
-  --night: #101011;
-  --fog: #f6f6f4;
-  --stroke: #e5e4e0;
-  --sub: #646462;
+  --accent: #daf69b;
+  --ember: #21684c;
+  --coal: #112f27;
+  --night: #102e26;
+  --fog: #f7f8f3;
+  --stroke: #dce3db;
+  --sub: #54685e;
   --face: Manrope, Arial, sans-serif;
 }
 body,
@@ -22,7 +22,7 @@ select {
   font-family: var(--face);
 }
 :focus-visible {
-  outline: 3px solid #e8581b;
+  outline: 3px solid #489b76;
   outline-offset: 4px;
 }
 .wordmark {
@@ -61,4 +61,28 @@ select {
     transition: none !important;
     animation: none !important;
   }
+}
+:root {
+  --pine: #153e33;
+  --leaf: #daf69b;
+  --paper: #fcfcf7;
+  --book: Georgia, "Times New Roman", serif;
+}
+html {
+  scroll-padding-top: 84px;
+}
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+::selection {
+  color: var(--pine);
+  background: var(--leaf);
 }

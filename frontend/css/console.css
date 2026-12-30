@@ -1,0 +1,326 @@
+body.bg-mesh {
+  --primary: var(--leaf);
+  --primary-light: var(--leaf);
+  --primary-dark: #c2ec84;
+  --primary-subtle: #dbf59318;
+  --primary-border: #dbf59344;
+  background: var(--fog);
+  --bg: #101c19;
+  --bg-card: #1d2c27;
+  --bg-secondary: #14241f;
+  --bg-elevated: #263832;
+  --bg-hover: #273c33;
+  --text-muted: #b3c7bf;
+}
+body.bg-mesh header.fixed {
+  background: var(--paper);
+  border-bottom: 1px solid var(--stroke);
+}
+body.bg-mesh header.fixed .wordmark,
+body.bg-mesh .admin-login-box .wordmark {
+  color: var(--coal);
+}
+body.bg-mesh :is(#authSection, .admin-login-screen) {
+  background: var(--fog);
+  color: var(--coal);
+  color-scheme: light;
+  align-items: center;
+}
+body.bg-mesh .signin-art h2 {
+  font: 400 56px/1.02 var(--book);
+  letter-spacing: -0.04em;
+}
+body.bg-mesh .signin-title {
+  color: var(--coal);
+  font: 400 46px/1.1 var(--book);
+  letter-spacing: -0.045em;
+  margin-bottom: 22px;
+}
+body.bg-mesh :is(#authSection, .admin-login-box) :is(input, textarea) {
+  color: var(--coal);
+  background: white;
+  border: 1px solid #cfdad1;
+  border-radius: 12px;
+}
+body.bg-mesh
+  :is(#authSection, .admin-login-box)
+  :is(
+    label,
+    .text-white,
+    .text-slate-400,
+    .text-slate-300,
+    .text-brand-400,
+    .google-divider,
+    .google-message
+  ) {
+  color: var(--sub);
+}
+body.bg-mesh #authSection .border-brand-500 {
+  color: var(--pine);
+  border-color: var(--pine);
+}
+body.bg-mesh #authSection .signin-title + div {
+  border-color: var(--stroke);
+}
+body.bg-mesh
+  :is(#authSection, .admin-login-box)
+  :is(.btn-primary, .demo-credentials-box button),
+body.bg-mesh #dashboardSection .btn-primary,
+body.bg-mesh #itemModal .btn-primary {
+  background: var(--pine);
+  color: white;
+  border-radius: 12px;
+  font-weight: 750;
+  min-height: 46px;
+}
+body.bg-mesh :is(#authSection, .admin-login-box) .demo-credentials-box {
+  border-color: var(--stroke);
+  padding-top: 16px;
+  margin-top: 18px;
+}
+body.bg-mesh :is(#authSection, .admin-login-box) .demo-credentials-box button {
+  color: var(--pine);
+  background: #e7efde;
+  border: 1px solid #d6e5ce;
+}
+body.bg-mesh :is(#authSection, .admin-login-box) .demo-credentials-box > div {
+  color: var(--sub);
+}
+body.bg-mesh :is(#authSection, .admin-login-box) button:hover {
+  filter: brightness(0.94);
+}
+#authSection details.ops {
+  background: none;
+  border: 0;
+  font-size: 14px;
+  padding: 0;
+  box-shadow: none;
+}
+#authSection:has(#registerForm[style*="block"]) details.ops {
+  display: none;
+}
+#authSection #google-panel,
+.admin-login-box #google-panel {
+  color: var(--sub);
+}
+body.bg-mesh :is(input, select, textarea):focus {
+  border-color: #317257 !important;
+  box-shadow: 0 0 0 3px #3172571c;
+}
+#logoutBtn {
+  border: 1px solid var(--stroke);
+  background: white;
+  color: var(--pine);
+  padding: 9px 16px;
+  font-size: 13px;
+}
+#dashboardSection .sidebar-link.active {
+  background: #e7f2db;
+  color: var(--pine);
+}
+#dashboardSection aside {
+  border-right: 1px solid var(--stroke);
+}
+#dashboardSection main section h2 {
+  letter-spacing: -0.04em;
+}
+#dashboardSection main section h2 + p {
+  margin-top: 6px;
+  font-size: 14px;
+}
+#dashboardSection label {
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#dashboardSection #brandDesc {
+  min-height: 98px;
+  resize: vertical;
+  line-height: 1.55;
+  padding: 12px;
+}
+#dashboardSection :is(input, textarea, select) {
+  border-radius: 10px;
+  min-height: 44px;
+}
+#dashboardSection .profile-sample {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  background:
+    linear-gradient(90deg, #102e26 15%, #102e26c9 56%, #102e2630),
+    url(../assets/hero.png) right 58% / cover;
+  border-radius: 18px;
+  min-height: 155px;
+  color: #fff;
+  padding: 28px;
+  overflow-wrap: anywhere;
+}
+#dashboardSection .profile-sample strong {
+  font: 400 38px/1.1 var(--book);
+  margin: 10px 0;
+}
+.profile-sample small {
+  color: var(--leaf);
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.11em;
+  font-weight: 800;
+}
+.profile-sample i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.profile-sample span {
+  font-size: 14px;
+  max-width: 480px;
+  line-height: 1.55;
+}
+body.bg-mesh .admin-layout {
+  background: var(--bg);
+  color-scheme: dark;
+}
+.admin-layout :is(.admin-sidebar, .admin-topbar, .kanban-col) {
+  background: var(--bg-secondary);
+}
+.admin-layout
+  :is(
+    .kpi-card,
+    .order-ticket,
+    .kds-stage-pill,
+    .topbar-search-input,
+    .mobile-menu-toggle
+  ) {
+  background: var(--bg-card);
+}
+.admin-layout
+  :is(
+    .sidebar-link.active,
+    .kds-stage-pill.active,
+    .audio-toggle-btn.active,
+    .audio-toggle-btn.enabled,
+    .kpi-icon-wrap.gold
+  ) {
+  background: #d9f59517;
+  color: var(--leaf);
+  border-color: #d9f59544;
+}
+.admin-layout :is(.live-clock, .sidebar-brand-tag, .audio-toggle-btn) {
+  color: var(--leaf);
+  border-color: #d9f59544;
+}
+.admin-layout .order-ticket.pending-highlight {
+  border-color: #efbd5c88;
+}
+.admin-layout .btn-primary {
+  background: var(--leaf);
+  color: var(--night);
+}
+.admin-layout .kds-stage-pills {
+  scrollbar-width: none;
+}
+.admin-layout .ops {
+  color-scheme: light;
+}
+.admin-layout .ops input {
+  color: var(--coal);
+}
+@media (max-width: 767px) {
+  body.bg-mesh .signin-title {
+    font-size: 38px;
+  }
+  #dashboardSection aside {
+    padding: 14px 16px;
+    gap: 8px;
+  }
+  #dashboardSection aside nav {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    max-width: 100%;
+  }
+  #dashboardSection aside nav button.sidebar-link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    width: auto;
+    padding: 10px 13px;
+    gap: 7px;
+  }
+  #dashboardSection aside > div:last-child {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding-top: 0;
+  }
+  #dashboardSection aside > div:last-child a {
+    margin: 0;
+  }
+  #dashboardSection main {
+    padding: 22px 16px;
+  }
+  #dashboardSection .profile-sample {
+    padding: 20px;
+  }
+  #dashboardSection .profile-sample strong {
+    font-size: 31px;
+  }
+  .admin-layout .kanban-col {
+    min-height: 220px;
+  }
+}
+#owner-view {
+  display: none;
+}
+#google-panel #google-message {
+  color: var(--sub);
+}
+.google-divider:before,
+.google-divider:after {
+  background: var(--stroke);
+}
+#google-link .btn-outline {
+  color: var(--pine);
+  border-color: var(--stroke);
+}
+.empty-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
+  padding: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  border: 1px dashed #ffffff25;
+  border-radius: 12px;
+}
+#dashboardSection .profile-sample span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 767px) {
+  #dashboardSection aside nav {
+    display: none;
+  }
+  #dashboardSection aside #owner-view {
+    display: block;
+    width: 100%;
+    background: #e7f2db;
+    border: 1px solid #d3e3c6;
+    color: var(--pine);
+    font-weight: 700;
+    padding: 10px 12px;
+  }
+  .admin-layout .kanban-col:has(.empty-stage) {
+    min-height: 0;
+  }
+  .empty-stage {
+    min-height: 48px;
+  }
+}

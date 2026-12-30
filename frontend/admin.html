@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="css/brand.css">
   <link rel="stylesheet" href="css/workspace.css">
-<link rel="stylesheet" href="css/business.css"></head>
+<link rel="stylesheet" href="css/business.css"><link rel="stylesheet" href="css/console.css"></head>
 <body class="bg-mesh">
 
   <!-- ═════════ LOGIN SCREEN ═════════ -->
@@ -23,7 +23,7 @@
 <div class="signin-art"><h2>Kitchen service</h2><p>See incoming orders, follow every table and keep guests updated.</p></div>
     <div class="admin-login-box">
       <a href="./" class="wordmark">Scan2Serve</a>
-      <h1 class="signin-title">Kitchen sign in</h1>
+      <h1 class="signin-title">Kitchen sign-in</h1>
       <form onsubmit="event.preventDefault();handleLogin()">
       <div id="login-error" class="admin-login-error">
         Check your restaurant ID and password.
@@ -143,7 +143,7 @@
           </div>
 
           <!-- Audio Chime Toggle -->
-          <button aria-label="Toggle order chime" class="audio-toggle-btn active" id="audio-toggle-btn" onclick="toggleAudioChime()">
+          <button aria-label="Toggle order chime" aria-pressed="true" class="audio-toggle-btn active" id="audio-toggle-btn" onclick="toggleAudioChime()">
             <span id="audio-icon">♪</span>
             <span class="hidden sm:inline" id="audio-label">Sound On</span>
           </button>
@@ -155,7 +155,7 @@
           </button>
 
           <!-- Search / Filter by Table -->
-          <input type="text" id="order-search-input" placeholder="Search Table #..." class="topbar-search-input"/>
+          <input type="text" id="order-search-input" aria-label="Search by table, guest or order" placeholder="Table, guest or order" class="topbar-search-input"/>
 
           <span role="status" id="connection"></span>
         </div>
@@ -201,7 +201,7 @@
               <div class="kpi-icon-wrap gold"><svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 4h12M6 9h12M8 4c9 0 9 10 0 10l7 7"/></svg></div>
               <div>
                 <div class="kpi-info-val text-yellow-400" id="kpi-revenue-val">₹0</div>
-                <div class="kpi-info-label">Order value today</div>
+                <div class="kpi-info-label">Collected today</div>
               </div>
             </div>
           </div>

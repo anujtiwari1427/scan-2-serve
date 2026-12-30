@@ -60,7 +60,7 @@ body.bg-mesh .btn {
   min-height: 43px;
 }
 body.bg-mesh .btn-primary {
-  background: var(--orange);
+  background: var(--accent);
   box-shadow: none;
   color: #141414;
   border: none;
@@ -179,7 +179,7 @@ body :is(#authSection, .admin-login-box) label {
   color: var(--primary-light);
 }
 #authSection .border-brand-500 {
-  border-color: var(--orange);
+  border-color: var(--accent);
 }
 body .demo-credentials-box {
   border: none;
@@ -320,7 +320,7 @@ body:has(#dashboardSection[style*="flex"]) {
 }
 #itemModal input[type="checkbox"] {
   min-height: 0;
-  accent-color: var(--orange);
+  accent-color: var(--accent);
 }
 #itemModal .modal-close {
   background: #eee;
@@ -415,7 +415,7 @@ body:has(#dashboardSection[style*="flex"]) {
   overflow-wrap: anywhere;
 }
 .ticket-item-check input[type="checkbox"] {
-  accent-color: var(--orange);
+  accent-color: var(--accent);
 }
 .ticket-notes-banner,
 .ticket-customer-name {

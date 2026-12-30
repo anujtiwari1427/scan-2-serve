@@ -45,7 +45,7 @@ const read = (k) => {
 const dish = (id) => dishes.find((i) => i.id === id);
 const image = (i) =>
   i.image
-    ? '<img loading="lazy" alt="" src="' +
+    ? '<img decoding="async" loading="lazy" alt="" src="' +
       esc(i.image) +
       "\" onerror=\"this.replaceWith(Object.assign(document.createElement('span'),{className:'placeholder',textContent:''}))\">"
     : '<span class="placeholder"></span>';
@@ -192,7 +192,7 @@ function openMenu() {
   cart = (read(cartKey()) || []).filter(
     (i) => dish(i.id) && !dish(i.id).outOfStock,
   );
-  content.innerHTML = `<div class="cover"><small>Table menu</small><h1>${esc(profile.name)}</h1><div id="last"></div></div>
+  content.innerHTML = `<div class="cover"><small>Table menu</small><h1>${esc(profile.name)}</h1><p>${esc(profile.description)}</p><div id="last"></div></div>
  <div class="filters"><div class="row"><input id="search" aria-label="Search dishes" placeholder="Search the menu" type="search">
  <select id="filter" aria-label="Filter dishes"><option value="">All dishes</option><option value="veg">Vegetarian</option><option value="nonveg">Non-veg</option><option value="popular">Popular</option><option value="chef">Chef’s picks</option><option value="spicy">Spicy</option></select></div>
  <div id="cats"><button data-key="" aria-pressed="true">All</button>${Object.entries(
@@ -214,6 +214,7 @@ function openMenu() {
   $("#cats").onclick = (e) => {
     if (!e.target.matches("button")) return;
     category = e.target.dataset.key;
+    e.target.scrollIntoView({ block: "nearest", inline: "center" });
     $("#cats")
       .querySelectorAll("button")
       .forEach((b) => b.setAttribute("aria-pressed", b === e.target));
@@ -253,7 +254,7 @@ function render() {
         (i.name + " " + (i.desc || "")).toLowerCase().includes(term),
     );
     if (!matches.length) continue;
-    html += `<h2>${esc(c.label)}</h2><div class="grid">${matches
+    html += `<h2>${esc(c.label)} <span>${matches.length}</span></h2><div class="grid">${matches
       .map(
         (i) => `<article class="dish" data-sold="${!!i.outOfStock}">
  <button class="detail" data-detail="${esc(i.id)}">${image(i)}<div><small>${labels(i)}</small><h3>${esc(i.name)}</h3><p>${esc(i.desc)}</p></div></button>
@@ -268,6 +269,7 @@ function render() {
     $("#reset").onclick = () => {
       $("#search").value = $("#filter").value = "";
       $("#cats button").click();
+      $("#search").focus({ preventScroll: true });
     };
   basket();
 }

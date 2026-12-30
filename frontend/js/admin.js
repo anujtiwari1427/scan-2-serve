@@ -131,6 +131,7 @@ function toggleAudioChime() {
   const icon = document.getElementById("audio-icon");
   const label = document.getElementById("audio-label");
 
+  btn.setAttribute("aria-pressed", String(soundEnabled));
   if (soundEnabled) {
     btn.classList.add("active");
     icon.textContent = "♪";
@@ -385,7 +386,12 @@ function filterKDSStage(stage) {
   const pills = ["all", "pending", "preparing", "ready", "served"];
   pills.forEach((p) => {
     const el = document.getElementById(`pill-stage-${p}`);
-    if (el) el.classList.toggle("active", p === stage);
+    if (el) {
+      el.classList.toggle("active", p === stage);
+      el.setAttribute("aria-pressed", String(p === stage));
+      if (p === stage)
+        el.scrollIntoView({ block: "nearest", inline: "center" });
+    }
   });
 
   const board = document.getElementById("kds-kanban-container");
@@ -468,12 +474,17 @@ function renderKDSBoard() {
   Object.keys(columns).forEach((status) => {
     const col = columns[status];
     if (col && col.children.length === 0) {
-      col.innerHTML = `
-        <div class="text-center py-16 text-slate-500 text-xs">
-          <div class="text-3xl mb-2 opacity-30">—</div>
-          No tickets in this stage
-        </div>
-      `;
+      const empty = document.createElement("div");
+      empty.className = "empty-stage";
+      empty.textContent = searchFilter
+        ? "No matching tickets"
+        : {
+            pending: "Waiting for new orders",
+            preparing: "No dishes in preparation",
+            ready: "Nothing waiting to be served",
+            served: "No completed tickets",
+          }[status];
+      col.replaceChildren(empty);
     }
   });
 }

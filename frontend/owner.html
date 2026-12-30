@@ -37,7 +37,7 @@
 <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="css/brand.css">
   <link rel="stylesheet" href="css/workspace.css">
-<link rel="stylesheet" href="css/business.css"></head>
+<link rel="stylesheet" href="css/business.css"><link rel="stylesheet" href="css/console.css"></head>
 <body class="bg-mesh font-body text-slate-200 antialiased selection:bg-brand-500 selection:text-black">
 
   <!-- Top bar -->
@@ -51,25 +51,25 @@
 
   <!-- Login/Register Card -->
   <div id="authSection" class="min-h-screen pt-24 pb-12 flex justify-center items-center px-4">
-    <div class="signin-art"><h2>Your restaurant,<br>your way.</h2><p>Manage your menu, update your details and print QR codes for every table.</p></div>
+    <div class="signin-art"><h2>Your restaurant,<br>at a glance.</h2><p>Manage your menu, update your details and print QR codes for every table.</p></div>
     <div class="w-full max-w-md glass-panel rounded-3xl p-8 shadow-2xl">
       <h1 class="signin-title">Owner console</h1><div class="flex justify-between border-b border-white/10 mb-6">
-        <button onclick="switchAuthTab('login')" id="loginTabBtn" class="flex-1 pb-3 text-center border-b-2 border-brand-500 text-brand-400 font-heading font-bold text-base">Sign In</button>
-        <button onclick="switchAuthTab('register')" id="registerTabBtn" class="flex-1 pb-3 text-center border-b-2 border-transparent text-slate-400 hover:text-white font-heading font-bold text-base">Register Restaurant</button>
+        <button onclick="switchAuthTab('login')" id="loginTabBtn" aria-pressed="true" class="flex-1 pb-3 text-center border-b-2 border-brand-500 text-brand-400 font-heading font-bold text-base">Sign in</button>
+        <button onclick="switchAuthTab('register')" id="registerTabBtn" aria-pressed="false" class="flex-1 pb-3 text-center border-b-2 border-transparent text-slate-400 hover:text-white font-heading font-bold text-base">Create account</button>
       </div>
 
       <!-- Login Form -->
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="space-y-4">
           <div>
-            <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant ID</label>
-            <input type="text" id="loginSlug"  placeholder="e.g. royalspice" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
+            <label for="loginSlug" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant ID</label>
+            <input type="text" id="loginSlug" autocomplete="username"  placeholder="e.g. royalspice" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
           <div>
-            <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Password</label>
-            <input type="password" id="loginPassword"  placeholder="••••••••" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
+            <label for="loginPassword" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Password</label>
+            <input type="password" id="loginPassword" autocomplete="current-password"  placeholder="••••••••" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
-          <button type="submit" class="w-full btn btn-primary flex items-center justify-center font-bold mt-2">Sign In to Console →</button>
+          <button type="submit" class="w-full btn btn-primary flex items-center justify-center font-bold mt-2">Sign in →</button>
         </div>
 
         <div class="demo-credentials-box mt-4 p-3 bg-white/[0.03] border border-white/5 rounded-xl text-center">
@@ -86,27 +86,27 @@
       <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;">
         <div class="space-y-4">
           <div>
-            <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant ID</label>
+            <label for="regSlug" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant ID</label>
             <input type="text" id="regSlug" placeholder="e.g. spicebazaar (letters/numbers only)" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
           <div>
-            <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant Name</label>
+            <label for="regName" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant Name</label>
             <input type="text" id="regName" placeholder="e.g. Spice Bazaar Lounge" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
           <div>
-            <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Tagline / Description</label>
+            <label for="regDesc" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Tagline / Description</label>
             <textarea id="regDesc" placeholder="Brief tagline or cuisine description..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-brand-500 text-sm h-16" style="resize:none;"></textarea>
           </div>
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Theme Accent Color</label>
+              <label for="regColor" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Theme Accent Color</label>
               <div class="flex items-center gap-2">
-                <input type="color" id="regColor" value="#ff713d" class="w-10 h-10 border border-white/10 rounded cursor-pointer bg-transparent"/>
+                <input type="color" id="regColor" value="#9bcc79" class="w-10 h-10 border border-white/10 rounded cursor-pointer bg-transparent"/>
                 <span class="text-xs text-slate-400 select-none">Accent</span>
               </div>
             </div>
             <div>
-              <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Password</label>
+              <label for="regPassword" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Password</label>
               <input type="password" id="regPassword" minlength="8" placeholder="At least 8 characters" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
             </div>
           </div>
@@ -136,7 +136,9 @@
         <p id="dashRestSlug" class="text-xs text-brand-400 font-mono font-bold">@royalspice</p>
       </div>
 
-      <nav class="space-y-1">
+      <select id="owner-view" aria-label="Owner workspace" onchange="showDashTab(this.value)">
+<option value="branding">Restaurant profile</option><option value="menu">Menu catalog</option><option value="tables">Table codes</option><option value="manage">Staff &amp; payments</option><option value="sales">Sales &amp; orders</option><option value="billing">Plans</option></select>
+<nav class="space-y-1">
         <button onclick="showDashTab('branding')" id="sidebar-branding" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl border-l-4 border-transparent hover:bg-white/5 transition-all text-xs font-semibold">
           <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h6m4 0h8M3 18h10m4 0h4M9 3h4v6H9zM13 15h4v6h-4z"/></svg> Profile
         </button>
@@ -176,18 +178,19 @@
       <section id="tab-branding" class="space-y-6" style="display:none;">
         <div>
           <h2 class="font-heading text-2xl font-bold text-white">Restaurant profile</h2>
-          <p class="text-xs text-slate-400">Update how your brand and colors appear to guests on their smartphones.</p>
+          <p class="text-xs text-slate-400">Preview your menu header and update your contact details.</p>
         </div>
 
+        <div class="profile-sample"><small><i></i>Guest preview</small><strong></strong><span></span></div>
         <div class="max-w-2xl glass-panel rounded-2xl p-6 space-y-4">
           <div>
-            <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant Name</label>
+            <label for="brandName" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant Name</label>
             <input type="text" id="brandName" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
 
           <div>
-            <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Description / Tagline</label>
-            <input type="text" id="brandDesc" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
+            <label for="brandDesc" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Description / Tagline</label>
+            <textarea id="brandDesc" class="w-full" maxlength="1500" rows="3"></textarea>
             <label class="block text-xs mt-4">Reservation phone<input class="form-input" id="phone" type="tel" maxlength="22"></label>
             <label class="block text-xs mt-4">Opening hours<input class="form-input" id="hours" maxlength="160"></label>
             <label class="block text-xs mt-4">Address<input class="form-input" id="address" maxlength="300"></label>
@@ -195,14 +198,14 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Brand Accent Color</label>
+              <label for="brandColor" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Brand Accent Color</label>
               <div class="flex items-center gap-3">
                 <input type="color" id="brandColor" class="w-12 h-12 border border-white/10 rounded-lg cursor-pointer bg-transparent"/>
                 <span class="text-xs text-slate-300 font-mono uppercase font-bold" id="brandColorHex">#10B981</span>
               </div>
             </div>
             <div>
-              <label class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Logo URL</label>
+              <label for="brandLogo" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Logo URL</label>
               <input type="text" id="brandLogo" placeholder="assets/logo.png" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
             </div>
           </div>
@@ -378,6 +381,7 @@
     });
 
     function switchAuthTab(mode) {
+      document.getElementById('loginTabBtn').setAttribute('aria-pressed',mode==='login');document.getElementById('registerTabBtn').setAttribute('aria-pressed',mode!=='login');
       const loginBtn = document.getElementById('loginTabBtn');
       const regBtn = document.getElementById('registerTabBtn');
       const loginForm = document.getElementById('loginForm');
@@ -463,6 +467,13 @@
       } catch (e) {}
     }
 
+    function previewProfile(){
+      const sample=document.querySelector('.profile-sample')
+      sample.querySelector('strong').textContent=document.getElementById('brandName').value||'Restaurant name'
+      sample.querySelector('span').textContent=document.getElementById('brandDesc').value
+      sample.querySelector('i').style.background=document.getElementById('brandColor').value
+    }
+    document.getElementById('tab-branding').addEventListener('input',previewProfile)
     function loadDashboardUI(profile) {
       document.getElementById('authSection').style.display = 'none';
       document.getElementById('dashboardSection').style.display = 'flex';
@@ -475,8 +486,8 @@
       document.getElementById('brandName').value = profile.name;
       document.getElementById('brandDesc').value = profile.description || '';
       for(const key of ['phone','hours','address'])document.getElementById(key).value=profile[key]||''
-      document.getElementById('brandColor').value = profile.themeColor || '#ff713d';
-      document.getElementById('brandColorHex').textContent = (profile.themeColor || '#ff713d').toUpperCase();
+      document.getElementById('brandColor').value = profile.themeColor || '#9bcc79';
+      document.getElementById('brandColorHex').textContent = (profile.themeColor || '#9bcc79').toUpperCase();
       document.getElementById('brandLogo').value = profile.logo || 'assets/logo.png';
 
       // Links
@@ -484,7 +495,7 @@
       document.getElementById('menuBtn').href = `menu.html?table=1&restaurant=${profile.id}`;
       document.getElementById('dashboardBtn').href = `admin.html?role=owner&restaurant=${profile.id}`;
 
-      showDashTab('branding');
+      previewProfile();showDashTab('branding');
       renderMenuCatalog();
     }
 
@@ -503,6 +514,7 @@
       });
       document.querySelectorAll('#dashboardSection nav button').forEach(b=>b.setAttribute('aria-pressed',b.id==='sidebar-'+tabId))
       if (['billing','sales'].includes(tabId))window.openBusiness(tabId);
+      document.getElementById('owner-view').value=tabId
       if (tabId === 'tables') renderOwnerTablesGrid();
       if(tabId==='manage')loadSettings('manage')
     }
