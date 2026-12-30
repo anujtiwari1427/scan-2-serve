@@ -1,10 +1,22 @@
 # Scan2Serve
 
-QR menus, kitchen tickets, table service and optional Razorpay Checkout.
+QR menus, pickup numbers, live kitchen tickets and table service for canteens, cafés and restaurants.
+
+[College canteen demo](https://scan-2-serve.vercel.app/menu.html?restaurant=campusbites) · [Café demo](https://scan-2-serve.vercel.app/menu.html?restaurant=coffeebreak) · [Restaurant demo](https://scan-2-serve.vercel.app/menu.html?restaurant=royalspice&table=4)
+
+## Open your first pickup shift
+
+1. [Create a venue](https://scan-2-serve.vercel.app/owner.html?action=register&venue=canteen) and choose College canteen or Café. Keep the venue ID for login. Use a private account for real orders. The public menus are for testing only.
+2. In **Menu catalog**, edit the starter items, prices and descriptions. Remove items you do not sell. Check dietary details with the kitchen. Canteen and café menus use listed prices by default. Confirm the tax treatment in **Venue profile** before launch.
+3. In **Staff & payments**, add staff accounts. In the profile, optionally set a public WhatsApp number including the country code. Otherwise guests can choose a recipient. The guest previews their receipt and opens WhatsApp to send it themselves. Messages do not create orders or confirm payment.
+4. Choose **Pickup counter** on mobile or **Order codes** on desktop. Select **Open counter**, then **Display QR**. Keep this screen on a supervised device. The QR includes a shared service code and expires after three hours or ten incorrect attempts. Anyone with a copy can order during that window. Replace it if shared outside the venue. Opening a new session invalidates the previous QR.
+5. Staff sign in at [Kitchen](https://scan-2-serve.vercel.app/admin.html), prepare tickets and call the pickup number. Confirm payment before handoff. Record cash under **Sales** and select **Mark collected** in the kitchen. Close the counter after service. Existing tickets remain available.
+
+Switching service modes keeps the menu, pricing and order history, and closes existing service codes.
 
 ## Restaurant setup
 
-1. [Create a restaurant](https://scan-2-serve.vercel.app/owner.html?action=register). The owner uses a restaurant ID and password. Replace the starter menu and check pricing, GST, photos and dietary information before service.
+1. [Create a restaurant](https://scan-2-serve.vercel.app/owner.html?action=register&venue=restaurant). The owner uses a restaurant ID and password. Replace the starter menu and check pricing, GST, photos and dietary information before service.
 2. Open **Staff & payments**. Give each kitchen worker an individual staff ID and password. Share the restaurant ID and [kitchen login](https://scan-2-serve.vercel.app/admin.html). Staff can update stock, service calls and order stages. Owners can reset credentials or revoke access. Both actions expire that user’s kitchen sessions. Owner and kitchen sessions use separate cookies.
 3. Open **Table codes** on the production domain and print the QR codes. A code links to a restaurant and table. It does not prove physical presence.
 4. Orders placed for counter payment appear immediately. Guests should keep receipt links private. Server-sent events update the kitchen and receipts, with periodic revalidation across instances and polling if the connection drops.
@@ -15,7 +27,7 @@ Public samples royalspice and loiseaunoir use shared demo access. They cannot co
 
 Use a separate account for each restaurant. Set automatic payment capture in Razorpay. In the owner console, open **Staff & payments → Connect or update Razorpay**. Copy the webhook URL into the corresponding Razorpay dashboard mode and enable payment.captured and order.paid. Set a long random webhook secret. Enter the same secret, key ID and key secret in the owner form. Keys are checked against the Orders API. The webhook must be configured separately.
 
-Use test credentials first and verify a full order and webhook delivery. Test tickets are marked as test payments. For real payments, enable an activated live account and live webhook, disable test checkout and connect the live keys. Avoid changing credentials with payments outstanding. The server creates INR orders in paise and checks callback signatures and captured payment details or signed webhook events. Unconfirmed payments never appear as kitchen tickets. Reconcile any provider disputes, refunds or missing callbacks in Razorpay. The app assumes 5% GST and adds no service fee. Confirm local tax settings before use.
+Use test credentials first and verify a full order and webhook delivery. Test tickets are marked as test payments. For real payments, enable an activated live account and live webhook, disable test checkout and connect the live keys. Avoid changing credentials with payments outstanding. The server creates INR orders in paise and checks callback signatures and captured payment details or signed webhook events. Unconfirmed payments never appear as kitchen tickets. Reconcile any provider disputes, refunds or missing callbacks in Razorpay. Restaurant profiles default to 5% GST. Verify the venue setting. There is no service fee. Confirm local tax settings before use.
 
 ## Run and test
 
@@ -30,7 +42,7 @@ Without DATABASE_URL, each restaurant has a SQLite database. Serverless workers 
 ## Operating a shift
 
 - In **Table codes** or the kitchen floor plan, select the table and issue a code. Give the eight digits only to seated diners. Printed QR codes stay the same. Issue a fresh code for every party and close it when they leave. A code expires after three hours or ten failed attempts. This is a shared bearer code, so a guest can still share it remotely. Existing tickets and payment links survive closure.
-- In **Sales**, set the date range and refresh. Record cash only after collection. Print the numbered invoice or save as PDF in the browser. The CSV uses order dates in India. Totals include captured online payments and confirmed cash, exclude test transactions and deduct processed refunds against the original order. They are operational reports, not settlement statements. Check the fixed 5% tax assumption and invoice format with each merchant before going live.
+- In **Sales**, set the date range and refresh. Record cash only after collection. Print the numbered invoice or save as PDF in the browser. The CSV uses order dates in India. Totals include captured online payments and confirmed cash, exclude test transactions and deduct processed refunds against the original order. They are operational reports, not settlement statements. Check the selected tax rate and invoice format with each merchant before going live.
 - Cancellation removes an active ticket from the kitchen. A separate owner confirmation issues a full online refund or records returned cash for cancelled or served orders. Enable refund.created, refund.processed and refund.failed in the restaurant webhook. The app records a request before contacting the provider. After a timeout or failed refund, reconcile the payment in Razorpay before taking further action. Partial and external adjustments need manual reconciliation.
 - In **Staff & payments**, generate a one-use recovery code and store it offline. On the sign-in page, use **Recover owner account**. Reset signs everyone out and unlinks the owner's Google identity. Without a saved code use a previously linked Google account. Owners can reset staff credentials.
 

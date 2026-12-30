@@ -51,7 +51,7 @@
 
   <!-- Login/Register Card -->
   <div id="authSection" class="min-h-screen pt-24 pb-12 flex justify-center items-center px-4">
-    <div class="signin-art"><h2>Your restaurant,<br>at a glance.</h2><p>Manage your menu, update your details and print QR codes for every table.</p></div>
+    <div class="signin-art"><h2>Your menu,<br>your counter.</h2><p>Set prices, open the counter and follow sales in one place.</p></div>
     <div class="w-full max-w-md glass-panel rounded-3xl p-8 shadow-2xl">
       <h1 class="signin-title">Owner console</h1><div class="flex justify-between border-b border-white/10 mb-6">
         <button onclick="switchAuthTab('login')" id="loginTabBtn" aria-pressed="true" class="flex-1 pb-3 text-center border-b-2 border-brand-500 text-brand-400 font-heading font-bold text-base">Sign in</button>
@@ -62,7 +62,7 @@
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="space-y-4">
           <div>
-            <label for="loginSlug" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant ID</label>
+            <label for="loginSlug" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Venue ID</label>
             <input type="text" id="loginSlug" autocomplete="username"  placeholder="e.g. royalspice" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
           <div>
@@ -81,36 +81,26 @@
       </form>
 
 <details class="ops"><summary>Recover owner account</summary>
-<form id="reset-owner"><label>Restaurant ID<input required name="id"></label><label>One-time recovery code<input required name="code" autocomplete="off"></label><label>New password<input type="password" minlength="8" autocomplete="new-password" name="password" required></label><button>Reset password</button><output></output></form></details>
+<form id="reset-owner"><label>Venue ID<input required name="id"></label><label>One-time recovery code<input required name="code" autocomplete="off"></label><label>New password<input type="password" minlength="8" autocomplete="new-password" name="password" required></label><button>Reset password</button><output></output></form></details>
       <!-- Register Form -->
       <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;">
-        <div class="space-y-4">
+        <div class="space-y-4"><label class="block">Venue type<select id="regVenue" class="form-input"><option value="canteen">College canteen · Pickup</option><option value="cafe">Café · Pickup</option><option value="restaurant">Restaurant · Tables</option></select></label><p class="hint">Start with an editable sample menu. Review prices and ingredients before opening.</p>
           <div>
-            <label for="regSlug" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant ID</label>
-            <input type="text" id="regSlug" placeholder="e.g. spicebazaar (letters/numbers only)" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
+            <label for="regSlug" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Venue ID</label>
+            <input type="text" id="regSlug" maxlength="64" pattern="[a-zA-Z0-9_\-]+" title="Letters, numbers, underscores or hyphens" placeholder="e.g. campuscorner" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
           <div>
-            <label for="regName" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant Name</label>
-            <input type="text" id="regName" placeholder="e.g. Spice Bazaar Lounge" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
+            <label for="regName" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Venue name</label>
+            <input type="text" id="regName" placeholder="e.g. Campus Corner" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
+          <input type="hidden" id="regDesc" value=""><input type="hidden" id="regColor" value="#e86532">
           <div>
-            <label for="regDesc" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Tagline / Description</label>
-            <textarea id="regDesc" placeholder="Brief tagline or cuisine description..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-brand-500 text-sm h-16" style="resize:none;"></textarea>
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label for="regColor" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Theme Accent Color</label>
-              <div class="flex items-center gap-2">
-                <input type="color" id="regColor" value="#9bcc79" class="w-10 h-10 border border-white/10 rounded cursor-pointer bg-transparent"/>
-                <span class="text-xs text-slate-400 select-none">Accent</span>
-              </div>
-            </div>
             <div>
               <label for="regPassword" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Password</label>
               <input type="password" id="regPassword" minlength="8" placeholder="At least 8 characters" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
             </div>
           </div>
-          <button type="submit" class="w-full btn btn-primary flex items-center justify-center font-bold mt-2">Create Restaurant Profile</button>
+          <button type="submit" class="w-full btn btn-primary flex items-center justify-center font-bold mt-2">Create workspace</button>
         </div>
       </form>
       <section id="google-panel" hidden aria-label="Google account">
@@ -137,7 +127,7 @@
       </div>
 
       <select id="owner-view" aria-label="Owner workspace" onchange="showDashTab(this.value)">
-<option value="branding">Restaurant profile</option><option value="menu">Menu catalog</option><option value="tables">Table codes</option><option value="manage">Staff &amp; payments</option><option value="sales">Sales &amp; orders</option><option value="billing">Plans</option></select>
+<option value="branding">Venue profile</option><option value="menu">Menu catalog</option><option value="tables">Order codes</option><option value="manage">Staff &amp; payments</option><option value="sales">Sales &amp; orders</option><option value="billing">Plans</option></select>
 <nav class="space-y-1">
         <button onclick="showDashTab('branding')" id="sidebar-branding" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl border-l-4 border-transparent hover:bg-white/5 transition-all text-xs font-semibold">
           <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h6m4 0h8M3 18h10m4 0h4M9 3h4v6H9zM13 15h4v6h-4z"/></svg> Profile
@@ -146,7 +136,7 @@
           <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 17h20M4 17a8 8 0 1 1 16 0M12 9V6m-2 0h4M4 21h16"/></svg> Menu catalog
         </button>
         <button onclick="showDashTab('tables')" id="sidebar-tables" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl border-l-4 border-transparent hover:bg-white/5 transition-all text-xs font-semibold">
-          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Table codes
+          <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Order codes
         </button>
         <button onclick="showDashTab('manage')" id="sidebar-manage" class="sidebar-link w-full text-left flex items-center gap-3 px-4 py-2.5">
           <svg class="line-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="7" r="4"/><path d="M2 21v-2a8 6 0 0116 0v2M19 5v6m-3-3h6"/></svg>
@@ -177,21 +167,25 @@
       <!-- TAB 1: Branding -->
       <section id="tab-branding" class="space-y-6" style="display:none;">
         <div>
-          <h2 class="font-heading text-2xl font-bold text-white">Restaurant profile</h2>
+          <h2 class="font-heading text-2xl font-bold text-white">Venue profile</h2>
           <p class="text-xs text-slate-400">Preview your menu header and update your contact details.</p>
         </div>
 
+        <div id="counter-guide"><b>Open for pickup</b><p>Check your menu and prices, then start a counter session. Display the QR where students order.</p><button onclick="showDashTab('menu')">Edit menu</button> <button onclick="showDashTab('tables')">Counter QR →</button></div>
         <div class="profile-sample"><small><i></i>Guest preview</small><strong></strong><span></span></div>
         <div class="max-w-2xl glass-panel rounded-2xl p-6 space-y-4">
           <div>
-            <label for="brandName" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Restaurant Name</label>
+            <label class="block">Service mode<select id="venue" class="form-input"><option value="canteen">College canteen · Pickup</option><option value="cafe">Café · Pickup</option><option value="restaurant">Restaurant · Tables</option></select></label><p class="hint">Changing service mode keeps your menu and prices.</p>
+<label class="block">Prices<select id="taxRate" class="form-input"><option value="0">Use menu prices as listed</option><option value="5">Add 5% GST</option></select></label>
+<label class="block">WhatsApp number (optional)<input id="whatsapp" type="tel" class="form-input" maxlength="18" placeholder="Country code and number"></label><p class="hint">Use a public business number. Leave blank so guests can choose a contact.</p>
+<label for="brandName" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Venue name</label>
             <input type="text" id="brandName" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 text-sm"/>
           </div>
 
           <div>
             <label for="brandDesc" class="block text-xs font-mono font-bold text-slate-400 uppercase mb-1">Description / Tagline</label>
             <textarea id="brandDesc" class="w-full" maxlength="1500" rows="3"></textarea>
-            <label class="block text-xs mt-4">Reservation phone<input class="form-input" id="phone" type="tel" maxlength="22"></label>
+            <label class="block text-xs mt-4">Contact phone<input class="form-input" id="phone" type="tel" maxlength="22"></label>
             <label class="block text-xs mt-4">Opening hours<input class="form-input" id="hours" maxlength="160"></label>
             <label class="block text-xs mt-4">Address<input class="form-input" id="address" maxlength="300"></label>
           </div>
@@ -242,9 +236,9 @@
             <p class="text-xs text-slate-400">Generate and print customer QR codes for your dining room.</p>
           </div>
           <div class="flex items-center gap-2">
-            <input type="number" id="tableCountInput" min="1" max="50" value="20" class="w-20 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-brand-500 text-sm font-mono"/>
+            <input type="number" id="tableCountInput" min="1" max="50" value="1" class="w-20 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-brand-500 text-sm font-mono"/>
             <button onclick="updateTableCount()" class="btn btn-sm btn-primary">Generate</button>
-            <button onclick="window.print()" class="btn btn-sm">Print</button>
+            <button id="print-codes" onclick="window.print()" class="btn btn-sm">Print</button>
           </div>
         </div>
 
@@ -352,7 +346,7 @@
           <label class="form-label">Image URL / Path</label>
           <input type="text" id="modalItemImg" placeholder="https://images.unsplash.com/... or assets/food-spread.png" class="form-input"/>
         </div>
-        <button type="submit" class="w-full btn btn-primary mt-2">Save Dish to Catalog</button>
+        <button type="submit" class="w-full btn btn-primary mt-2">Save item</button>
       </form>
     </div>
   </div>
@@ -367,6 +361,8 @@
     let activeRestaurant = null;
     
     document.addEventListener('DOMContentLoaded', () => {
+      const venue=new URLSearchParams(location.search).get('venue')
+      if(['restaurant','cafe','canteen'].includes(venue))document.getElementById('regVenue').value=venue
       const savedSlug = localStorage.getItem('scan2serve_owner_slug');
       if(new URLSearchParams(location.search).get('action')==='register') switchAuthTab('register'); else if (savedSlug) {
         loadOwnerDashboard(savedSlug);
@@ -441,7 +437,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            id, name, description, themeColor, password, menu: MENU_DATA
+            id, name, description, themeColor, password, venue:document.getElementById("regVenue").value
           })
         });
 
@@ -482,12 +478,14 @@
       document.getElementById('dashRestName').textContent = profile.name;
       document.getElementById('dashRestSlug').textContent = `@${profile.id}`;
 
+      for(const key of ['venue','whatsapp','taxRate'])document.getElementById(key).value=profile[key]??''
+      window.setupService(profile)
       // Populate branding form
       document.getElementById('brandName').value = profile.name;
       document.getElementById('brandDesc').value = profile.description || '';
       for(const key of ['phone','hours','address'])document.getElementById(key).value=profile[key]||''
-      document.getElementById('brandColor').value = profile.themeColor || '#9bcc79';
-      document.getElementById('brandColorHex').textContent = (profile.themeColor || '#9bcc79').toUpperCase();
+      document.getElementById('brandColor').value = profile.themeColor || '#e86532';
+      document.getElementById('brandColorHex').textContent = (profile.themeColor || '#e86532').toUpperCase();
       document.getElementById('brandLogo').value = profile.logo || 'assets/logo.png';
 
       // Links
@@ -506,6 +504,7 @@
     }
 
     function showDashTab(tabId) {
+      window.scrollTo(0,0);document.querySelector('#dashboardSection main').scrollTop=0;
       ['branding', 'menu', 'tables', 'billing','manage','sales'].forEach(t => {
         const section = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`sidebar-${t}`);
@@ -521,6 +520,9 @@
 
     async function saveBranding() {
       if (!activeRestaurant) return;
+      const whatsapp=document.getElementById("whatsapp").value.replace(/[ +()-]/g,'')
+      if(whatsapp&&!/^[1-9][0-9]{7,14}$/.test(whatsapp))return showToast("Include the country code and number","error")
+      Object.assign(activeRestaurant,{whatsapp,venue:document.getElementById('venue').value,taxRate:Number(document.getElementById('taxRate').value)})
       activeRestaurant.name = document.getElementById('brandName').value.trim();
       for(const key of ['phone','hours','address'])activeRestaurant[key]=document.getElementById(key).value.trim()
       activeRestaurant.description = document.getElementById('brandDesc').value.trim();
@@ -534,7 +536,9 @@
           body: JSON.stringify(activeRestaurant)
         });
         if(!result.ok){await loadOwnerDashboard(activeRestaurant.id);throw new Error()}
-        showToast('Branding updated successfully!', 'success');
+        activeRestaurant=await result.json()
+        window.setupService(activeRestaurant)
+        showToast('Profile saved', 'success');
         document.getElementById('dashRestName').textContent = activeRestaurant.name;
       } catch (e) {
         showToast('Error saving branding', 'error');
@@ -567,7 +571,8 @@
                   </div>
                   <div class="flex items-center gap-4">
                     <span class="font-mono font-bold text-brand-400 text-xs">₹${item.price}</span>
-                    <button onclick="deleteMenuItem('${catKey}', '${item.id}')" class="text-xs text-red-400 hover:text-red-300">✕</button>
+                    <button class="edit-item" onclick="openAddItemModal('${catKey}','${item.id}')">Edit</button>
+                    <button aria-label="Remove dish" onclick="deleteMenuItem('${catKey}', '${item.id}')" class="text-xs text-red-400 hover:text-red-300">✕</button>
                   </div>
                 </div>
               `).join('')}
@@ -579,7 +584,19 @@
       container.innerHTML = html;
     }
 
-    function openAddItemModal() {
+    let editing
+    function openAddItemModal(key,id) {
+      const item=activeRestaurant.menu[key]?.items.find(i=>i.id===id)
+      editing=item?{key,item}:null
+      document.querySelector('#itemModal form').reset()
+      document.getElementById('modalTitle').textContent=item?'Edit menu item':'Add menu item'
+      const select=document.getElementById('modalItemCategory')
+      select.replaceChildren(...Object.entries(activeRestaurant.menu).map(([key,cat])=>new Option(cat.label,key)))
+      if(item){
+        select.value=key
+        for (const [target,field] of Object.entries({Name:'name',Price:'price',Desc:'desc',Img:'image'}))document.getElementById('modalItem'+target).value=item[field]??''
+        for(const tag of ['Veg','NonVeg','Popular','Spicy'])document.getElementById('badge'+tag).checked=item.badges?.includes(tag.toLowerCase())||false
+      }
       document.getElementById('itemModal').classList.add('active');
     }
 
@@ -593,7 +610,7 @@
       const name = document.getElementById('modalItemName').value.trim();
       const desc = document.getElementById('modalItemDesc').value.trim();
       const price = Number(document.getElementById('modalItemPrice').value);
-      const img = document.getElementById('modalItemImg').value.trim() || 'assets/food-spread.png';
+      const img = document.getElementById('modalItemImg').value.trim();
 
       const badges = [];
       if (document.getElementById('badgeVeg').checked) badges.push('veg');
@@ -605,16 +622,13 @@
       if (!activeRestaurant.menu) activeRestaurant.menu = MENU_DATA;
       if (!activeRestaurant.menu[catKey]) activeRestaurant.menu[catKey] = { label: catKey, items: [] };
 
-      activeRestaurant.menu[catKey].items.push({
-        id: `custom_${Date.now()}`,
-        name,
-        desc,
-        price,
-        image: img,
-        badges,
-        allergens: []
-      });
-
+      const old=editing?.item
+      const updated={...old,id:old?.id||'custom_'+crypto.randomUUID(), name,desc,price,image:img,badges:[...badges,...(old?.badges||[]).filter(t=>!['veg','nonveg','popular','spicy'].includes(t))]}
+      if(old&&editing.key===catKey)Object.assign(old,updated)
+      else{
+        if(old)activeRestaurant.menu[editing.key].items=activeRestaurant.menu[editing.key].items.filter(x=>x.id!==old.id)
+        activeRestaurant.menu[catKey].items.push(updated)
+      }
       try {
         const result=await fetch('/api/restaurants', {
           method: 'POST',
@@ -624,7 +638,7 @@
         if(!result.ok){await loadOwnerDashboard(activeRestaurant.id);throw new Error()}
         closeItemModal();
         renderMenuCatalog();
-        showToast('Dish added to menu catalog!', 'success');
+        showToast('Menu item saved', 'success');
       } catch (e) {
         showToast('Failed to save dish', 'error');
       }
@@ -646,6 +660,10 @@
     }
 
     function renderOwnerTablesGrid() {
+      if(activeRestaurant.venue!=='restaurant'){
+       document.getElementById('tablesGrid').replaceChildren()
+       return
+      }
       const count = Math.min(50,Math.max(1,Number(document.getElementById('tableCountInput')?.value || 12)));
       const grid = document.getElementById('tablesGrid');
       if (!grid || !activeRestaurant) return;
@@ -665,20 +683,22 @@
       }
       grid.innerHTML = html;
 
-      // Render QRs
-      setTimeout(() => {
-        for (let i = 1; i <= count; i++) {
-          const el = document.getElementById(`owner-qr-box-${i}`);
-          if (el) {
-            el.innerHTML = '';
-            new QRCode(el, {
-              text: `${window.location.origin}/menu.html?table=${i}&restaurant=${activeRestaurant.id}`,
-              width: 180,
-              height: 180
-            });
-          }
-        }
-      }, 50);
+      // Yield between canvases so navigation is still responsive on phones.
+      const print=document.getElementById('print-codes')
+      print.disabled=true
+      const first=grid.firstElementChild
+      let i=1
+      function drawNext(){
+        if(grid.firstElementChild!==first||document.getElementById('tab-tables').style.display==='none')return
+        const el=document.getElementById('owner-qr-box-'+i)
+        if(!el)return
+        new QRCode(el,{text:el.nextElementSibling.href,width:180,height:180})
+        i++
+        print.textContent=i<=count?'Preparing '+(i-1)+'/'+count:'Print'
+        if(i<=count)requestAnimationFrame(drawNext)
+        else print.disabled=false
+      }
+      requestAnimationFrame(drawNext)
     }
 
     function updateTableCount() {

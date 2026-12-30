@@ -29,6 +29,11 @@ let profile,
   cart = [],
   pending = false,
   timer;
+const pickup = () => table === "pickup";
+const locationName = (order) =>
+  order.pickup
+    ? "Pickup #" + String(order.invoice).padStart(3, "0")
+    : "Table " + order.table;
 const cartKey = () => JSON.stringify([restaurant, table]);
 const store = (k, v) => {
   try {
@@ -110,8 +115,11 @@ function tools() {
         (table ? "Table " + table : "Select table") +
         " ▾</button>"
       : "") + '<button id="service">Get help</button>';
+  if (pickup())
+    $("#tools").innerHTML = '<span class="pick-label">Counter pickup</span>';
   if ($("#table")) $("#table").onclick = () => selectTable();
-  $("#service").onclick = () => (table ? service() : selectTable(service));
+  if ($("#service"))
+    $("#service").onclick = () => (table ? service() : selectTable(service));
   if ($("#last"))
     $("#last").innerHTML = last
       ? '<a href="' + url("order-status", last) + '">Track last order →</a>'
@@ -119,7 +127,9 @@ function tools() {
 }
 function codeField() {
   return profile.requiresCode
-    ? '<label>Table code from staff<input id="seat-code" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="8 digits" value="' +
+    ? "<label>" +
+        (pickup() ? "Counter code" : "Table code from staff") +
+        '<input id="seat-code" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="8 digits" value="' +
         esc(read("seat" + cartKey())) +
         '"></label>'
     : "";
@@ -189,10 +199,11 @@ function overview() {
     '</div></div><div class="photo"><img alt="Dining room" src="assets/hero.png"></div></section>';
 }
 function openMenu() {
+  const closed = pickup() && profile.counterOpen === false;
   cart = (read(cartKey()) || []).filter(
     (i) => dish(i.id) && !dish(i.id).outOfStock,
   );
-  content.innerHTML = `<div class="cover"><small>Table menu</small><h1>${esc(profile.name)}</h1><p>${esc(profile.description)}</p><div id="last"></div></div>
+  content.innerHTML = `<div class="cover"><small>${pickup() ? (profile.venue === "cafe" ? "Café menu" : "Canteen menu") : "Table menu"}</small><h1>${esc(profile.name)}</h1><p>${esc(profile.description)}</p><div id="last"></div>${pickup() ? '<img src="assets/runner.svg" alt="">' : ""}</div>${!profile.requiresCode ? '<aside class="sample-note">Demo only · No food will be prepared. Use sample details.</aside>' : ""}
  <div class="filters"><div class="row"><input id="search" aria-label="Search dishes" placeholder="Search the menu" type="search">
  <select id="filter" aria-label="Filter dishes"><option value="">All dishes</option><option value="veg">Vegetarian</option><option value="nonveg">Non-veg</option><option value="popular">Popular</option><option value="chef">Chef’s picks</option><option value="spicy">Spicy</option></select></div>
  <div id="cats"><button data-key="" aria-pressed="true">All</button>${Object.entries(
@@ -203,7 +214,7 @@ function openMenu() {
        '<button data-key="' + esc(key) + '">' + esc(c.label) + "</button>",
    )
    .join("")}</div></div>
- <section id="results"></section><button class="btn" id="basket" hidden></button>`;
+ ${closed ? '<p class="closed">Pickup is closed. You can browse the menu until staff open the counter.</p>' : ""}<section id="results"></section><button class="btn" id="basket" hidden></button>`;
   tools();
   $("#search").oninput = () => {
     render();
@@ -238,6 +249,7 @@ const labels = (i) =>
     .filter(Boolean)
     .join(" · ");
 function stepper(i) {
+  if (pickup() && profile.counterOpen === false) return "<b>Closed</b>";
   const qty = cart.find((c) => c.id === i.id)?.qty || 0;
   if (i.outOfStock) return "<b>Sold out</b>";
   return `<div class="step" data-id="${esc(i.id)}">${qty ? `<button aria-label="Remove one" data-change="-1">−</button><b>${qty}</b>` : ""}<button aria-label="Add ${esc(i.name)}" data-change="1" ${qty >= 99 ? "disabled" : ""}>${qty ? "+" : "Add +"}</button></div>`;
@@ -275,7 +287,7 @@ function render() {
 }
 function basket() {
   const count = cart.reduce((a, i) => a + i.qty, 0);
-  $("#basket").hidden = !count;
+  $("#basket").hidden = !count || (pickup() && profile.counterOpen === false);
   $("#basket").innerHTML =
     `<span>${count} ${count === 1 ? "item" : "items"} · ${money(totals().total)}</span> <b>Review order →</b>`;
 }
@@ -283,11 +295,16 @@ function totals() {
   const subtotal =
     Math.round(cart.reduce((s, i) => s + dish(i.id).price * i.qty, 0) * 100) /
     100;
-  const tax = Math.round(subtotal * 5) / 100;
-  return { subtotal, tax, total: subtotal + tax };
+  const tax = Math.round(subtotal * (profile.taxRate ?? 5)) / 100;
+  return {
+    subtotal,
+    tax,
+    taxRate: profile.taxRate ?? 5,
+    total: subtotal + tax,
+  };
 }
-function summary({ subtotal, tax, total, service }) {
-  return `<div class="bill"><div class="row">Subtotal <span>${money(subtotal)}</span></div><div class="row">GST (5%) <span>${money(tax)}</span></div>${service ? '<div class="row">Service ' + money(service) + "</div>" : ""}<strong class="row">Total <span>${money(total)}</span></strong></div>`;
+function summary({ subtotal, tax, total, service, taxRate = 5 }) {
+  return `<div class="bill"><div class="row">Subtotal <span>${money(subtotal)}</span></div>${taxRate ? '<div class="row">GST (' + taxRate + "%) <span>" + money(tax) + "</span></div>" : ""}${service ? '<div class="row">Service ' + money(service) + "</div>" : ""}<strong class="row">Total <span>${money(total)}</span></strong></div>`;
 }
 document.addEventListener("click", (e) => {
   const detail = e.target.closest("[data-detail]");
@@ -331,7 +348,7 @@ function updateLines() {
 function review() {
   if (!table) return selectTable(review);
   sheet(
-    `<small>Table ${table}</small><h2>Your order</h2><div id="lines"></div>${codeField()}<label>Name (optional)<input id="guest" maxlength="80"></label><label>Kitchen notes (optional)<textarea id="notes" maxlength="500" placeholder="For example, less chilli"></textarea></label>${profile.online ? '<label>Payment<select id="method"><option value="counter">Pay at counter</option><option value="online">Pay online · Razorpay</option></select></label>' : "<p>Pay at the counter after your meal.</p>"}<p><a href="policies.html" target="_blank" rel="noopener">Privacy, terms and refunds</a></p><button id="place" class="btn">Send to kitchen →</button>`,
+    `<small>${pickup() ? "Counter pickup" : "Table " + table}</small><h2>Your order</h2><div id="lines"></div>${codeField()}<details class="preferences"><summary>Add a name or kitchen note</summary><label>Name (optional)<input id="guest" maxlength="80"></label><label>Kitchen notes (optional)<textarea id="notes" maxlength="500" placeholder="For example, less chilli"></textarea></label></details>${profile.online ? '<label>Payment<select id="method"><option value="counter">Pay at counter</option><option value="online">Pay online · Razorpay</option></select></label>' : pickup() ? "<p>Pay at the counter when you collect your order.</p>" : "<p>Pay at the counter after your meal.</p>"}<p><a href="policies.html" target="_blank" rel="noopener">Privacy, terms and refunds</a></p><button id="place" class="btn">Send to kitchen →</button>`,
   );
   updateLines();
   if ($("#method"))
@@ -375,9 +392,10 @@ async function place() {
     store("attempt" + cartKey(), null);
     location.replace(url("order-status", order.id));
   } catch (err) {
-    $("#error").textContent = /^(Menu changed|Ask staff)/.test(err.message)
-      ? err.message
-      : "Order unconfirmed. Retry without changing your order, or ask staff.";
+    $("#error").textContent =
+      /^(Menu changed|Ask staff|Check order|Online payments)/.test(err.message)
+        ? err.message
+        : "Order unconfirmed. Retry without changing your order, or ask staff.";
     lock(false);
     $("#place").textContent = "Try again";
   }
@@ -439,9 +457,10 @@ async function track() {
   function renderOrder(order) {
     const state = JSON.stringify([order.status, order.refund, order.paidAt]);
     if (signature === state) return;
+    if (dialog.open && $("#share")) dialog.close();
     signature = state;
     if (order.status === "awaiting_payment") {
-      content.innerHTML = `<article class="receipt"><small>Table ${esc(order.table)} · ${esc(profile.name)}</small><h1>Complete payment</h1>
+      content.innerHTML = `<article class="receipt"><small>${esc(locationName(order))} · ${esc(profile.name)}</small><h1>Complete payment</h1>
  <p>Your ticket goes to the kitchen once Razorpay confirms payment.</p>
  ${order.items.map((i) => '<div class="row">' + i.qty + " × " + esc(i.name) + "<span>" + money(i.price * i.qty) + "</span></div>").join("")}
  ${summary(order)}
@@ -469,25 +488,70 @@ async function track() {
       const stages = {
         pending: "Order received",
         preparing: "In the kitchen",
-        ready: "Ready to serve",
-        served: "Served",
+        ready: order.pickup ? "Ready to collect" : "Ready to serve",
+        served: order.pickup ? "Collected" : "Served",
         cancelled: "Cancelled",
       };
-      content.innerHTML = `<article class="receipt"><small>Table ${esc(table)} · ${esc(profile.name)}</small><h1 aria-live="polite">${stages[order.status]}</h1><ol style="${order.status === "cancelled" ? "display:none" : ""}" class="timeline" aria-label="Order progress">${[
+      content.innerHTML = `<article class="receipt"><small>${esc(profile.name)}</small><div class="number">${esc(locationName(order))}</div><h1 aria-live="polite">${stages[order.status]}</h1><ol style="${order.status === "cancelled" ? "display:none" : ""}" class="timeline" aria-label="Order progress">${[
         "Received",
         "Cooking",
         "Ready",
-        "Served",
+        order.pickup ? "Collected" : "Served",
       ]
         .map((label, index) => {
           const current = Object.keys(stages).indexOf(order.status);
           return `<li class="${index <= current ? "reached" : ""}" ${index === current ? 'aria-current="step"' : ""}>${label}</li>`;
         })
         .join("")}</ol>
- <p>${esc(order.seller?.name || profile.name)} · ${esc(order.seller?.address)}</p><p>Invoice #${esc(order.invoice || order.id.slice(-6))} · ${new Date(order.timestamp).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p>
+ <p>${esc(order.seller?.address)}</p><p>Invoice #${esc(order.invoice || order.id.slice(-6))} · ${new Date(order.timestamp).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p>
  ${order.items.map((i) => '<div class="row"><span>' + i.qty + " × " + esc(i.name) + "</span>" + money(i.qty * i.price) + "</div>").join("")}
  <p>${esc(order.notes)}</p>${summary(order)}<p>${esc(order.paymentMethod)} ${order.refund ? " · Refund " + esc(order.refund) : ""}</p>
- <div class="actions"><a class="btn" href="${url("menu")}">Back to menu</a><button id="print">Print invoice</button></div></article>`;
+ <div class="actions"><button type="button" id="share">Share on WhatsApp ↗</button><a class="btn" href="${url("menu")}">Back to menu</a><button id="print">Print invoice</button></div></article>`;
+      $("#share").onclick = () => {
+        const message = [
+          order.seller?.name || profile.name,
+          locationName(order) +
+            " · Invoice #" +
+            (order.invoice || order.id.slice(-6)),
+          new Date(order.timestamp).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+          }) + " IST",
+          stages[order.status],
+          "",
+          ...order.items.map(
+            (i) => i.qty + " × " + i.name + " — " + money(i.price * i.qty),
+          ),
+          ...(order.tax ? ["GST " + money(order.tax)] : []),
+          "Total " + money(order.total),
+          order.paymentMethod,
+          order.refund ? "Refund " + order.refund : "",
+          "Summary only · Already ordered via Scan2Serve",
+        ].join("\n");
+        const target =
+          "https://wa.me/" +
+          (profile.whatsapp || "") +
+          "?text=" +
+          encodeURIComponent(message);
+        sheet(
+          "<h2>Share summary</h2><p>" +
+            (profile.whatsapp
+              ? "Venue WhatsApp · +" + esc(profile.whatsapp)
+              : "Choose a contact in WhatsApp") +
+            '</p><pre class="preview">' +
+            esc(message) +
+            '</pre><a class="send" rel="noopener noreferrer" target="_blank" href="' +
+            esc(target) +
+            '">Open WhatsApp ↗</a><button id="copy">Copy summary</button><p>Review and tap Send in WhatsApp. No new order will be placed.</p>',
+        );
+        $("#copy").onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(message);
+            $("#copy").textContent = "Copied";
+          } catch {
+            $("#error").textContent = "Select the summary to copy it.";
+          }
+        };
+      };
       $("#print").onclick = () => print();
       previous = order.status;
     }
@@ -538,6 +602,15 @@ async function track() {
 async function start() {
   try {
     profile = await api("restaurants/" + encodeURIComponent(restaurant));
+    if (["cafe", "canteen"].includes(profile.venue)) {
+      table = "pickup";
+      document.body.classList.add("pickup");
+      const code = location.hash.slice(1);
+      if (/^\d{8}$/.test(code)) {
+        store("seat" + cartKey(), code);
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    }
     document.title = profile.name + " · Scan2Serve";
     menu = profile.menu;
     dishes = Object.values(menu).flatMap((c) => c.items);

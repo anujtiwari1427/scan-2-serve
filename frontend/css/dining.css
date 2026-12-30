@@ -748,3 +748,196 @@ header {
     display: none;
   }
 }
+.cover {
+  position: relative;
+  background:
+    linear-gradient(95deg, #321d17 12%, #321d17ca 60%, #321d1755),
+    url(../assets/hero.png) right 52%/85% auto no-repeat;
+  overflow: hidden;
+}
+.cover p {
+  color: #fff5de;
+}
+.cover h1,
+.receipt h1,
+.hero h1 {
+  font: 800 clamp(30px, 4vw, 55px)/1.08 var(--face);
+  letter-spacing: -0.06em;
+}
+.pickup .cover {
+  background: #ffe7b9;
+  color: var(--coal);
+  padding-right: 31%;
+  border: 1px solid #eed5a6;
+}
+.pickup .cover small,
+.pickup .cover a {
+  color: var(--ember);
+}
+.pickup .cover p {
+  color: var(--sub);
+}
+.pickup .cover img {
+  position: absolute;
+  right: 1%;
+  height: 96%;
+  width: 30%;
+  bottom: 1%;
+  object-fit: contain;
+}
+.pick-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ember);
+  background: #ffead6;
+  border-radius: 99px;
+  padding: 9px 14px;
+}
+.sample-note {
+  padding: 12px 0 0;
+  color: var(--sub);
+  font-size: 13px;
+}
+#tools #service:hover,
+.btn:hover,
+.step button:hover {
+  background: #8d2818;
+}
+#cats button[aria-pressed="true"] {
+  background: var(--night);
+}
+#results h2 span,
+.placeholder {
+  background-color: #ffecd0;
+}
+.dish:hover {
+  border-color: #e3ae85;
+}
+.detail img {
+  background: #ffebc8;
+}
+.pickup .detail img {
+  object-fit: contain;
+}
+#basket {
+  background: var(--night);
+}
+#basket b {
+  color: var(--leaf);
+}
+.number {
+  font-size: 23px;
+  color: var(--ember);
+  margin: 12px auto;
+  font-weight: 800;
+}
+#share,
+#sheet a.send {
+  background: #176447;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 99px;
+  text-decoration: none;
+  font-weight: 800;
+}
+#copy {
+  margin: 10px 6px;
+}
+.preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--fog);
+  padding: 14px;
+  border-radius: 14px;
+  font: 600 15px/1.65 var(--face);
+}
+#sheet .btn {
+  color: white;
+}
+.timeline .reached {
+  color: var(--ember);
+}
+dialog[open],
+.receipt,
+.cover,
+.dish,
+#basket:not([hidden]) {
+  animation: lift 0.28s ease-out;
+}
+#basket {
+  animation-name: fade !important;
+}
+@keyframes lift {
+  from {
+    opacity: 0.25;
+    transform: translateY(9px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0.1;
+  }
+}
+@media (max-width: 740px) {
+  .pick-label {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .pickup .cover {
+    padding: 20px 31% 20px 16px;
+  }
+  .pickup .cover img {
+    width: 32%;
+    right: 0;
+  }
+  .pickup .cover h1 {
+    font-size: clamp(24px, 6vw, 32px);
+    overflow-wrap: anywhere;
+  }
+  .pickup .cover p {
+    font-size: 13px;
+  }
+  .pickup .detail img {
+    height: 86px;
+  }
+  .pickup .detail {
+    grid-template-columns: 28% 1fr;
+    align-items: center;
+  }
+  .pickup .dish {
+    gap: 8px;
+  }
+  .pickup .grid {
+    gap: 10px;
+  }
+  .pickup .step button {
+    padding: 8px 18px;
+  }
+  .receipt .actions > * {
+    justify-content: center;
+    flex: 1 1 auto;
+  }
+}
+@media print {
+  #share {
+    display: none;
+  }
+}
+.preferences {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--stroke);
+  margin-bottom: 14px;
+}
+.preferences summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ember);
+}
+.closed {
+  color: #943618;
+  padding: 14px 0;
+  font-weight: 700;
+}

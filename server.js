@@ -59,7 +59,11 @@ const bistroRestaurant = {
   menu: MENU_DATA,
 };
 
+const venues = require("./venues");
 const profile = ({
+  venue = "restaurant",
+  taxRate = 5,
+  whatsapp = "",
   id,
   name,
   description,
@@ -70,6 +74,9 @@ const profile = ({
   hours,
   address,
 }) => ({
+  venue,
+  taxRate,
+  whatsapp,
   id,
   name,
   description,
@@ -120,6 +127,7 @@ function validMenu(menu) {
   );
 }
 const demos = new Map([
+  ...venues.samples,
   [defaultRestaurant.id, defaultRestaurant],
   [bistroRestaurant.id, bistroRestaurant],
 ]);
@@ -141,6 +149,13 @@ const shop = (db, id) =>
   setting(db, "profile") || structuredClone(demos.get(id));
 const publicInfo = (db, r) => ({
   ...profile(r),
+  counterOpen: ["cafe", "canteen"].includes(r.venue)
+    ? demos.has(r.id) ||
+      Boolean(
+        setting(db, "seat:pickup")?.expires > Date.now() &&
+        setting(db, "seat:pickup").tries < 10,
+      )
+    : undefined,
   requiresCode: !demos.has(r.id),
   online: !!setting(db, "payments")?.enabled,
 });
@@ -392,10 +407,17 @@ app.post("/api/restaurants", async (req, res) => {
     address = "",
     themeColor = "#10b981",
     logo,
-    menu = MENU_DATA,
+    venue = "restaurant",
+    whatsapp = "",
+    taxRate = venue === "restaurant" ? 5 : 0,
+    menu = venue === "restaurant" ? MENU_DATA : venues.starterMenu(venue),
     password,
   } = req.body;
   if (
+    !venues.types.includes(venue) ||
+    ![0, 5].includes(taxRate) ||
+    typeof whatsapp !== "string" ||
+    !/^([1-9][0-9]{7,14})?$/.test(whatsapp) ||
     !validText(phone, 22) ||
     !/^([+0-9 ()-]{7,22})?$/.test(phone) ||
     !validText(hours, 160) ||
@@ -411,6 +433,9 @@ app.post("/api/restaurants", async (req, res) => {
   )
     return fail(res, "Check restaurant and dish details");
   const r = {
+    venue,
+    taxRate,
+    whatsapp,
     id,
     name,
     description,
@@ -444,6 +469,12 @@ app.post("/api/restaurants", async (req, res) => {
       (db, s) => {
         if (s.id !== id) reject(403, "Wrong restaurant");
         const existing = shop(db, id);
+        if (venues.samples.some(([slug]) => slug === id))
+          reject(403, "Create your own venue to edit this demo");
+        for (const k of ["venue", "taxRate", "whatsapp"])
+          if (req.body[k] === undefined) r[k] = existing[k] ?? r[k];
+        if ((existing.venue || "restaurant") !== r.venue)
+          db.exec("DELETE FROM settings WHERE key LIKE 'seat:%'");
         const stock = new Map(
           dishes(existing).map((i) => [i.id, i.outOfStock]),
         );
@@ -504,9 +535,10 @@ function createOrder(db, req, res) {
     online = false,
   } = req.body;
   const r = shop(db, restaurant);
+  const pickup = ["cafe", "canteen"].includes(r?.venue);
   if (
     !r ||
-    !tableOK(table) ||
+    (pickup ? table !== "pickup" : !tableOK(table)) ||
     !Array.isArray(items) ||
     !items.length ||
     items.length > 100 ||
@@ -545,15 +577,17 @@ function createOrder(db, req, res) {
     });
   }
   const subtotal = money(lines.reduce((n, i) => n + i.price * i.qty, 0)),
-    tax = money(subtotal * 0.05);
+    tax = money((subtotal * (r.taxRate ?? 5)) / 100);
   const order = {
     id: randomUUID(),
+    pickup,
+    taxRate: r.taxRate ?? 5,
     invoice: (setting(db, "invoice") || 0) + 1,
     seller: { name: r.name, address: r.address },
     requestId,
     restaurant,
     table: String(table),
-    customer: customer.trim() || "Table " + table,
+    customer: customer.trim() || (pickup ? "Counter pickup" : "Table " + table),
     items: lines,
     notes,
     paymentMethod: "Pay at counter",
@@ -608,7 +642,7 @@ function sendTable(res, result) {
   if (!result)
     reject(
       403,
-      "Ask staff for a valid table code. Codes expire after three hours or ten incorrect attempts.",
+      "Ask staff for the current order code. Codes expire after three hours or ten incorrect attempts.",
     );
   res.json(result);
 }
@@ -619,6 +653,7 @@ app.post("/api/service-call", async (req, res) => {
     await run(restaurant, (db) => {
       if (
         !shop(db, restaurant) ||
+        ["canteen", "cafe"].includes(shop(db, restaurant).venue) ||
         !tableOK(table) ||
         !["water", "cutlery", "waiter", "bill"].includes(type)
       )

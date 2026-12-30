@@ -35,6 +35,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
     catalog = profile.menu;
+    window.setupService(profile);
     document.getElementById("signed-user").textContent =
       profile.username || "Owner";
     document.querySelector(".restaurant-name").textContent = profile.name;
@@ -216,6 +217,11 @@ function switchTab(tabId) {
     },
   };
 
+  if (document.body.classList.contains("counter-mode"))
+    titles.tables = {
+      title: "Pickup counter",
+      sub: "Open or close counter orders",
+    };
   const titleConfig = titles[tabId] || titles.kds;
   document.getElementById("current-view-title").textContent = titleConfig.title;
   document.getElementById("current-view-sub").textContent = titleConfig.sub;
@@ -432,7 +438,11 @@ function renderKDSBoard() {
   const counts = { pending: 0, preparing: 0, ready: 0, served: 0 };
   const filteredOrders = Orders.list.filter((o) => {
     if (!searchFilter) return true;
-    const matchTable = String(o.table).toLowerCase().includes(searchFilter);
+    const matchTable = String(
+      o.pickup ? "#" + String(o.invoice).padStart(3, "0") : o.table,
+    )
+      .toLowerCase()
+      .includes(searchFilter);
     const matchId = String(o.id).toLowerCase().includes(searchFilter);
     const matchGuest = (o.customer || "").toLowerCase().includes(searchFilter);
     return matchTable || matchId || matchGuest;
@@ -526,26 +536,26 @@ function createOrderTicketElement(order) {
   if (order.status === "pending") {
     actionButtonsHtml = `
       <button onclick="updateOrderStatus('${order.id}', 'preparing')" class="btn btn-sm btn-primary">
-         Start Cooking →
+         Start preparing →
       </button>
     `;
   } else if (order.status === "preparing") {
     actionButtonsHtml = `
       <button onclick="updateOrderStatus('${order.id}', 'ready')" class="btn btn-sm btn-primary" >
-         Plated &amp; Ready
+         Mark ready
       </button>
     `;
   } else if (order.status === "ready") {
     actionButtonsHtml = `
       <button onclick="updateOrderStatus('${order.id}', 'served')" class="btn btn-sm btn-outline">
-         Complete (Served)
+         ${order.pickup ? "Mark collected" : "Mark served"}
       </button>
     `;
   }
 
   card.innerHTML = `
     <div class="ticket-header">
-      <span class="table-ticket-badge">TABLE ${escapeText(order.table || "1")}</span>
+      <span class="table-ticket-badge">${order.pickup ? "PICKUP #" + String(order.invoice).padStart(3, "0") : "TABLE " + escapeText(order.table || "1")}</span>
       <span class="ticket-time-ticker ${tickerClass}">${timeAgo}</span>
     </div>
 

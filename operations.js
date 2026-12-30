@@ -188,13 +188,15 @@ module.exports = function operations({
       await staff(req, (db, s) => {
         privateOnly(s.id);
         const { table, close } = req.body;
-        if (!tableOK(table)) reject(400, "Choose a table from 1 to 50");
+        const pickup = ["cafe", "canteen"].includes(shop(db, s.id).venue);
+        if (pickup ? table !== "pickup" : !tableOK(table))
+          reject(400, "Choose a valid service location");
         const key = "seat:" + table;
         if (close) {
           save(db, key, null);
           return { closed: true };
         }
-        if (Number(table) > account(db, s.id).limit)
+        if (!pickup && Number(table) > account(db, s.id).limit)
           reject(403, "Table exceeds your plan limit");
         const code = String(randomInt(10000000, 100000000)),
           expires = Date.now() + 3 * 3600000;

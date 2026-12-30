@@ -139,7 +139,7 @@
   border: 1px solid var(--stroke);
 }
 .ops .metrics article:last-child {
-  background: #e8f3d9;
+  background: #ffedc9;
 }
 .ops button,
 .ops a {

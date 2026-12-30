@@ -5,13 +5,13 @@
   font-display: swap;
 }
 :root {
-  --accent: #daf69b;
-  --ember: #21684c;
-  --coal: #112f27;
-  --night: #102e26;
-  --fog: #f7f8f3;
-  --stroke: #dce3db;
-  --sub: #54685e;
+  --accent: #ffd46a;
+  --ember: #af321a;
+  --coal: #321d17;
+  --night: #321d17;
+  --fog: #fff9ef;
+  --stroke: #e9ddd0;
+  --sub: #70584b;
   --face: Manrope, Arial, sans-serif;
 }
 body,
@@ -22,7 +22,7 @@ select {
   font-family: var(--face);
 }
 :focus-visible {
-  outline: 3px solid #489b76;
+  outline: 3px solid #cc4827;
   outline-offset: 4px;
 }
 .wordmark {
@@ -63,9 +63,9 @@ select {
   }
 }
 :root {
-  --pine: #153e33;
-  --leaf: #daf69b;
-  --paper: #fcfcf7;
+  --pine: #b4331c;
+  --leaf: #ffd46a;
+  --paper: #fffdf7;
   --book: Georgia, "Times New Roman", serif;
 }
 html {

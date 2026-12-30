@@ -34,6 +34,64 @@ test("dining service", async (t) => {
     assert.equal(r.status, status, route + " " + data.error);
     return { data, cookie: r.headers.get("set-cookie")?.split(";")[0] };
   }
+  for (const venue of ["canteen", "cafe"])
+    await t.test(
+      venue +
+        " pickup requires an active code, calculates menu prices and closes cleanly",
+      async () => {
+        const id = "test_" + venue;
+        const reg = {
+          id,
+          name: "Campus shop",
+          venue,
+          password: "example123",
+          whatsapp: "919000000000",
+        };
+        await request("restaurants", 400, { ...reg, whatsapp: "not valid" });
+        const { cookie, data } = await request("restaurants", 200, reg);
+        assert.equal(data.counterOpen, false);
+        assert.equal(data.taxRate, 0);
+        assert.equal(data.venue, venue);
+        const { id: dishId, price } = data.menu.starters.items[0];
+        const payload = {
+          restaurant: id,
+          table: "pickup",
+          items: [{ id: dishId, price, qty: 2 }],
+          requestId: "test-counter-attempt-1",
+        };
+        await request("orders", 403, payload);
+        await request("orders", 400, { ...payload, table: 1 });
+        await request("tables", 400, { table: 1 }, cookie);
+        const {
+          data: { code },
+        } = await request("tables", 200, { table: "pickup" }, cookie);
+        const profile = (await request("restaurants/" + id, 200)).data;
+        assert.ok(profile.counterOpen);
+        assert.ok(!JSON.stringify(profile).includes(code));
+        const one = (await request("orders", 200, { ...payload, code })).data;
+        assert.ok(one.pickup);
+        assert.equal(one.invoice, 1);
+        assert.equal(one.total, price * 2);
+        assert.equal(
+          (await request("orders", 200, { ...payload, code })).data.id,
+          one.id,
+        );
+        await request("tables", 200, { table: "pickup", close: true }, cookie);
+        await request("orders", 403, {
+          ...payload,
+          code,
+          requestId: "test-counter-attempt-2",
+        });
+        assert.equal(
+          (await request("restaurants/" + id, 200)).data.counterOpen,
+          false,
+        );
+        assert.equal(
+          (await request("orders", 200, null, cookie)).data.length,
+          1,
+        );
+      },
+    );
   const id = "cafe",
     password = "testing123";
   const { cookie, data } = await request("restaurants", 200, {

@@ -324,3 +324,201 @@ body.bg-mesh .admin-layout {
     min-height: 48px;
   }
 }
+.counter,
+#counter-guide,
+.counter-mode .seat-panel,
+.counter-mode #tab-tables > div:not(.counter),
+.counter-mode [data-tab="qr"] {
+  display: none !important;
+}
+.counter-mode .counter,
+.counter-mode #counter-guide {
+  display: block !important;
+}
+.counter-mode #tab-tables .counter {
+  margin: 0 auto;
+  max-width: 700px;
+  padding: clamp(18px, 4vw, 38px);
+}
+.counter-mode .counter #counter-qr {
+  width: fit-content;
+  max-width: 100%;
+  padding: 18px;
+  margin: 8px auto;
+  background: white;
+}
+.counter-mode #counter-qr img,
+.counter-mode #counter-qr canvas {
+  max-width: 100%;
+  height: auto;
+}
+.counter-mode .counter #counter-link[hidden] {
+  display: none !important;
+}
+.counter-mode .counter output {
+  font-size: 18px;
+}
+#counter-guide {
+  border: 1px solid #efdab6;
+  background: #fff0cf;
+  padding: 20px;
+  border-radius: 16px;
+}
+#counter-guide b {
+  font-weight: 800;
+  font-size: 18px;
+}
+#counter-guide p,
+.hint {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--sub);
+  margin: 6px 0 14px;
+}
+#counter-guide button,
+.edit-item {
+  padding: 10px 14px;
+  background: white;
+  border-radius: 10px;
+  font-weight: 750;
+  color: var(--coal);
+  font-size: 14px;
+}
+#counter-guide button:last-child {
+  background: var(--pine);
+  color: white;
+}
+body.bg-mesh #regVenue {
+  background: white;
+  border: 1px solid var(--stroke);
+  color: var(--coal);
+  width: 100%;
+  display: block;
+  margin: 6px 0;
+  font-size: 16px;
+  min-height: 48px;
+}
+body.bg-mesh #authSection .demo-credentials-box button,
+body.bg-mesh .admin-login-box .demo-credentials-box button,
+#dashboardSection .sidebar-link.active,
+#dashboardSection aside #owner-view {
+  background: #fbe5ce;
+  color: #8f2e1b;
+  border-color: #ecd8c1;
+}
+#dashboardSection .profile-sample {
+  background:
+    linear-gradient(90deg, #321d17 20%, #321d17c9 62%, #321d1777),
+    url(../assets/hero.png) right 50% / cover;
+}
+#dashboardSection .profile-sample strong,
+.signin-title,
+body.bg-mesh .signin-art h2,
+body.bg-mesh .signin-title {
+  font-family: var(--face);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+#dashboardSection .profile-sample small {
+  color: #ffce81;
+}
+#dashboardSection main > section,
+.order-ticket {
+  animation: enter 0.25s ease-out;
+}
+@keyframes enter {
+  from {
+    opacity: 0.4;
+    transform: translateY(5px);
+  }
+}
+#menuCategoriesWrap .edit-item {
+  border: 1px solid var(--stroke);
+  color: var(--pine);
+}
+#menuCategoriesWrap .flex.items-center.justify-between {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#menuCategoriesWrap .flex.items-center.justify-between > div:last-child {
+  margin-left: auto;
+}
+#menuCategoriesWrap button[aria-label="Remove dish"] {
+  min-width: 40px;
+  min-height: 40px;
+  color: #a32a18;
+}
+body.bg-mesh .admin-layout {
+  --bg: #211b17;
+  --bg-card: #382e28;
+  --bg-secondary: #2c241f;
+  --bg-elevated: #473a32;
+  --text-muted: #d9c6b9;
+  background: var(--bg);
+}
+.admin-layout
+  :is(
+    .sidebar-link.active,
+    .kds-stage-pill.active,
+    .audio-toggle-btn.active,
+    .kpi-icon-wrap.gold
+  ) {
+  background: #ffd46a14;
+  border-color: #ffd46a55;
+}
+.admin-layout .ops,
+.admin-layout .counter h3 {
+  color: var(--coal);
+}
+@media (max-width: 600px) {
+  #counter-guide button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  #menuCategoriesWrap .flex.items-center.justify-between > div:first-child {
+    width: 100%;
+    min-width: 0;
+  }
+  #menuCategoriesWrap .flex.items-center.justify-between > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #dashboardSection main .counter .oprow button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}
+.display-qr {
+  margin: auto;
+  background: white;
+  color: #321d17;
+  border: none;
+  border-radius: 20px;
+  text-align: center;
+  max-width: 95vw;
+  padding: 5vmin;
+  max-height: 96svh;
+}
+.display-qr::backdrop {
+  background: #211b17f5;
+}
+.display-qr img,
+.display-qr canvas {
+  margin: 4vmin auto;
+  width: min(77vw, 54svh);
+  height: auto;
+}
+.display-qr strong {
+  font-size: clamp(28px, 6vmin, 60px);
+  letter-spacing: -0.04em;
+}
+.display-qr button {
+  background: var(--night);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+  margin-top: 16px;
+}
+.counter button[hidden] {
+  display: none !important;
+}

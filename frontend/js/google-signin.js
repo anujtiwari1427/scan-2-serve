@@ -43,6 +43,7 @@
     }
     const body = { id, role, credential };
     if (creating) {
+      body.venue = field("regVenue").value;
       body.name = field("regName").value.trim();
       body.description = field("regDesc").value.trim();
       body.themeColor = field("regColor").value;

@@ -70,6 +70,125 @@
                 new Date(value.expires).toLocaleTimeString());
         })),
   );
+  const counter = document.createElement("section");
+  counter.className = "ops counter";
+  counter.innerHTML =
+    '<h3>Pickup counter</h3><p>Open a three-hour session. Display this QR at the counter to let guests order without typing a code. Starting again replaces the current code.</p><div class="oprow"><button id="open-counter">Open counter</button><button id="stop-counter">Close counter</button></div><output role="status"></output><div id="counter-qr"></div><a id="counter-link" hidden target="_blank" rel="noopener">Test pickup menu ↗</a>';
+  panel.after(counter);
+  const qr = el("counter-qr"),
+    link = el("counter-link"),
+    info = counter.querySelector("output");
+  const buttons = counter.querySelectorAll("button");
+  const expand = document.createElement("button");
+  expand.textContent = "Display QR";
+  expand.hidden = true;
+  counter.append(expand);
+  const screen = document.createElement("dialog");
+  screen.className = "display-qr";
+  screen.innerHTML =
+    '<strong>Scan to order</strong><div></div><p></p><button type="button">Back to counter</button>';
+  document.body.append(screen);
+  screen.querySelector("button").onclick = () => screen.close();
+  let expiry;
+  function clearCode() {
+    clearTimeout(expiry);
+    if (screen.open) screen.close();
+    qr.replaceChildren();
+    link.hidden = true;
+    link.removeAttribute("href");
+    expand.hidden = true;
+  }
+  expand.onclick = () => {
+    const box = screen.querySelector("div");
+    box.replaceChildren();
+    new QRCode(box, {
+      text: link.href,
+      width: 480,
+      height: 480,
+      correctLevel: QRCode.CorrectLevel.M,
+    });
+    screen.querySelector("p").textContent = info.textContent;
+    screen.showModal();
+  };
+  for (const btn of buttons)
+    btn.onclick = async () => {
+      const close = btn.id === "stop-counter";
+      if (
+        (close || link.href) &&
+        !confirm(
+          close
+            ? "Close pickup for new orders?"
+            : "Replace the current pickup QR?",
+        )
+      )
+        return;
+      buttons.forEach((b) => (b.disabled = true));
+      info.textContent = "Updating counter…";
+      try {
+        const result = await api("tables", { table: "pickup", close });
+        clearCode();
+        if (close) {
+          info.textContent = "Closed for new orders";
+          return;
+        }
+        const url = new URL("/menu.html", location.origin);
+        url.searchParams.set(
+          "restaurant",
+          owner ? activeRestaurant.id : tenant,
+        );
+        url.hash = result.code;
+        link.href = url.href;
+        link.hidden = false;
+        expand.hidden = false;
+        expiry = setTimeout(
+          () => {
+            clearCode();
+            info.textContent =
+              "Session expired. Open the counter to start again.";
+          },
+          Math.max(0, result.expires - Date.now()),
+        );
+        info.textContent =
+          "Pickup code " +
+          result.code +
+          " · expires " +
+          new Date(result.expires).toLocaleTimeString();
+        new QRCode(qr, {
+          text: url.href,
+          width: 228,
+          height: 228,
+          correctLevel: QRCode.CorrectLevel.M,
+        });
+      } catch (error) {
+        info.textContent = error.message;
+      } finally {
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    };
+  window.setupService = (profile) => {
+    const pickup = ["canteen", "cafe"].includes(profile.venue);
+    if (!pickup || !profile.counterOpen) {
+      clearCode();
+      info.textContent = "";
+    }
+    document.body.classList.toggle("counter-mode", pickup);
+    if (owner) {
+      const select = el("owner-view").querySelector("[value=tables]");
+      select.textContent = pickup ? "Pickup counter" : "Table codes";
+      el("menuBtn").href =
+        "/menu.html?restaurant=" + profile.id + (pickup ? "" : "&table=1");
+    } else {
+      const nav = document.querySelector("[data-tab=tables]");
+      nav.lastChild.textContent = pickup ? " Pickup counter" : " Tables";
+      if (pickup) {
+        el("order-search-input").placeholder = "Pickup number or name";
+        for (const [key, c] of Object.entries(profile.menu)) {
+          const btn = el("menu-filter-" + key);
+          if (btn) btn.textContent = c.label;
+        }
+      }
+    }
+  };
   if (!owner) return;
   el("make-code").onclick = (e) => {
     const out = el("recovery-output");
@@ -174,7 +293,7 @@
             (
               o,
               i,
-            ) => `<article><div class="oprow"><b>Table ${esc(o.table)} · ${rupees(o.total)}</b><a target="_blank" rel="noopener" href="order-status.html?restaurant=${encodeURIComponent(activeRestaurant.id)}&order=${encodeURIComponent(o.id)}">Invoice #${esc(o.invoice || o.id.slice(-6))} ↗</a></div><p>${day(o.timestamp)} · ${esc(o.status)} · ${esc(o.paymentMethod)} ${o.refund ? " · Refund " + esc(o.refund) : ""}</p>
+            ) => `<article><div class="oprow"><b>${o.pickup ? "Pickup #" + esc(o.invoice) : "Table " + esc(o.table)} · ${rupees(o.total)}</b><a target="_blank" rel="noopener" href="order-status.html?restaurant=${encodeURIComponent(activeRestaurant.id)}&order=${encodeURIComponent(o.id)}">Invoice #${esc(o.invoice || o.id.slice(-6))} ↗</a></div><p>${day(o.timestamp)} · ${esc(o.status)} · ${esc(o.paymentMethod)} ${o.refund ? " · Refund " + esc(o.refund) : ""}</p>
  <details><summary>Items and actions</summary><p>${o.items.map((x) => x.qty + " × " + esc(x.name)).join(", ")}</p>
  <div class="oprow" data-index="${i}">${!paid(o) && o.status !== "cancelled" ? '<button data-action="cash">Record cash received</button>' : ""}
  ${!["served", "cancelled"].includes(o.status) ? '<button data-action="cancel">Cancel order</button>' : paid(o) && !o.refund ? '<button data-action="refund">' + (o.paymentId ? "Issue online refund" : "Record cash returned") + "</button>" : ""}</div><output></output></details></article>`,
@@ -190,8 +309,9 @@
                 btn.textContent +
                   " · " +
                   rupees(o.total) +
-                  " · Table " +
-                  o.table +
+                  (o.pickup
+                    ? " · Pickup #" + o.invoice
+                    : " · Table " + o.table) +
                   "?" +
                   (action === "cancel" && paid(o)
                     ? " Refund separately after cancellation."
@@ -212,7 +332,7 @@
             "Date IST",
             "Order",
             "Invoice",
-            "Table",
+            "Service",
             "Status",
             "Method",
             "Subtotal INR",
@@ -226,7 +346,7 @@
             day(o.timestamp),
             o.id,
             o.invoice,
-            o.table,
+            o.pickup ? "Pickup #" + o.invoice : o.table,
             o.status,
             o.paymentMethod,
             o.subtotal,
